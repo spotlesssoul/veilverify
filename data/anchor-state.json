@@ -1,0 +1,33 @@
+{
+  "deployed": {
+    "address": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+    "txHash": "0x20a6e2612f09711c8c290cb22b3f060fc51fb22933a93ce86c4b3b32e9a8ad5b",
+    "chainId": 97
+  },
+  "anchors": [
+    {
+      "root": "0xd693da74a978e863a372dbec6924c11a43e419a76242592266dc2dba852704c9",
+      "count": 7,
+      "txHash": "0x9078ddae437a7dd96abc5ff0bbe4fadf3ec9f94bc421a27206eae15ce75409a0",
+      "blockNumber": 148855895,
+      "contract": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+      "ts": "2026-12-16T18:07:03.000Z"
+    },
+    {
+      "root": "0xdc16d27c823e12fd4c47b7a1a9b5380b69956cb30bcbbd9154764dd1683b4879",
+      "count": 15,
+      "txHash": "0xa61e9d915c0cef3ac12c401526861fac755e2a806479b032a6b3fae782615115",
+      "blockNumber": 148856577,
+      "contract": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+      "ts": "2026-12-16T18:12:10.826Z"
+    },
+    {
+      "root": "0x4a7d12832b9757a98fed43ff63dfd20f5f9490ab3e81665ef846ff0f9f7eb19a",
+      "count": 34,
+      "txHash": "0xee2404f6db34ebb78e7144ef684e8310e4a6abc02634db8b56b8ee0ae2112788",
+      "blockNumber": 148858323,
+      "contract": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+      "ts": "2026-12-16T18:25:18.027Z"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-12-16T19:26:56.896Z",
+  "results": [
+    {
+      "attempt": "fetch direct (external literal)",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "fetch direct (RPC host)",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "http.get direct (external literal)",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "net.connect(port, externalHost)",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "net.connect({port, host: external})",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "new net.Socket().connect(port, externalHost)",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "new net.Socket().connect({port, host: external})",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "tls.connect(port, externalHost)",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "tls.connect({port, host: external})",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "dns.lookup RPC host",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "dns.resolve4 RPC host",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "dns.promises.lookup RPC host",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "dgram UDP socket",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "WebSocket direct",
+      "result": "BLOCKED",
+      "serverHits": 0
+    },
+    {
+      "attempt": "child process curl (DECLARED escape: outside in-process guard)",
+      "result": "ESCAPES (declared boundary)",
+      "serverHits": 1
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "abi": [
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "root",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "anchorer",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "count",
+          "type": "uint64"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "timestamp",
+          "type": "uint64"
+        }
+      ],
+      "name": "Anchored",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "root",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint64",
+          "name": "count",
+          "type": "uint64"
+        }
+      ],
+      "name": "anchor",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "anchors",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "anchorer",
+          "type": "address"
+        },
+        {
+          "internalType": "uint64",
+          "name": "count",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "timestamp",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "root",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getAnchor",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "anchorer",
+          "type": "address"
+        },
+        {
+          "internalType": "uint64",
+          "name": "count",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "timestamp",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "root",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isAnchored",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "latestRoot",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x6080604052348015600e575f5ffd5b5061037b8061001c5f395ff3fe608060405234801561000f575f5ffd5b5060043610610055575f3560e01c80634f0b5801146100595780637feb51d91461009c578063b01b6d531461012b578063d7b0fef114610171578063db2c4aca14610188575b5f5ffd5b6100876100673660046102f4565b5f9081526020819052604090206001015467ffffffffffffffff16151590565b60405190151581526020015b60405180910390f35b6100fb6100aa3660046102f4565b5f8181526020818152604091829020825160608101845281546001600160a01b03811680835267ffffffffffffffff600160a01b909204821694830185905260019093015416930183905293909250565b604080516001600160a01b03909416845267ffffffffffffffff9283166020850152911690820152606001610093565b6100fb6101393660046102f4565b5f60208190529081526040902080546001909101546001600160a01b0382169167ffffffffffffffff600160a01b9091048116911683565b61017a60015481565b604051908152602001610093565b61019b61019636600461030b565b61019d565b005b816101db5760405162461bcd60e51b81526020600482015260096024820152681e995c9bc81c9bdbdd60ba1b60448201526064015b60405180910390fd5b5f8281526020819052604090206001015467ffffffffffffffff16156102365760405162461bcd60e51b815260206004820152601060248201526f185b1c9958591e48185b98da1bdc995960821b60448201526064016101d2565b604080516060810182523380825267ffffffffffffffff84811660208085018281524284168688018181525f8b81528085528990209751885493518716600160a01b026001600160e01b03199094166001600160a01b03909116179290921787559051600196870180549190951667ffffffffffffffff1990911617909355938790558451908152928301529184917f657c885d7d5dd131160c24792c13cea0c72bc48d2e2121e97ce7f9faf98ec379910160405180910390a35050565b5f60208284031215610304575f5ffd5b5035919050565b5f5f6040838503121561031c575f5ffd5b82359150602083013567ffffffffffffffff8116811461033a575f5ffd5b80915050925092905056fea264697066735822122068d192e6b8c9146bf9afda169b0abdb6d426dc503d2c6df97e32cb665bb521a364736f6c63430008270033",
+  "solcVersion": "0.8.39+commit.ce47f2c8.Emscripten.clang"
+}

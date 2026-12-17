@@ -1,0 +1,39 @@
+{
+  "drill": "tunnel-death-recovery",
+  "startedAt": "2026-12-16T18:25:33.752Z",
+  "port": 8799,
+  "firstTunnel": {
+    "setupMs": 37968,
+    "waitedMs": 39097
+  },
+  "flowBeforeKill": {
+    "http": 200,
+    "mainnetReadMs": 23073
+  },
+  "kill": {
+    "drill": "tunnel-death",
+    "transport": "dead",
+    "duringOutage": {
+      "ok": false,
+      "error": "TRANSPORT_NOT_READY state=dead",
+      "code": "TRANSPORT_NOT_READY"
+    },
+    "recyclingInMs": 300
+  },
+  "outageProbe": {
+    "http": 500,
+    "body": "{\"error\":\"TRANSPORT_NOT_READY state=dead\",\"code\":\"TRANSPORT_NOT_READY\"}"
+  },
+  "secondTunnel": {
+    "setupMs": 21988,
+    "waitedMs": 24050
+  },
+  "recoveryMs": 24102,
+  "flowAfterRecovery": {
+    "http": 200,
+    "mainnetReadMs": 7329,
+    "quoteMs": 791
+  },
+  "verdict": "PASS: fail-closed during outage, supervisor recycle recovered service",
+  "totalMs": 127310
+}

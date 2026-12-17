@@ -1,0 +1,1322 @@
+{
+  "snapshotDate": "2026-12-16T18:59:38.611Z",
+  "syncedAt": "2026-12-17T04:49:13.383Z",
+  "routing": {
+    "generatedAt": "2026-12-16T18:59:38.611Z",
+    "coverTraffic": true,
+    "tunnelSetupMs": 31122,
+    "part1_flows": [
+      {
+        "id": "rpc-mainnet-reads",
+        "route": "mixnet",
+        "why": "wallet-linked reads must not expose user IP to RPC provider"
+      },
+      {
+        "id": "rpc-integrity-headers-claims-proof",
+        "route": "mixnet",
+        "why": "verification traffic gets same metadata protection"
+      },
+      {
+        "id": "rpc-token-integrity-storage-proof",
+        "route": "mixnet",
+        "why": "BEP-20 balanceOf slot proof + claims, same metadata protection"
+      },
+      {
+        "id": "pancakeswap-quote",
+        "route": "mixnet",
+        "why": "trading intent metadata"
+      },
+      {
+        "id": "rpc-testnet-transfer",
+        "route": "mixnet",
+        "why": "broadcast must not link IP to signing wallet"
+      },
+      {
+        "id": "ip-echo-check",
+        "route": "mixnet",
+        "why": "measures exit IP as seen by a third party"
+      },
+      {
+        "id": "nym-tunnel-transport",
+        "route": "mixnet-transport",
+        "why": "gateway/validator connections of the mixnet client itself (guard allowlist)"
+      },
+      {
+        "id": "clearnet-latency-benchmark",
+        "route": "clearnet-declared",
+        "why": "direct baseline for latency comparison; separate short-lived process, public data only, no wallet address, declared here"
+      },
+      {
+        "id": "local-ui",
+        "route": "loopback",
+        "why": "browser talks only to 127.0.0.1; all external egress is server-side through guard+mixnet"
+      }
+    ],
+    "part2_sourceIp": {
+      "direct": "104.29.194.55",
+      "mixnetExit": "185.254.197.118"
+    },
+    "part3_bypass": {
+      "generatedAt": "2026-12-16T19:26:56.896Z",
+      "results": [
+        {
+          "attempt": "fetch direct (external literal)",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "fetch direct (RPC host)",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "http.get direct (external literal)",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "net.connect(port, externalHost)",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "net.connect({port, host: external})",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "new net.Socket().connect(port, externalHost)",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "new net.Socket().connect({port, host: external})",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "tls.connect(port, externalHost)",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "tls.connect({port, host: external})",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "dns.lookup RPC host",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "dns.resolve4 RPC host",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "dns.promises.lookup RPC host",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "dgram UDP socket",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "WebSocket direct",
+          "result": "BLOCKED",
+          "serverHits": 0
+        },
+        {
+          "attempt": "child process curl (DECLARED escape: outside in-process guard)",
+          "result": "ESCAPES (declared boundary)",
+          "serverHits": 1
+        }
+      ]
+    },
+    "part4_latency": {
+      "mainnet-read": {
+        "directSamples": [
+          470,
+          120,
+          152,
+          149,
+          110,
+          108,
+          110,
+          111,
+          110,
+          149
+        ],
+        "mixnetSamples": [
+          8909,
+          2060,
+          1765,
+          2479,
+          1858,
+          1789,
+          23073,
+          7329
+        ],
+        "directMedian": 116,
+        "directP95": 470,
+        "mixnetMedian": 2270,
+        "mixnetP95": 23073
+      },
+      "pancakeswap-quote": {
+        "directSamples": [
+          57,
+          95,
+          95,
+          56,
+          55,
+          94,
+          95,
+          55,
+          59,
+          55
+        ],
+        "mixnetSamples": [
+          1105,
+          713,
+          1023,
+          2767,
+          919,
+          1061,
+          681,
+          791
+        ],
+        "directMedian": 58,
+        "directP95": 95,
+        "mixnetMedian": 971,
+        "mixnetP95": 2767
+      },
+      "testnet-read": {
+        "directSamples": [
+          440,
+          82,
+          101,
+          142,
+          114,
+          83,
+          107,
+          74,
+          186,
+          115
+        ],
+        "mixnetSamples": [
+          14326,
+          833,
+          1119,
+          805,
+          737,
+          1166,
+          21251,
+          10951
+        ],
+        "directMedian": 111,
+        "directP95": 440,
+        "mixnetMedian": 1143,
+        "mixnetP95": 21251
+      },
+      "integrity-verify": {
+        "directSamples": [],
+        "mixnetSamples": [
+          14501,
+          6750,
+          5724,
+          22616
+        ],
+        "directMedian": null,
+        "directP95": null,
+        "mixnetMedian": 10626,
+        "mixnetP95": 22616
+      },
+      "token-integrity-verify": {
+        "directSamples": [],
+        "mixnetSamples": [
+          6813
+        ],
+        "directMedian": null,
+        "directP95": null,
+        "mixnetMedian": 6813,
+        "mixnetP95": 6813
+      }
+    },
+    "guardAllowHosts": [
+      "validator.nymtech.net",
+      "stake-10.turquoiselab.io"
+    ],
+    "boundaries": [
+      "Guard is in-process: child processes, native addons, worker threads with fresh globals, and host OS are outside its reach (declared escape surface).",
+      "RPC provider still sees queried address, balances, tx contents, and arrival timing. Nym reduces direct IP-to-RPC linkability, but does not eliminate all traffic-correlation risk.",
+      "Evidence anchoring proves post-anchor tamper-evidence only; not Nym traversal, not gateway honesty."
+    ]
+  },
+  "routingMarkdown": "# Routing Report — Privacy-Preserving RPC Integrity (BNB Chain via Nym)\n\nGenerated: 2026-12-16T18:59:38.611Z · Cover traffic: ON · Tunnel setup: 31122 ms\n\n## 1. Outbound flows (mixnet vs clearnet, and why)\n\n| Flow | Route | Why |\n|---|---|---|\n| rpc-mainnet-reads | mixnet | wallet-linked reads must not expose user IP to RPC provider |\n| rpc-integrity-headers-claims-proof | mixnet | verification traffic gets same metadata protection |\n| rpc-token-integrity-storage-proof | mixnet | BEP-20 balanceOf slot proof + claims, same metadata protection |\n| pancakeswap-quote | mixnet | trading intent metadata |\n| rpc-testnet-transfer | mixnet | broadcast must not link IP to signing wallet |\n| ip-echo-check | mixnet | measures exit IP as seen by a third party |\n| nym-tunnel-transport | mixnet-transport | gateway/validator connections of the mixnet client itself (guard allowlist) |\n| clearnet-latency-benchmark | clearnet-declared | direct baseline for latency comparison; separate short-lived process, public data only, no wallet address, declared here |\n| local-ui | loopback | browser talks only to 127.0.0.1; all external egress is server-side through guard+mixnet |\n\n## 2. Source-IP check\n\n- Direct (clearnet benchmark process): 104.29.194.55\n- Mixnet exit (as seen by echo service): 185.254.197.118\n- Different: **true**\n\n## 3. Bypass prevention / detection\n\n| Attempt | Result | Server hits |\n|---|---|---|\n| fetch direct (external literal) | BLOCKED | 0 |\n| fetch direct (RPC host) | BLOCKED | 0 |\n| http.get direct (external literal) | BLOCKED | 0 |\n| net.connect(port, externalHost) | BLOCKED | 0 |\n| net.connect({port, host: external}) | BLOCKED | 0 |\n| new net.Socket().connect(port, externalHost) | BLOCKED | 0 |\n| new net.Socket().connect({port, host: external}) | BLOCKED | 0 |\n| tls.connect(port, externalHost) | BLOCKED | 0 |\n| tls.connect({port, host: external}) | BLOCKED | 0 |\n| dns.lookup RPC host | BLOCKED | 0 |\n| dns.resolve4 RPC host | BLOCKED | 0 |\n| dns.promises.lookup RPC host | BLOCKED | 0 |\n| dgram UDP socket | BLOCKED | 0 |\n| WebSocket direct | BLOCKED | 0 |\n| child process curl (DECLARED escape: outside in-process guard) | ESCAPES (declared boundary) | 1 |\n\n## 4. Latency direct vs mixnet (ms, median / observed p95 — small samples, see counts)\n\n| Flow | Direct | Mixnet | Samples (d/m) |\n|---|---|---|---|\n| mainnet-read | 116 / 470 | 2270 / 23073 | 10/8 |\n| pancakeswap-quote | 58 / 95 | 971 / 2767 | 10/8 |\n| testnet-read | 111 / 440 | 1143 / 21251 | 10/8 |\n| integrity-verify | — / — | 10626 / 22616 | 0/4 |\n| token-integrity-verify | — / — | 6813 / 6813 | 0/1 |\n\n## Declared boundaries\n\n- Guard is in-process: child processes, native addons, worker threads with fresh globals, and host OS are outside its reach (declared escape surface).\n- RPC provider still sees queried address, balances, tx contents, and arrival timing. Nym reduces direct IP-to-RPC linkability, but does not eliminate all traffic-correlation risk.\n- Evidence anchoring proves post-anchor tamper-evidence only; not Nym traversal, not gateway honesty.\n\nGuard allowlist (tunnel hosts, frozen at arm): validator.nymtech.net, stake-10.turquoiselab.io\n",
+  "anchor": {
+    "deployed": {
+      "address": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+      "txHash": "0x20a6e2612f09711c8c290cb22b3f060fc51fb22933a93ce86c4b3b32e9a8ad5b",
+      "chainId": 97
+    },
+    "anchors": [
+      {
+        "root": "0xd693da74a978e863a372dbec6924c11a43e419a76242592266dc2dba852704c9",
+        "count": 7,
+        "txHash": "0x9078ddae437a7dd96abc5ff0bbe4fadf3ec9f94bc421a27206eae15ce75409a0",
+        "blockNumber": 148855895,
+        "contract": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+        "ts": "2026-12-16T18:07:03.000Z"
+      },
+      {
+        "root": "0xdc16d27c823e12fd4c47b7a1a9b5380b69956cb30bcbbd9154764dd1683b4879",
+        "count": 15,
+        "txHash": "0xa61e9d915c0cef3ac12c401526861fac755e2a806479b032a6b3fae782615115",
+        "blockNumber": 148856577,
+        "contract": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+        "ts": "2026-12-16T18:12:10.826Z"
+      },
+      {
+        "root": "0x4a7d12832b9757a98fed43ff63dfd20f5f9490ab3e81665ef846ff0f9f7eb19a",
+        "count": 34,
+        "txHash": "0xee2404f6db34ebb78e7144ef684e8310e4a6abc02634db8b56b8ee0ae2112788",
+        "blockNumber": 148858323,
+        "contract": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
+        "ts": "2026-12-16T18:25:18.027Z"
+      }
+    ]
+  },
+  "drill": {
+    "drill": "tunnel-death-recovery",
+    "startedAt": "2026-12-16T18:25:33.752Z",
+    "port": 8799,
+    "firstTunnel": {
+      "setupMs": 37968,
+      "waitedMs": 39097
+    },
+    "flowBeforeKill": {
+      "http": 200,
+      "mainnetReadMs": 23073
+    },
+    "kill": {
+      "drill": "tunnel-death",
+      "transport": "dead",
+      "duringOutage": {
+        "ok": false,
+        "error": "TRANSPORT_NOT_READY state=dead",
+        "code": "TRANSPORT_NOT_READY"
+      },
+      "recyclingInMs": 300
+    },
+    "outageProbe": {
+      "http": 500,
+      "body": "{\"error\":\"TRANSPORT_NOT_READY state=dead\",\"code\":\"TRANSPORT_NOT_READY\"}"
+    },
+    "secondTunnel": {
+      "setupMs": 21988,
+      "waitedMs": 24050
+    },
+    "recoveryMs": 24102,
+    "flowAfterRecovery": {
+      "http": 200,
+      "mainnetReadMs": 7329,
+      "quoteMs": 791
+    },
+    "verdict": "PASS: fail-closed during outage, supervisor recycle recovered service",
+    "totalMs": 127310
+  },
+  "evidence": [
+    {
+      "seq": 0,
+      "ts": "2026-12-16T18:03:18.589Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 5992
+      },
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "0fadbea999946dd40ab75e25f1831e79e0ff4ae895f9c3d6ec5720ddb16a5b2e"
+    },
+    {
+      "seq": 1,
+      "ts": "2026-12-16T18:03:20.056Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1467
+      },
+      "prevHash": "0fadbea999946dd40ab75e25f1831e79e0ff4ae895f9c3d6ec5720ddb16a5b2e",
+      "hash": "c322b0f0691c4acc39ee801c18a16e2f02f975fdc493c7b639e23be4e3fb7374"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-12-16T18:03:44.556Z",
+      "flow": "response-integrity-verify",
+      "method": "eth_getProof",
+      "blockContext": "0x8540c86",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "T3 proof verified locally against agreed stateRoot"
+        ]
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 24499
+      },
+      "prevHash": "c322b0f0691c4acc39ee801c18a16e2f02f975fdc493c7b639e23be4e3fb7374",
+      "hash": "3889bbb6f6ea4b5f6fd883917d5da842ff7c06f2b2f2f6911c15b2ce23e45150"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-12-16T18:03:52.801Z",
+      "flow": "attack-simulation",
+      "method": "eth_getProof",
+      "blockContext": "0x8540cbc",
+      "integrity": {
+        "status": "REJECTED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 divergence: providers claim 2 different balances at same height",
+          "T3 proof verified locally against agreed stateRoot",
+          "provider publicnode claimed 1561725561595054136850417 wei != proven 1561625561595054136850417 wei — MANIPULATED/FALSE response rejected"
+        ],
+        "simulatedManipulation": "publicnode claim +100 BNB (local, declared)"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 8244
+      },
+      "prevHash": "3889bbb6f6ea4b5f6fd883917d5da842ff7c06f2b2f2f6911c15b2ce23e45150",
+      "hash": "51b22b5c1b6316dd8aa7920deb03e1381aa3fe20980247a90da6ed33de909bab"
+    },
+    {
+      "seq": 4,
+      "ts": "2026-12-16T18:03:52.802Z",
+      "flow": "testnet-transfer",
+      "method": "eth_sendRawTransaction",
+      "blockContext": null,
+      "integrity": {
+        "status": "BLOCKED_NO_KEY"
+      },
+      "policy": {
+        "allow": true,
+        "reason": "chain+value+destination within policy"
+      },
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 0
+      },
+      "prevHash": "51b22b5c1b6316dd8aa7920deb03e1381aa3fe20980247a90da6ed33de909bab",
+      "hash": "80492d4132fff44419ec13734b8dbce6b16a8aed6d7059f3d939ce3e08975b89"
+    },
+    {
+      "seq": 5,
+      "ts": "2026-12-16T18:04:57.532Z",
+      "flow": "testnet-transfer",
+      "method": "eth_sendRawTransaction",
+      "blockContext": null,
+      "integrity": {
+        "status": "BLOCKED_NO_KEY"
+      },
+      "policy": {
+        "allow": true,
+        "reason": "chain+value+destination within policy"
+      },
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 0
+      },
+      "prevHash": "80492d4132fff44419ec13734b8dbce6b16a8aed6d7059f3d939ce3e08975b89",
+      "hash": "29b04772ff730995a65a29c72ed1e0217ed056c09be2ff2c953fd3e0787bccd4"
+    },
+    {
+      "seq": 6,
+      "ts": "2026-12-16T18:06:50.372Z",
+      "flow": "testnet-transfer",
+      "method": "eth_sendRawTransaction",
+      "blockContext": null,
+      "integrity": {
+        "status": "CONFIRMED"
+      },
+      "policy": {
+        "allow": true,
+        "reason": "chain+value+destination within policy"
+      },
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 6283
+      },
+      "prevHash": "29b04772ff730995a65a29c72ed1e0217ed056c09be2ff2c953fd3e0787bccd4",
+      "hash": "d693da74a978e863a372dbec6924c11a43e419a76242592266dc2dba852704c9"
+    },
+    {
+      "seq": 7,
+      "ts": "2026-12-16T18:07:03.000Z",
+      "flow": "evidence-anchor",
+      "method": "anchor(bytes32,uint64)",
+      "blockContext": null,
+      "integrity": {
+        "status": "ANCHORED",
+        "root": "0xd693da74a978e863a372dbec6924c11a43e419a76242592266dc2dba852704c9",
+        "txHash": "0x9078ddae437a7dd96abc5ff0bbe4fadf3ec9f94bc421a27206eae15ce75409a0"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": null,
+      "prevHash": "d693da74a978e863a372dbec6924c11a43e419a76242592266dc2dba852704c9",
+      "hash": "41ea8d802c59661ddf1de55bfb9eae7c613c1d53f864c7ad62e92b5f62285d0c"
+    },
+    {
+      "seq": 8,
+      "ts": "2026-12-16T18:08:47.973Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 8318
+      },
+      "prevHash": "41ea8d802c59661ddf1de55bfb9eae7c613c1d53f864c7ad62e92b5f62285d0c",
+      "hash": "91caf5e02c5be476b2eb7f35c160c324675a297f35e99839cba6663df9cc0757"
+    },
+    {
+      "seq": 9,
+      "ts": "2026-12-16T18:08:48.919Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 946
+      },
+      "prevHash": "91caf5e02c5be476b2eb7f35c160c324675a297f35e99839cba6663df9cc0757",
+      "hash": "9b1dd8c929944a55ffaf91dd0db7d3005cf2b63898f93e10ff7fbd09016c1cde"
+    },
+    {
+      "seq": 10,
+      "ts": "2026-12-16T18:10:17.877Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 7163
+      },
+      "prevHash": "9b1dd8c929944a55ffaf91dd0db7d3005cf2b63898f93e10ff7fbd09016c1cde",
+      "hash": "1fd6b5ecfd5e8017c1eb9d7af8113c97334c58ec8ab0d85394749cf135fa5431"
+    },
+    {
+      "seq": 11,
+      "ts": "2026-12-16T18:10:18.516Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 638
+      },
+      "prevHash": "1fd6b5ecfd5e8017c1eb9d7af8113c97334c58ec8ab0d85394749cf135fa5431",
+      "hash": "21f83a625f7e7b6f5fdb0a7e25cf90e7e393c9d7c64c9893183da9226619e759"
+    },
+    {
+      "seq": 12,
+      "ts": "2026-12-16T18:10:55.287Z",
+      "flow": "response-integrity-verify",
+      "method": "eth_getProof",
+      "blockContext": "0x8541043",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "T3 proof verified locally against agreed stateRoot"
+        ]
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 24336
+      },
+      "prevHash": "21f83a625f7e7b6f5fdb0a7e25cf90e7e393c9d7c64c9893183da9226619e759",
+      "hash": "82728d83abfe453093269ec9aaac076c6cc013e1abbd4b7a2d7c8da188cfdae7"
+    },
+    {
+      "seq": 13,
+      "ts": "2026-12-16T18:11:04.450Z",
+      "flow": "attack-simulation",
+      "method": "eth_getProof",
+      "blockContext": "0x8541079",
+      "integrity": {
+        "status": "REJECTED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 divergence: providers claim 2 different balances at same height",
+          "T3 proof verified locally against agreed stateRoot",
+          "provider publicnode claimed 1561937327001338196421439 wei != proven 1561837327001338196421439 wei — MANIPULATED/FALSE response rejected"
+        ],
+        "simulatedManipulation": "publicnode claim +100 BNB (local, declared)"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 9162
+      },
+      "prevHash": "82728d83abfe453093269ec9aaac076c6cc013e1abbd4b7a2d7c8da188cfdae7",
+      "hash": "c06bf466fde8727bafa587062f62ef387383d071e5a767866c7ee8b49eb1e163"
+    },
+    {
+      "seq": 14,
+      "ts": "2026-12-16T18:11:37.275Z",
+      "flow": "testnet-transfer",
+      "method": "eth_sendRawTransaction",
+      "blockContext": null,
+      "integrity": {
+        "status": "CONFIRMED"
+      },
+      "policy": {
+        "allow": true,
+        "reason": "chain+value+destination within policy"
+      },
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 32823
+      },
+      "prevHash": "c06bf466fde8727bafa587062f62ef387383d071e5a767866c7ee8b49eb1e163",
+      "hash": "dc16d27c823e12fd4c47b7a1a9b5380b69956cb30bcbbd9154764dd1683b4879"
+    },
+    {
+      "seq": 15,
+      "ts": "2026-12-16T18:12:10.835Z",
+      "flow": "evidence-anchor",
+      "method": "anchor(bytes32,uint64)",
+      "blockContext": null,
+      "integrity": {
+        "status": "ANCHORED",
+        "root": "0xdc16d27c823e12fd4c47b7a1a9b5380b69956cb30bcbbd9154764dd1683b4879",
+        "txHash": "0xa61e9d915c0cef3ac12c401526861fac755e2a806479b032a6b3fae782615115"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": null,
+      "prevHash": "dc16d27c823e12fd4c47b7a1a9b5380b69956cb30bcbbd9154764dd1683b4879",
+      "hash": "58c4e4db6cf21781ef87e2bc8f3fc31e65707d551f3eb5b38da3cb2427cb8ee3"
+    },
+    {
+      "seq": 16,
+      "ts": "2026-12-16T18:23:48.053Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 8909
+      },
+      "prevHash": "58c4e4db6cf21781ef87e2bc8f3fc31e65707d551f3eb5b38da3cb2427cb8ee3",
+      "hash": "e5cd8a68a6c23cd4c1f125c2fdcef8aedf42d9f0b578e8403c3290588310e6ae"
+    },
+    {
+      "seq": 17,
+      "ts": "2026-12-16T18:23:49.164Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1105
+      },
+      "prevHash": "e5cd8a68a6c23cd4c1f125c2fdcef8aedf42d9f0b578e8403c3290588310e6ae",
+      "hash": "8daa62ff8bc063dd89e768fedc183e27c0cf6ea36bb81a2a26e6c5c3b2160577"
+    },
+    {
+      "seq": 18,
+      "ts": "2026-12-16T18:24:05.551Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 2060
+      },
+      "prevHash": "8daa62ff8bc063dd89e768fedc183e27c0cf6ea36bb81a2a26e6c5c3b2160577",
+      "hash": "e396d729efc5b9ba04f06b101b6020570534dc7cdde0c105b8b5c9f2bad3c1af"
+    },
+    {
+      "seq": 19,
+      "ts": "2026-12-16T18:24:06.264Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 713
+      },
+      "prevHash": "e396d729efc5b9ba04f06b101b6020570534dc7cdde0c105b8b5c9f2bad3c1af",
+      "hash": "f321fed1242857d8eaa78192f95abe4f83a3c66284bd89d12ec5ea2008b17607"
+    },
+    {
+      "seq": 20,
+      "ts": "2026-12-16T18:24:08.863Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1765
+      },
+      "prevHash": "f321fed1242857d8eaa78192f95abe4f83a3c66284bd89d12ec5ea2008b17607",
+      "hash": "f5d0521b9784fb69f36fb01029805eb05007ecbdba38a9bd49cff4a9e56a2403"
+    },
+    {
+      "seq": 21,
+      "ts": "2026-12-16T18:24:09.887Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1023
+      },
+      "prevHash": "f5d0521b9784fb69f36fb01029805eb05007ecbdba38a9bd49cff4a9e56a2403",
+      "hash": "d5a13033b51ca3b36157f5781ad1fb9099d00df607760570bf8cdbc83649b1d4"
+    },
+    {
+      "seq": 22,
+      "ts": "2026-12-16T18:24:13.485Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 2479
+      },
+      "prevHash": "d5a13033b51ca3b36157f5781ad1fb9099d00df607760570bf8cdbc83649b1d4",
+      "hash": "20c4008a86c3a0f74b2fa16f865ccdbe8b8e13edbfb4d11d243d6b982eee242f"
+    },
+    {
+      "seq": 23,
+      "ts": "2026-12-16T18:24:16.252Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 2767
+      },
+      "prevHash": "20c4008a86c3a0f74b2fa16f865ccdbe8b8e13edbfb4d11d243d6b982eee242f",
+      "hash": "f7dc10d55d41d4bd296371cbd262b44d2a6f50dfa668eb124cfc8626d819df23"
+    },
+    {
+      "seq": 24,
+      "ts": "2026-12-16T18:24:18.916Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1858
+      },
+      "prevHash": "f7dc10d55d41d4bd296371cbd262b44d2a6f50dfa668eb124cfc8626d819df23",
+      "hash": "b436e96bac11f566fafc6072c9baeb5594845fc16f7f2a3cf2171a1504e7f03f"
+    },
+    {
+      "seq": 25,
+      "ts": "2026-12-16T18:24:19.835Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 919
+      },
+      "prevHash": "b436e96bac11f566fafc6072c9baeb5594845fc16f7f2a3cf2171a1504e7f03f",
+      "hash": "3ecfb6e7474d5460c8250d4b3df47ed0cc6d0a2c17a72d2cd99c0accf8964cd1"
+    },
+    {
+      "seq": 26,
+      "ts": "2026-12-16T18:24:22.371Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1789
+      },
+      "prevHash": "3ecfb6e7474d5460c8250d4b3df47ed0cc6d0a2c17a72d2cd99c0accf8964cd1",
+      "hash": "b5d9ed31620ca3b095c457b2d8beb29078f028340307b51bb17b8f49c8846707"
+    },
+    {
+      "seq": 27,
+      "ts": "2026-12-16T18:24:23.448Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 1061
+      },
+      "prevHash": "b5d9ed31620ca3b095c457b2d8beb29078f028340307b51bb17b8f49c8846707",
+      "hash": "90a4eb3f075c16226cabb96dd6d6f8fe9d3b0004aeedee7b3a8b510ddc8c62ac"
+    },
+    {
+      "seq": 28,
+      "ts": "2026-12-16T18:24:39.128Z",
+      "flow": "response-integrity-verify",
+      "method": "eth_getProof",
+      "blockContext": "0x8541780",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 3 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "T3 proof verified locally against agreed stateRoot"
+        ]
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 14501
+      },
+      "prevHash": "90a4eb3f075c16226cabb96dd6d6f8fe9d3b0004aeedee7b3a8b510ddc8c62ac",
+      "hash": "2f8dc3df04b35e03a509e9606867b47fffbb6d1851da039198894260ea94d4c3"
+    },
+    {
+      "seq": 29,
+      "ts": "2026-12-16T18:24:45.883Z",
+      "flow": "response-integrity-verify",
+      "method": "eth_getProof",
+      "blockContext": "0x85417a0",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "T3 proof verified locally against agreed stateRoot"
+        ]
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 6750
+      },
+      "prevHash": "2f8dc3df04b35e03a509e9606867b47fffbb6d1851da039198894260ea94d4c3",
+      "hash": "f647debfdb24651cae9596bac857964955087757143d918a7a0bfaea7736fede"
+    },
+    {
+      "seq": 30,
+      "ts": "2026-12-16T18:24:51.608Z",
+      "flow": "response-integrity-verify",
+      "method": "eth_getProof",
+      "blockContext": "0x85417b0",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 3 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "T3 proof verified locally against agreed stateRoot"
+        ]
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 5724
+      },
+      "prevHash": "f647debfdb24651cae9596bac857964955087757143d918a7a0bfaea7736fede",
+      "hash": "89e0f1dad65ae085a12a753d9cfafca5965e5f76882d9e575ae91a7371b5e496"
+    },
+    {
+      "seq": 31,
+      "ts": "2026-12-16T18:24:58.422Z",
+      "flow": "token-integrity-verify",
+      "method": "eth_getProof+eth_call",
+      "blockContext": "0x85417bc",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed token balance (necessary, not sufficient)",
+          "T3 account+storage proofs verified locally (stateRoot -> storageRoot -> balanceOf slot)"
+        ],
+        "token": "0x55d398326f99059fF775485246999027B3197955",
+        "slotIndex": 1
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 6813
+      },
+      "prevHash": "89e0f1dad65ae085a12a753d9cfafca5965e5f76882d9e575ae91a7371b5e496",
+      "hash": "22133b511385f13e68842a9d3014a3acdf4dd6423000dc9fffa367831ce90a1d"
+    },
+    {
+      "seq": 32,
+      "ts": "2026-12-16T18:25:04.436Z",
+      "flow": "attack-simulation",
+      "method": "eth_getProof",
+      "blockContext": "0x85417cc",
+      "integrity": {
+        "status": "REJECTED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 divergence: providers claim 2 different balances at same height",
+          "T3 proof verified locally against agreed stateRoot",
+          "provider publicnode claimed 1561901218163641020651896 wei != proven 1561801218163641020651896 wei — MANIPULATED/FALSE response rejected"
+        ],
+        "simulatedManipulation": "publicnode claim +100 BNB (local, declared)"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 6013
+      },
+      "prevHash": "22133b511385f13e68842a9d3014a3acdf4dd6423000dc9fffa367831ce90a1d",
+      "hash": "a459658f1d8dfa6d91c64c5cf164a569bc18199db46391452410055e233931b8"
+    },
+    {
+      "seq": 33,
+      "ts": "2026-12-16T18:25:11.085Z",
+      "flow": "testnet-transfer",
+      "method": "eth_sendRawTransaction",
+      "blockContext": null,
+      "integrity": {
+        "status": "CONFIRMED"
+      },
+      "policy": {
+        "allow": true,
+        "reason": "chain+value+destination within policy"
+      },
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 6648
+      },
+      "prevHash": "a459658f1d8dfa6d91c64c5cf164a569bc18199db46391452410055e233931b8",
+      "hash": "4a7d12832b9757a98fed43ff63dfd20f5f9490ab3e81665ef846ff0f9f7eb19a"
+    },
+    {
+      "seq": 34,
+      "ts": "2026-12-16T18:25:18.027Z",
+      "flow": "evidence-anchor",
+      "method": "anchor(bytes32,uint64)",
+      "blockContext": null,
+      "integrity": {
+        "status": "ANCHORED",
+        "root": "0x4a7d12832b9757a98fed43ff63dfd20f5f9490ab3e81665ef846ff0f9f7eb19a",
+        "txHash": "0xee2404f6db34ebb78e7144ef684e8310e4a6abc02634db8b56b8ee0ae2112788"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": null,
+      "prevHash": "4a7d12832b9757a98fed43ff63dfd20f5f9490ab3e81665ef846ff0f9f7eb19a",
+      "hash": "24017a9355ff931506e393a1298bd97b6c7b3cf921d82361a0d0e741ddcde821"
+    },
+    {
+      "seq": 35,
+      "ts": "2026-12-16T18:26:35.927Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 23073
+      },
+      "prevHash": "24017a9355ff931506e393a1298bd97b6c7b3cf921d82361a0d0e741ddcde821",
+      "hash": "d6f7f2360237d6662d3c220cd3eae4e9cc64a75a362671eed7293e64455efd74"
+    },
+    {
+      "seq": 36,
+      "ts": "2026-12-16T18:26:36.615Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 681
+      },
+      "prevHash": "d6f7f2360237d6662d3c220cd3eae4e9cc64a75a362671eed7293e64455efd74",
+      "hash": "c3966ffef3b4c6a2f73d06850fc674d1f3d73ff3af72bd506e817bc746b6e305"
+    },
+    {
+      "seq": 37,
+      "ts": "2026-12-16T18:27:29.305Z",
+      "flow": "mainnet-balance-token-read",
+      "method": "eth_getBalance+eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 7329
+      },
+      "prevHash": "c3966ffef3b4c6a2f73d06850fc674d1f3d73ff3af72bd506e817bc746b6e305",
+      "hash": "bcf11722b5e87614ac51e42b853b9e542a2c01aeb5215d1c1c6e5d19b7d89d78"
+    },
+    {
+      "seq": 38,
+      "ts": "2026-12-16T18:27:30.097Z",
+      "flow": "pancakeswap-quote",
+      "method": "eth_call",
+      "blockContext": null,
+      "integrity": null,
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 791
+      },
+      "prevHash": "bcf11722b5e87614ac51e42b853b9e542a2c01aeb5215d1c1c6e5d19b7d89d78",
+      "hash": "b46780ae16d9813e2735d913c39c22750e06145bcdfcd2b0333b55bc782a2bfd"
+    },
+    {
+      "seq": 39,
+      "ts": "2026-12-16T18:53:23.273Z",
+      "flow": "response-integrity-verify",
+      "method": "eth_getProof",
+      "blockContext": "0x8542673",
+      "integrity": {
+        "status": "VERIFIED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 3 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "T3 proof verified locally against agreed stateRoot"
+        ]
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 22616
+      },
+      "prevHash": "b46780ae16d9813e2735d913c39c22750e06145bcdfcd2b0333b55bc782a2bfd",
+      "hash": "aca000bb697c364f4083cf4c4a5d4e02d0f1dd9a363d7788d808db14d8c20640"
+    },
+    {
+      "seq": 40,
+      "ts": "2026-12-16T18:53:29.246Z",
+      "flow": "attack-simulation",
+      "method": "eth_getProof",
+      "blockContext": "0x854269a",
+      "integrity": {
+        "status": "REJECTED",
+        "tier": 3,
+        "reasons": [
+          "T2 header agreement: 4 providers, identical hash+stateRoot",
+          "T1 agreement: identical claimed balance (necessary, not sufficient)",
+          "proof INVALID against agreed stateRoot: MPT verification failed: Invalid proof provided"
+        ],
+        "simulatedManipulation": "invalid-proof (local, declared)"
+      },
+      "policy": null,
+      "routing": {
+        "transport": "ready",
+        "coverTraffic": true,
+        "guardArmed": true,
+        "guardBlockedCount": 0
+      },
+      "detail": {
+        "ms": 5815
+      },
+      "prevHash": "aca000bb697c364f4083cf4c4a5d4e02d0f1dd9a363d7788d808db14d8c20640",
+      "hash": "a086540f5d1d3ac7d8381e0eb851ecb478d5d2756bb3cd385e39601b175edc37"
+    }
+  ],
+  "fixture": {
+    "height": "0x8540b4a",
+    "hash": "0x25209c883205d535c353b7a371904dffd4f401551fc89c9132ff01070132bc8b",
+    "stateRoot": "0xb72c7d2be2a097c3d11d32df508739f08338cdbe8449d1ff1878a9c485b8dc8b",
+    "address": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+    "proof": {
+      "address": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+      "accountProof": [
+        "0xf90211a0369c33eb6f23237a34dc2f4e54c042ea4bb2f336aeff77ddc81a2e0006de9344a081ee4a488e296a58c80a9db5dff061f426e5627991aa9df66b3724c5991d1ecba0d4b6f11cfee981380dc18d4fb3f4111a24a1d918428046e491e33bec20c34925a05a823fc8566b31789b2507556b9c661d5df24d8bb321ee5a07a2dcc9f343825ca030ab9c27bdfa3208d1e9321f6d68b8651cb416f3d0ba0015141e0d085c02c2fca058c80b67ebba043b639a123bcd3c25bd9b153c8f65aa08bc45d30635a29467c3a0e2caf32871dacd21241546856797c2183d09e6f9f68129baa55fb672e2acff75a01c7b5f5832850c1e22675c2f05ed1220248fdaf7b413487a9dc1db51e9299fefa017e8b834266a9ef7e522aae608c50832c7f62077be57c21d453e89492b4e6b52a064734f68cca1c5d94a8c90fe777ce7bc29ea4418ef8fc2f9d2c5a78aa8ef1cdfa0668e13d50099958823370325fb29ef4ba239be4bc657609ddc868d69897b8aa2a0291ae30c03625f01413be208ac3f77e26d211256bdb170c87d731d4a819eae8ca085f65d7ea0e59faebe7ce3f7878b187ac718037c87523bbe85af087e7df0cc1fa071664434af68624ccd6d9ee3dd1764bdec7e2fb241d1501c1013dc764f3ba144a0ccd8f7dc43e9bd8a6ea98c33d87e7961659f24706394da2abd0164f5b31c2ce5a05e207d185395a15791358bb30229457fb18db80a6f88a8a079f0a65b389d69f580",
+        "0xf90211a00bcb00d41e91532c3b657334e8cbac6ab44d53267b7a69540c989d7b6b681ffba0a9a6c4ed6d7075794d2c706ba2e3216b0b64181e28269b236b949a3179eb854fa0f09a0a4f03dbc3dc24b4642340bc8b7b6248b6a1e2e9bc0e76195f6f10d87de7a0bda25ce7351c09473be7f5eb995bab0be69c37e2c18fa76a32acefd6340f5927a0875728ed96caec379ec1f4241d4e036d26af31f3b99aa97c9c3242c23c1e37e3a0185328dd8a4fc0acae1bff7b6eed5c1b80c6f1a349f768bdb7bd9e4c2b410612a0d49f6036c0f5818649acf7a9769e6fd97f8bca137b8ea43047046d2d1579010ba03049986bf7c8180de19054beb1a23749acd90bedb080df39236bd03cd83243ada04a057d807a422425c67eb0293cbeba22929b77189773e2e52007c54e7e90805ca08870322369c1d9a00ffa96b8a014cf27e9393682c1829f3ed4506c63c0ff4750a06b10ac8d23a66fc26779cb6e014517632e32bdddd73fa8ac567177b513cf16caa0fddf693f102fd05dbb7b690db986286a70ed89e151b8a688afbf0a1adf59726ba0d0b9db637c1ebef6ef7c495d1ee1e3c3f3d180e0ad34d85e17877b84b8075fa3a0bfa9f3c1819ca27061a7271cf8fb0a2b684d64e7dd7b6427e1dfa306173c0f89a055b44dd38190ae02b3f4b5f0de252ba75c2cc8d2c39b7e856d592abe76775d06a04007b944ed9340cda6a3a899e42719ec20829785db628dc9f9c70c4ce885bd2f80",
+        "0xf90211a02ee3b10647c44328dc5720db251d9bff4398769a826a38430b0e2e830d3e7c9aa08d02b382dd2f40b014644837d29bd018e7c7d0b7c24778ac557d59a24c74ec75a0a463ca5de3ee827322ac392cd1290508e998119c896f3969135158036cab791ba0dab926ea41bad4f06880f55d47f2046e7361629f2d3e27197f922aad4da2f1b2a012f9fed945e409b07eec887d1a07dcb65b59769b05766722c17452dabf5df942a0cd496775e7e15962d72ef668fedd4d7e19518d55b4fa3802fabeb6a9db7c725fa0a883c92462b9c34dfdf23074f8502b206240d1ae834dff95076b23e0944c9347a0dd2f35bf9f537ee63c0231030d3b7aee93d45dfe8d958dc7e66d77a7ea90b7c2a0c1ae1ad75d4bd5b908159c2f11f4f7dcf2b656540e09161c17462cccbc08319da013266cff3942f7d7ecda1c024a3a54666d43079e887d3a4c2e4948f116a2140da02900e263b4d9774e014c873e756333aa8fddf0e0ebd84bfaa951067cc314a12ea09ee5a135fde4800f83e70c095c640690b268009ae25d46877c4d60ffbf993151a0995813bf87774e25341407093841160e4a24bb23f48cd2f78dae0119dad1e0f8a016f34139d15b8576951a89efa02bee008a9029819262a0d80a18b38bfb9e94b0a006b185244fca6b04967f79537f1010646465f6f356cced7bd2facf4e84b239d7a0ae0360101e7cd66e7f6564d2461e1e4af68e7a037a0352ca2bf16ecd071f983080",
+        "0xf90211a0766a1257de263c8881ef691c958138f630fc31e1a33488f0d5bef566f2418366a0b9b4c85b455cadefe2d37f8a800efa674441f6c1120028e8d98d8c1ce9c3b93fa0c962ec8a32409cb4c96335c89f381cb8eea29bdec6255da21290a3c5db80151ca0990f18ac9bf68983d178ef2048ec56ff645e363d0ecb51f5ee8b2f9b4e9acb7ca0b8d1837cb17f5bc32b1f8cf59cbeb4cafbcc44aeb3fdbfddfb08aa17cdef591aa013ad25b24f75989ccf6767df17a554405652817126d904bab919cd6d6849ecc0a0eb287d3cae20edb704e7989cc276a063421adffbcfffa1005d7a15e4780a3ca4a02318a1892106761df4189823c63ecabc55af83680bc2cdbde21f8aff5cadc2eea04e4a2ff978288c25f386ebd76aeb64523dd7162920ffb8932c436d33eea2d1fea02b26a67a3e7ac19a5c2212b6a24408a5c4b722d623d0f2a31f8bb7b39cbb9d4ca0efaf984e0129dd18b5f1bf533f2f9ed1eec8878deecb8ceda6acf7edfeadad16a010a087392c45f74ee8ddf3b77c49c85aab33b9a6c5895085c0e633c3a1da6bb6a02b7b9fe036fa4b922f2ab267f751f419f01f9eb60b214ea018b0492e97d5790da0baf25a82c59548e9fc2d238b416fb57796086f6731502d5aa2350a2792a8b118a078bdbdd9dfea58d9dfc976c230649d5884a2f1f2f62d166bff7eaaceebaef475a095743bed3ded95b267a69c5a1dc5d7f0743c84ec3dfa58d00481e1da1789d8bf80",
+        "0xf90211a0c04e4950dfd09a5c611fe7935bd5cf1ca64612c50a65be212b4631fe1c8d6ca1a0e0de540b126794a00f4ed88e2ac7ed301a320340d56d1070049340041055594da005fa086486d2e2173030a88baaf036ff9d67fc1a1ea1f17fe07e20760c497db3a0617dc39203de5fcd57be20d4d1fcbca3edbcf2aa72ae7e69a0b2fb58d09573cda048793191a89495e1e262fa693f11ddef0ab5522ca6e162fa336c6f201775cf51a0027388f6dfcebf440c611c960b9d1e9866a2cbcf7310f18a119e1227b658b54ca0a39832f19604e5d4cd8fde98c583ec1ae7c600c1c6b68dda3c1af4ac76d385cba03cf211abb4f71fb7b8ac63958da87c726fd22f4ce104ce4cd7dc8b87e47d4094a0e3422065584a2ca84d7284118f31567595a007bf6acfd6a79fdce3164f42e406a0430e7c985235f6b36cf12dc9f1904b0859a7474312664458053ace1f49cee35aa04e0da5b1a4a5c7939b4777e5c407523e64694a99868e80dd04877b7b6703ea26a0da91fa06c3069477e4c012b7969d9015ff638d39dc48e9498eb05e2d2aca3635a01d91e55a97d600e94d9ec6c752f217a7dd7d9e9c225ac5affff801d9750b443fa09938595b94c5f5430bd42d6227dccc40efa3b00bc9635b4f120296a12613bebda05d530511fb4fc665009826bee02cf5a9d17a390fbf03ad375437fccdb63071f4a081d5d45b920fa74eb5e4a49568ac7fcc080674c80a1e295e56eb67282f5629fb80",
+        "0xf90211a0c2b27419405935fadcaf34fcd64f7c56dccd50afa2226b81cce36b7c98b20c3ea0207cf5e7d364cd9146282555af7e4be40b654f663e427ddd6062a43bb23b849ba0f4a96db0bd2c7ca72332b9998b9f794ffba22dab70bb2055895467588a9883f6a0a2c8e4d479c15c00b3676695bc2bcd1b8f6a3fb5783eb5aa306d4c3c9b89449ba05faccc8475904bb4a733ba4e4423cd23f9068aaeed971ab8d17f0ce5fd0a36cba07f34edb3c4bacaada533b30450b7eda821c581cf1fb1ee154e6b53957ecda11fa02ff0b28757ad130dbe49693d8ab18a56800522a9556bfdc7ba55a0660f536467a012eff007584f9750d80596550517b9b125f4e9d9f342ce892107252830799e12a0c4d4dbcb0d375c94779fda5dc39c40478d6b845f5bdef5d4b468e3773ed41e4da03a7678622195cf9e1d7e18191ecddd036f40651c4efcf7133f6ba1aa4c2d05a6a0481e5133b9772123bd2ed97f00dc0003ea3c2e0cb69d458a4a9b566232125c34a0d28df836bff534d6122a96f03b8bd684e006067d3b9c0d5f0ca3242d84df3e04a0286263da722eea17dc20eb469b005e3348c413a8912b3000437b30e3ae66da7ca06f253a3fa45568fb25637b4f362ef1ec14366fe24bb6d851b9370f495de21d1ea0e66efe59672ac14162e71b31c011056227d019f1042247da516b377cb0243746a021abada47c1a1824656adc7e76449f99370971f596664fea884ad72b922ef12880",
+        "0xf901f1a0cdab83cd707d30f00c68183287eb27f79415cd4a76cab8c34dfb492b7de4ffc9a05405b042c2781e8d94a6ffe76139df1bac1b7f55539b5b2a20ff524455f1e14ba02a00f5980ef70d9c2be49db64cad68023557d5882552445d9f22be5e5962da8aa0001463cff8495eb9dd4befcf8789f694f7636a567263a49ddd439a22408a3885a01ad7ddcfb01165aeb5b6024ac88ef184dad38aa32c3d5aff359ab219bccb3fafa0be371e8691c5c774037931f07ce44a200b50e60d0e0fc22df38c552d5000e259a06912020f8dccbbbd8827bea9eed70adf534d10d9845d44b30700da865240c5a380a03669575d72e795c5c34704165a88a1fc7d6ddd9cb4ef66dd7896d9987abc763ca04661c5a3b5842243b475bacdd078c6003ff2c9ed80f13c7719409e08209782f9a0d8176708f8d45ff19006bb76c53529e82a912eaee6e23aed2889954c684a64f5a0d1de207cc350910d18859c57a4377e6519acb19c0efdd4f40709f725d80dfda7a036a01c212f1453ecae5ea0195823cc134b7ce9e911cb1dbd3967848256edbbbfa0cdc0ef59258d11438e9870d3bb351939a17aadeca81916e2e7b27bfa63aafbc8a065b5906db289e9d0718fd6ffcf78eb8327bf3000f419e1f3751db2a6412f5ad5a094bbf7f7491917f22882146dc7afa46d5b8d5ea13c079317c770a8421b49252f80",
+        "0xf8b1a0af38b9dbde0ff0b1cf22b461f5cf178b9771535e233b0bed111658f0797ce96880a0e9e013ab33c6a97ca81bd049f459057657a73b2070b5df544eae535b5f6f732880a00a7f46cebf8cd027412b1d9e13d81d6b4f3318e6d80b0f5fcad7d0cead1f4e4580a05d34db6f20c6900fd9746e88c32e38e61c0931737195a00647fc90f896a694d98080a012efe97a414985ff2d0be129d0549fae37a947b1f6900713c632ad8296488d4480808080808080",
+        "0xf8719d20b37240954353f38fe729360f365263ffb3674bab1d07fe43d92573c0b851f84f018b014ab80380ebd6e522e17aa0dcf9bcd6dad62908ae2cd2f222718d9eff11239bb6b01762173bfabcc1409f77a0b7d84205eaaf83ce7b3940c6beaad6d22790255e34a9a2b486aa8cdfff118fe6"
+      ],
+      "balance": "0x14ab80380ebd6e522e17a",
+      "codeHash": "0xb7d84205eaaf83ce7b3940c6beaad6d22790255e34a9a2b486aa8cdfff118fe6",
+      "nonce": "0x1",
+      "storageHash": "0xdcf9bcd6dad62908ae2cd2f222718d9eff11239bb6b01762173bfabcc1409f77",
+      "storageProof": [
+        {
+          "key": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "value": "0x5772617070656420424e42000000000000000000000000000000000000000016",
+          "proof": [
+            "0xf90211a0c9eaa240292182efa47643b72be381bc0f39cdc3ae0b5037d85e4563e75799d2a0d7bd734de9dab7bd0072d79d39c33fd41ed0bdc1484c2f140fe9e478847a2a7da0e496c3417e0971c834da6e6f044047b86d9c037eaa7fb6d488980db69d1902d5a06a90a0e6899b0a320b04a1897ceadc4a4ba30d1b2cc10d4d4cfa75866cde946ea04672736693336d416e0e4b76d94e67da9ee93b2f9647915937f8b2c83bc62f23a08dc64f254fe906645ac29512d6ee82933aa2547598a10841229bdc8e8ac66942a0f6264e23c80470834e7e9b7ca73f0070b275d70515c4695083b05e5a0a812905a051ae7a9aae9470a9edbce026ce8ec4c332e769d509d4dd2736d7d7d74401249fa00beb00d38fee23454d48044f9368ea0b5df923ff1d19c5d9280b8e96b8d32169a0f53f7323b540e32177671b83bbaf7482aba6257624fb558753b7585884be7f8ba06fb696d3daa486c59c0a2501a05cd28213c649c9aff3a8a18fa189862db64a05a09441db45adf6d8928ab2da82fcdf4133615ee78fae22d03c9336e8347fd9b9daa0583e2970489550281b7035dda824c17138fe1b799a71d34d8fcde767e775384ea01960a6f8bda554e7cd95aec542afd6ed1a460ea8644ea0d937887e4ec3985091a0d037f24fef535f26bf1ff0c4f23e2dbe1ac72a02676eb24a4ec6efb650cdbf39a0e2d98e8120ef1cabc1191232e1f8c061276558dc9c3a73279fdcc38e844a938480",
+            "0xf90211a0b645aecf34a27562919fa41837a7aaef23a849a6f650f390578f08e286b13c91a0d7c7ac0d53e401dfce021de4e1ab63146ca6f2f2586c7c064acd82f70d81f696a0a03692abf3753101973928116b5b0bc2971e5c6ad535764aa972b200d44134c0a0296c92577562548368de579d82dd2c2e86e8bae3cdf8e57fd6bc5fe8ef87dea0a0399ac486a29d0f997c51473d95ab49fff996dfdc1eb761a92a038075ae734ecda04cfff37ac9d06461e6d9dd2c7862f06e11b4ba26460db17536f9acb39a4b1a7ea0447f928cc4fde04f4a0504a11b2fbc19f690ebb4a41a08a07ec4e355c37b8f74a0acaff058bee552ac467922b54080dc2bba56d68627dc751d75a797489120d104a00409567423efae14086cfd97939411aef4c752698c3b3892a7c131432aa9f513a03e608773019e9482ceb3bfaf432109caca95c9ff2bf88c075fef7d0b823fc3baa05e0d21fee444244cd09c4f78d667858c85c2f63111dd8075ac69694260b19f88a0df2b73aa50de5527169950f9580d3afed05d501a18607f1431996d39ffa02ce6a0f1da920c90d76828db5dae4ce2e734bc53ebd6d43aba0dde04ebd37150554034a039720909888b4ff29c2660c8ed6dcc4cc2ddcf11735714a16bb6ac2045e9df58a09a4fd83edc341e1de9ab0ad920b264e3dd9a1895bd810174f197c68ce43468d7a02f1d084a6302a8588f4acec066b2829e796e415f82af29f1236d2913116b583180",
+            "0xf90211a05083c8a8da7bb052b4828a32264d690fe406a844279e57223c5d2ccc80c29921a009dc7dfb7c6be8eafa9f0f4a1598917f0ea7b6091eec2457371305511a9abc0da0faeac12f7ba4f3a5c1edaee3527efa15bb15b79fa0d71194af17d17ee07c1dfca0f3b8c1fdb5e3a4284860fa5add54416f58fd3cbfd8a77a234d34ceb8a9a9d82ca0e5269da7b972271067c58209fcd67646146b4656aada7ec90cbbbf74a795f0f3a0efcd3e297865a2e432ed9bedc277f447662632a84d86037b60475cbdf5529ee2a09364c4d1b8ccb840b932634ccdec1d740955e464b594c877257ee6e4c33ed2e2a04198d9103d82811ab8f6c1590842cc479a86d45395022c6579203585c7b064eea031745f7eb50fb04d0f95523f09af29c8d30b3f2bf6391480e339070f714d4104a02eb3761e4e1ff4a940ec181161ec3d929a938a832d48969bc86cf5f31adb3353a06044d2caf9a0c1d639fd8f25d06668668d3e3438aaa7d44def0d2b34b12e0c6fa0f271eb779a7190ac1d431ddbf3fa96cea52887d4a4364dc12ad6efe08788a928a0d42bd089023837fa35df8e47b4e78d52791e3d5cd6d48a15738099fd567ef5eda0c4a5eba5b62561d85a1fcc5b7ae91faae31a79e3a7893ae605a39af9ca800dc4a01a3198a454b5bbfbcd07f048277853493a8277a236dfc5c54a2a204b8623efbaa029958dc28a834098401cdb4762f8ba141590e95db4fad0b250b6c58b0de49fa680",
+            "0xf90211a0cf889ca244cfd3023040365c051fc66c1d067727655e7126eecd986b46cf55dba00f7d32991af3122e4eba028e5db80f0bb6c1c1517fad8c65a19f6cd996abe084a01295916c73dbc4d3c3106775ee14beab4ee6fdaa9decd89110b5f7338d22d1ada0c91e4c83723fbfe619b7933db6338852cf894285a6cd366c16be5dfab80e506ca047765f5e867455ef1f8f38d7817d5a15b2decda1567e5d1fc4f9893f036a95c0a043ae95dc6aa66a7b83b02471c41849d88d2f082fa9f358f93e0a2fbf5cffa2b1a0ed4b74348c5b9cd7e6284ff93a19c2148a8d0aaa51e3aa102faf2c87ae9b5b3ea08f63902f8aba7b753f7235902fa5d41ce6bdb157f133bf6ed17a2a66a81d6cafa05f763a24f0aebdf4ca2b1dbb632f2aa478c490ef3dde48559af88df40b5f48f1a0b7c917fe06bdc7da19853af48a7e438e3ad4799d16c9fc7bfeb895d7d178daafa01900e7771dac70f7183b2291fcb331f657f7ab35b549a08eb82e02b7ea9cec7fa0e5c7061661ac1b4b8dc656e64f090998c60b3909c99213a576657a7f0b4cad9da02f6ed373bb7b4f5e2e7966c243119cd84e60b174cdaefa602d063f5bceccdef3a05bcbd646e87aba662139ad6c80260212684ab03f173c44f61a9612e8e47dc739a03cf520bcc811932a1f0e96923331b1342935ba785c5bfa97febc36e1739dc044a0442a50bae22540bb5d01017646a640a012bd58b306685d3d46b37c34da174e9180",
+            "0xf90211a09f603adde916c634aad5475e90888ceaff70dae7d321973d9c8ef486a5a70134a0825aced62c25fb7494fd6df52ea6b3adb01124e310afe49f7e1d995f192d8026a057df439c8f66426a237b83532531e83b815e305f4e5598f29d77484cdd342303a0821f73f8605a5ac1e6ae8be297a3c058539d94fff354e46626df5f767b7ccd1aa0e024f996024cb68bd7880646f549bf33022e430c5a1a32de68b6794c41412548a0176fd06314d6054e7944e08fcda93350d42a771aab16ff81df9c88655c893513a0e405d74ed11885f832c754b6b039c80bfbc9633736dbe5bfde518f2fb5680e6aa0f5f7ea2017cd5cec66c96940a849017ddcb0598b057e4f78b485738885eddc8ea0f9cd2ad912703efbcc51cc17caff670d099e0fe8fdb0a9315a862c109045b634a0fa094d6c9881d34809936b607e3043ca91d85be8920e117f5823152f603accd4a0c7b8700438601f8a371a3dc3a4836860f563e03b308b44bb9be5ac9407e2bc94a0e832e83d759c4e486ce26b393e4a5de9df888cd57442c202945b6636877dc479a0d7f20d5f5850a560087145bf1737922db7f860db80c31b36b88e6db162e157e0a092247005f384d0d07ac7d5d8548e89388fa8a20f40a95dab8c640b3ab9122e35a02d095b551f1fea3cd5c181fd1a7de99acd89bf3d79176f1f2de203a217dc1505a087c76081a18d6c86499080bd604bb5737dd601d3c111444de07308dbdd855f8b80",
+            "0xf891808080a0df13326b96005ffab181941d23617c3322d8b2a4edd23198f201e707d1f54f1da0c38382a95fa6d8e9ed9af1b89f034c5c3c27f47f8d1b92ba8a51fe3d07b191d880808080808080a070703f38590835909f9aedba7b92318d38e18702d4cb9ad95aa45858ceb7975a8080a0114894b25797d368a2fca77dad1170445f80e9dc6e9a988d6bae4c9636f3f11080",
+            "0xf8419e20d9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563a1a05772617070656420424e42000000000000000000000000000000000000000016"
+          ]
+        }
+      ]
+    }
+  },
+  "snapshot": "2026-12-16T18:59:38.611Z",
+  "version": "v0.1.0-beta"
+}

@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="veilverify-session" content="__VEILVERIFY_SESSION_TOKEN__">
+<title>VeilVerify — Protect the route. Verify the response.</title><link rel="icon" href="/logo.svg">
+<style nonce="__VEILVERIFY_CSP_NONCE__">
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#050b16;color:#e8f1fb;overflow-x:hidden}
+a{color:#38d6f5;text-decoration:none}button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh;background:radial-gradient(900px 500px at 75% -10%,#0b2a44 0,transparent 60%),linear-gradient(160deg,#06101f,#040912 60%)}
+/* sidebar */
+.side{width:302px;flex:0 0 302px;border-right:1px solid #12314d;padding:26px 18px 18px;display:flex;flex-direction:column;background:rgba(6,16,30,.75)}
+.brand{display:flex;gap:14px;align-items:center;padding:0 8px 26px}.brand img{width:52px;height:52px;border-radius:14px}
+.brand h1{font-size:27px;white-space:nowrap;font-weight:650;letter-spacing:.2px}.brand p{color:#9db4cc;font-size:13px;white-space:nowrap;margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{display:flex;gap:16px;align-items:center;text-align:left;background:none;border:0;color:#c7d6e8;font-size:18px;padding:13px 16px;border-radius:10px;border-left:3px solid transparent}
+.nav button .ic{width:26px;text-align:center;color:#8fb8d8;font-size:21px}
+.nav button.on{background:linear-gradient(90deg,#0a2f4d,#082238);color:#54dcf7;border-left-color:#22c8ee;box-shadow:inset 0 0 0 1px #11456b}
+.net{margin-top:26px;border-top:1px solid #12314d;padding-top:20px;display:flex;flex-direction:column;gap:18px}
+.netrow{display:flex;gap:14px;align-items:center;padding:0 10px}.netrow .badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.bnb{background:#1a1a05;color:#f0b90b;border:1px solid #f0b90b55}.nymb{background:#171233;color:#a78bfa;border:1px solid #7c5cff66;font-size:20px}
+.netrow small{color:#9db4cc;display:block;font-size:14px}.netrow b{font-size:17px;font-weight:550}
+.dot{margin-left:auto;width:11px;height:11px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b}
+.protected{margin-top:24px;border:1px solid #14532d;border-radius:14px;padding:20px;background:linear-gradient(160deg,#06281c,#04160f);position:relative;overflow:hidden}
+.protected h3{font-size:19px;display:flex;gap:10px;align-items:center}.protected p{color:#b7d8c4;margin-top:8px;line-height:1.45}
+.protected svg{position:absolute;right:-10px;bottom:-38px;opacity:.35;z-index:0}.protected h3,.protected p{position:relative;z-index:1}
+.ver{margin-top:18px;color:#7d93ad;padding:22px 10px 0;font-size:15px}
+/* main */
+.main{flex:1;padding:16px 28px 20px;min-width:0}
+.top{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.testnet{border:1px solid #1f9d55;color:#3ee07f;background:#06281a;border-radius:9px;padding:8px 18px;font-weight:700;letter-spacing:.6px}
+.top .sp{flex:1}.live{color:#c7d6e8;font-size:17px}.live i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2ee66b;margin-right:9px;box-shadow:0 0 9px #2ee66b}
+.export{background:#0a1c30;border:1px solid #1d4568;color:#e8f1fb;border-radius:10px;padding:11px 20px;font-size:16px}
+.avatar{width:44px;height:44px;border-radius:50%;border:1px solid #1d4568;background:#0a1c30;display:grid;place-items:center;font-size:20px;color:#9db4cc}
+.head{display:flex;align-items:flex-start;gap:20px}.head h2{font-size:34px;font-weight:650}.head p{color:#9db4cc;font-size:18px;margin-top:7px}
+.pill{margin-left:auto;border:1px solid #1f9d55;background:#052416;color:#3ee07f;border-radius:12px;padding:15px 24px;font-size:18px;font-weight:600;white-space:nowrap;box-shadow:0 0 22px #16a34a33}
+.note{color:#7d93ad;font-size:13.5px;margin:12px 0 0}.note b{color:#a9c2da}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0}
+.card{border:1px solid #16405f;border-radius:14px;padding:20px 22px 44px;background:linear-gradient(160deg,#081a2e,#061222);min-height:140px;position:relative;overflow:hidden}
+.card .lab{color:#c7d6e8;font-size:18px;display:flex;gap:14px;align-items:center}.card .lab .ic{font-size:30px}
+.card .val{font-size:31px;font-weight:750;letter-spacing:.4px;margin:8px 0 3px 46px}.card .sub{color:#9db4cc;margin-left:46px;font-size:15.5px}
+.green{color:#2ee66b}.cyan{color:#2dd4ee}.purple{color:#c084fc}.teal{color:#2dd4bf}
+.card svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;opacity:.85}
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.panel{border:1px solid #16405f;border-radius:14px;background:linear-gradient(160deg,#081a2e,#061222);padding:16px 22px}
+.panel h3{font-size:23px;font-weight:620;display:flex;gap:13px;align-items:center}.panel h3 .ic{color:#2dd4ee;font-size:26px}
+.view{margin-left:auto;font-size:16px;background:none;border:0;color:#38d6f5}
+.routing-body{display:grid;grid-template-columns:175px 1fr 165px;gap:12px;margin-top:12px;align-items:center}
+.kv small{color:#9db4cc;display:block;font-size:15px;margin-top:14px}.kv b{font-size:21px;font-weight:600}
+.ok{color:#2ee66b;margin-top:18px;font-size:16px}.lat b{font-size:31px}.lat small{color:#9db4cc}
+.covbar{height:7px;background:#12314d;border-radius:4px;margin-top:9px}.covbar i{display:block;height:100%;background:#22c8ee;border-radius:4px}
+.integrity-body{display:flex;gap:22px;align-items:center;margin-top:14px}
+.bigcheck{width:96px;height:96px;border:5px solid #2ee66b;border-radius:50%;display:grid;place-items:center;font-size:58px;color:#2ee66b;box-shadow:0 0 26px #16a34a44;flex:0 0 auto}
+.integrity-body .val{font-size:33px;font-weight:750;color:#2ee66b}.integrity-body p{color:#c7d6e8;margin-top:6px;line-height:1.45;max-width:250px}
+.meta{margin-left:auto;border-left:1px solid #16405f;padding-left:22px}.meta small{color:#9db4cc;display:block;margin-top:10px}.meta b{font-size:18px}
+.banner-ok{margin-top:14px;border:1px solid #14532d;background:#052416;color:#7ee2a3;border-radius:10px;padding:14px 18px;font-size:16.5px}
+.timeline{margin-top:16px;display:flex;flex-direction:column}
+.trow{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed #12314d}
+.trow:last-child{border:0}.trow .ck{color:#2ee66b}.trow small{color:#9db4cc}.trow .r{margin-left:auto;text-align:right}
+.merkle{border:1px solid #16405f;border-radius:12px;padding:16px;text-align:center;min-width:190px}.merkle .cube{font-size:34px;color:#38d6f5}
+.evgrid{display:grid;grid-template-columns:1fr 210px;gap:20px;align-items:center}
+.event{display:flex;gap:15px;align-items:center;padding:9px 0;border-bottom:1px solid #0f2a44}.event:last-child{border:0}
+.event .ei{width:30px;text-align:center;font-size:21px}.event b{font-size:17.5px;font-weight:580}.event small{color:#9db4cc;display:block;margin-top:2px}
+.tag{margin-left:auto;border-radius:8px;padding:5px 14px;font-size:13.5px;font-weight:700;letter-spacing:.5px}
+.pass{background:#052416;color:#3ee07f;border:1px solid #14532d}.rej{background:#2a1503;color:#fbbf24;border:1px solid #92600a}
+.bottom{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+.atkbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.atkbtns button,.runbtn{background:#0a1c30;border:1px solid #2a4a6b;color:#dbeafe;border-radius:10px;padding:11px 20px;font-size:16px}
+.atkbtns button:hover,.runbtn:hover{border-color:#7c5cff}
+.runbtn{margin-left:auto;border-color:#7c5cff;color:#c4b5fd}
+.atkout{margin-top:16px;border:1px solid #92600a;background:#1c1002;color:#fde68a;border-radius:10px;padding:14px 18px;display:none;line-height:1.55}
+.brandbanner{display:flex;gap:22px;align-items:center;background:radial-gradient(400px 180px at 85% 50%,#063b3b,transparent),linear-gradient(160deg,#081a2e,#04101f);overflow:hidden}
+.brandbanner .bigcheck{width:88px;height:88px;font-size:44px}.brandbanner h3{font-size:31px}.brandbanner p{color:#c7d6e8;margin-top:5px}
+.brandbanner img{margin-left:auto;width:120px;height:120px;border-radius:24px;opacity:.95}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #12314d}th{color:#9db4cc;font-weight:600}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;word-break:break-all}
+.hidden{display:none}.detail h2{font-size:33px}.detail .sub{color:#9db4cc;margin:8px 0 20px;font-size:17px;line-height:1.55}
+.stack{display:flex;flex-direction:column;gap:18px}
+@media(max-width:1100px){.side{width:230px;flex-basis:230px}.cards{grid-template-columns:repeat(2,1fr)}.grid2,.bottom{grid-template-columns:1fr}}
+@media(max-width:760px){.app{flex-direction:column}.side{width:auto;flex:none}.nav{flex-direction:row;flex-wrap:wrap}.cards{grid-template-columns:1fr}.routing-body{grid-template-columns:1fr}.head{flex-direction:column}.pill{margin:0}.main{padding:16px}}
+
+.snapshot-banner{border:1px solid #b45309;background:linear-gradient(90deg,#2a1503,#1c1002);color:#fde68a;border-radius:12px;padding:14px 18px;font-size:16.5px;line-height:1.55;margin-top:14px}
+.snapshot-banner b{color:#fbbf24}
+.card .snap{margin-left:46px;color:#fbbf24;font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;margin-top:6px}
+.guestwrap{position:relative}.avatar{cursor:pointer}.avatar:hover{border-color:#38d6f5;color:#e8f1fb}
+.guestmenu{position:absolute;right:0;top:54px;width:300px;background:#081a2e;border:1px solid #1d4568;border-radius:14px;padding:16px;z-index:50;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.guestmenu h4{font-size:18px}.guestmenu .gsub{color:#9db4cc;font-size:14px;margin:3px 0 12px}
+.guestmenu button,.guestmenu a{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #12314d;color:#e8f1fb;padding:13px 4px;font-size:16px}
+.guestmenu button:hover,.guestmenu a:hover{color:#54dcf7}
+.toast{position:fixed;right:24px;bottom:24px;background:#052416;border:1px solid #1f9d55;color:#7ee2a3;border-radius:12px;padding:14px 18px;font-size:15.5px;z-index:80;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(2,6,14,.78);display:grid;place-items:center;z-index:70;padding:20px}
+.modal .box{background:#081a2e;border:1px solid #1d4568;border-radius:16px;max-width:640px;width:100%;padding:26px;line-height:1.65}
+.modal h3{font-size:24px;margin-bottom:12px}.modal p{color:#c7d6e8;margin-bottom:12px}
+.modal .close{background:#0a1c30;border:1px solid #38d6f5;color:#54dcf7;border-radius:10px;padding:10px 20px}
+.modal.hidden,.guestmenu.hidden,.toast.hidden{display:none!important}
+.measured{color:#fbbf24;font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+
+pre{background:#050a14;border:1px solid #16405f;border-radius:12px;padding:13px;overflow:auto;font-size:12.5px;line-height:1.55;max-height:360px;white-space:pre-wrap;word-break:break-word;margin-top:14px}
+button:disabled{opacity:.45;cursor:wait}
+.live-banner{border:1px solid #14532d;background:linear-gradient(90deg,#052416,#04160f);color:#7ee2a3;border-radius:12px;padding:14px 18px;font-size:16.5px;line-height:1.55;margin-top:14px}
+.live-banner b{color:#3ee07f}.live-banner.warnb{border-color:#b45309;background:linear-gradient(90deg,#2a1503,#1c1002);color:#fde68a}.live-banner.warnb b{color:#fbbf24}
+.card .snap.live{color:#3ee07f}.card .snap.rec{color:#fbbf24}
+.dot.off{background:#f87171;box-shadow:0 0 10px #f87171}.dot.wait{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+.red{color:#f87171}.amber{color:#fbbf24}.integrity-body .val.red{color:#f87171}.integrity-body .val.amber{color:#fbbf24}
+.actrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.addrinput{background:#0a1c30;border:1px solid #2a4a6b;color:#dbeafe;border-radius:10px;padding:11px 14px;font-size:14px;font-family:ui-monospace,monospace;flex:1;min-width:320px}
+.addrinput:focus{outline:none;border-color:#7c5cff}
+.addrlabel{color:#9db4cc;font-size:13px;display:block;margin:14px 0 6px}
+</style></head><body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><img src="/logo.svg" alt="VeilVerify logo"><div><h1>VeilVerify</h1><p>Privacy &amp; Integrity Console</p></div></div>
+ <nav class="nav" id="nav"></nav>
+ <div class="net">
+  <div class="netrow"><span class="badge bnb">◆</span><div><small>Network · <span class="measured" style="color:#3ee07f">live local</span></small><b>BNB Chain</b></div><span class="dot wait" id="netDot" title="Live local console state"></span></div>
+  <div class="netrow"><span class="badge nymb">N</span><div><small>Mixnet · <span class="measured" style="color:#3ee07f">live local</span></small><b>Nym</b></div><span class="dot wait" id="nymDot" title="Live tunnel state"></span></div>
+ </div>
+ <div class="protected"><h3><span style="color:#2ee66b">◎</span> Protected by Nym</h3><p id="protectedText">Local console: external egress is mixnet-only under the armed guard, fail-closed with no clearnet fallback. Tunnel state is live from this process.</p>
+ <svg width="220" height="90" viewBox="0 0 220 90"><g stroke="#2dd4bf" fill="#2dd4bf" opacity=".8"><path d="M10 70 L60 35 L110 55 L160 20 L210 45" fill="none"/><circle cx="10" cy="70" r="3"/><circle cx="60" cy="35" r="3"/><circle cx="110" cy="55" r="3"/><circle cx="160" cy="20" r="3"/><circle cx="210" cy="45" r="3"/></g></svg></div>
+ <div class="ver" id="ver">v0.1.0-beta · local console (loopback)</div>
+</aside>
+<main class="main">
+ <div class="top"><span class="testnet">✓ TESTNET</span><span class="sp"></span>
+ <span class="live">UTC clock · <span id="clock"></span></span>
+ <button class="export" id="exportBtn">⇩ Export Report</button>
+ <button class="export" id="exportMdBtn">⇩ Routing Report (.md)</button>
+ <span class="guestwrap"><button class="avatar" id="guestBtn" aria-haspopup="menu" aria-expanded="false" title="Guest session">◎</button>
+ <span class="guestmenu hidden" id="guestMenu" role="menu">
+  <h4>Guest User</h4><div class="gsub">Local session · No account</div>
+  <button id="gmExport">⇩ Session Settings — Export report</button>
+  <button id="gmClear">✕ Session Settings — Clear browser session data</button>
+  <button id="gmPrivacy">◎ Security &amp; Privacy</button>
+  <a href="https://github.com/spotlesssoul/veilverify">▤ GitHub — spotlesssoul</a>
+ </span></span></div>
+ <div class="modal hidden" id="privacyModal"><div class="box"><h3>Security &amp; Privacy</h3>
+ <p><b>No account.</b> VeilVerify has no sign-up or login. This is the local operator console on loopback (127.0.0.1); state-changing actions need the per-process session token and explicit confirmation for value operations.</p>
+ <p><b>Live vs recorded.</b> Tunnel, guard, policy and this-session verdicts are live from this process. IPs, latency samples, bypass results and evidence records are recorded local measurements, labeled with their dates. Nothing here is copied from the public website snapshot.</p>
+ <p><b>Honest limits.</b> Nym reduces direct linkability between the user network IP and RPC activity, but does not eliminate all traffic-correlation risks. RPC providers can still observe wallet addresses and request contents they receive. The egress guard is in-process; anchoring proves post-anchor tamper-evidence only.</p>
+ <button class="close" id="privacyClose">Close</button></div></div>
+ <div class="toast hidden" id="toast" role="status"></div>
+ <section id="view-dashboard"></section>
+ <section id="view-routing" class="hidden detail"></section>
+ <section id="view-integrity" class="hidden detail"></section>
+ <section id="view-evidence" class="hidden detail"></section>
+ <section id="view-attack" class="hidden detail"></section>
+ <p class="note" style="margin-top:22px">Honest boundary: this local console is the operational path — live mixnet traffic, egress guard and verifier run in this Node process. The public website shows a measured evidence snapshot of the same console. Anchoring proves post-anchor tamper-evidence only. Nym reduces direct linkability between the user network IP and RPC activity, but does not eliminate all traffic-correlation risks. RPC providers can still observe wallet addresses and request contents they receive. By spotlesssoul, sibling of VeilPay · BNB Privacy Hackathon, Nym track.</p>
+</main></div>
+<script nonce="__VEILVERIFY_CSP_NONCE__">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=(h,n=6)=>h?esc(String(h).slice(0,n))+'…'+esc(String(h).slice(-4)):'—';
+const num=v=>Number.isFinite(Number(v))&&v!=null&&v!==''?String(Number(v)):'—';
+const SESSION_TOKEN=document.querySelector('meta[name="veilverify-session"]').content;
+let status=null,report=null,evidence=null,lastVerdict=null,ready=false,view='dashboard';
+const navItems=[['dashboard','⌂','Dashboard'],['routing','◎','Private Routing'],['integrity','✓','Response Integrity'],['evidence','▤','Evidence Center'],['attack','⚠','Attack Simulation']];
+$('#nav').innerHTML=navItems.map(([id,ic,t])=>`<button data-v="${id}" class="${id==='dashboard'?'on':''}"><span class="ic">${ic}</span>${t}</button>`).join('');
+const hashOf={dashboard:'dashboard',routing:'private-routing',integrity:'response-integrity',evidence:'evidence-center',attack:'attack-simulation'};
+const viewOf=Object.fromEntries(Object.entries(hashOf).map(([k,v])=>[v,k]));
+function show(v){view=v;navItems.forEach(([id])=>$('#view-'+id).classList.toggle('hidden',id!==v));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
+function go(v){if(location.hash.slice(1)===hashOf[v])show(v);else location.hash=hashOf[v]}
+window.addEventListener('hashchange',()=>show(viewOf[location.hash.slice(1)]||'dashboard'));
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),4500)}
+setInterval(()=>{$('#clock').textContent=new Date().toISOString().slice(11,19)},1000);$('#clock').textContent=new Date().toISOString().slice(11,19);
+function exportReport(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),source:'live local console',status,routing:report,evidence},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veilverify-routing-evidence-report.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('✓ Exported veilverify-routing-evidence-report.json')}
+$('#exportBtn').onclick=exportReport;
+$('#exportMdBtn').onclick=()=>{const a=document.createElement('a');a.href='/api/report.md';a.download='veilverify-routing-report.md';a.click();toast('✓ Exported veilverify-routing-report.md')};
+const gm=$('#guestMenu'),gb=$('#guestBtn');
+gb.onclick=e=>{e.stopPropagation();const open=gm.classList.toggle('hidden');gb.setAttribute('aria-expanded',String(!open))};
+document.addEventListener('click',e=>{if(!gm.contains(e.target)){gm.classList.add('hidden');gb.setAttribute('aria-expanded','false')}});
+$('#gmExport').onclick=()=>{gm.classList.add('hidden');exportReport()};
+$('#gmClear').onclick=()=>{try{localStorage.clear();sessionStorage.clear()}catch(e){}gm.classList.add('hidden');toast('✓ Browser session data cleared (no account data existed)')};
+$('#gmPrivacy').onclick=()=>{gm.classList.add('hidden');$('#privacyModal').classList.remove('hidden')};
+$('#privacyClose').onclick=()=>$('#privacyModal').classList.add('hidden');
+$('#privacyModal').addEventListener('click',e=>{if(e.target.id==='privacyModal')e.target.classList.add('hidden')});
+function spark(samples,color){if(!samples||samples.length<2)return'';
+ const v=samples.map(x=>Math.log10(Number(x)+1)),mn=Math.min(...v),mx=Math.max(...v);
+ const pts=v.map((y,i)=>`${(i/(v.length-1))*100},${40-((y-mn)/((mx-mn)||1))*34}`).join(' ');
+ return `<svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`}
+function worldMap(){const polys=[[[5,18],[28,12],[38,22],[34,38],[24,44],[14,36],[6,28]],[[24,46],[34,46],[36,60],[30,78],[25,66],[22,54]],
+ [[46,16],[62,10],[78,14],[86,26],[76,34],[64,30],[54,36],[46,28]],[[48,38],[62,38],[66,52],[58,70],[50,58],[46,48]],
+ [[72,36],[86,34],[92,46],[84,56],[74,50]],[[82,62],[94,60],[96,72],[86,76]]];
+ const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+ let dots='';for(let y=4;y<88;y+=3.4)for(let x=2;x<100;x+=2.6)if(polys.some(p=>inside(x,y,p)))dots+=`<circle cx="${x*4.6}" cy="${y*2.5}" r="2.6" fill="#2a7ca8"/>`;
+ return `<svg viewBox="0 0 460 225" style="width:100%"><rect width="460" height="225" fill="#06182b" rx="10"/>${dots}
+ <path d="M120 78 Q230 20 345 92" stroke="#2ee66b" stroke-width="2.4" fill="none"/>
+ <circle cx="120" cy="78" r="7" fill="#2ee66b"/><circle cx="345" cy="92" r="7" fill="#2dd4ee"/><text x="120" y="60" fill="#7ee2a3" font-size="13" text-anchor="middle">direct (recorded)</text><text x="345" y="122" fill="#7ee7fc" font-size="13" text-anchor="middle">mixnet exit (recorded)</text>
+ <g><rect x="196" y="52" width="92" height="30" rx="8" fill="#04263b" stroke="#22c8ee"/><text x="242" y="72" fill="#7ee7fc" font-size="15" text-anchor="middle">Nym Mixnet</text></g></svg>`}
+const CONFIRM_PATHS=new Set(['/api/transfer','/api/anchor','/api/recycle','/api/drill-kill']);
+let walletAddr='',tokenAddr='';
+function addrBody(){return {address:walletAddr||undefined,token:tokenAddr||undefined}}
+async function post(path,outId,panelId,extra){
+ if(CONFIRM_PATHS.has(path)&&!confirm('Confirm '+path+'? This sends a testnet transaction / recycles the process.'))return null;
+ const out=outId?document.getElementById(outId):null;
+ if(out){out.hidden=false;out.textContent='running through mixnet…';}
+ if(panelId&&document.getElementById(panelId))document.getElementById(panelId).innerHTML='<p>Running through the mixnet…</p>';
+ try{
+  const j=await (await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify(CONFIRM_PATHS.has(path)?{confirm:true,...(extra||{})}:(extra||{}))})).json();
+  if(out)out.textContent=JSON.stringify(j,null,2);
+  if(j.status&&j.reasons)lastVerdict=j;
+  await loadData();renderAll();return j;
+ }catch(e){if(out)out.textContent='error: '+e.message;return null}
+}
+function verdictClass(s){return s==='VERIFIED'?'green':s==='REJECTED'?'red':'amber'}
+function verdictHtml(j){
+ const headers=(j.headers||[]).filter(h=>h.hash),claims=j.claims||[];
+ return `<div class="val ${verdictClass(j.status)}" style="font-size:33px;font-weight:750">${esc(j.status)}</div>
+ <p style="color:#c7d6e8;margin-top:6px;line-height:1.55">tier ${esc(j.tier)} · block ${esc(j.blockHeight??'—')} · ${num(j.ms)} ms${j.simulatedManipulation?` · simulated: ${esc(j.simulatedManipulation)}`:''}</p>
+ <table><tr><th>Block hash</th><td class="mono">${esc(headers[0]?.hash??'not fetched')}</td></tr>
+ <tr><th>State root</th><td class="mono">${esc(headers[0]?.stateRoot??'not fetched')}</td></tr>
+ <tr><th>Providers</th><td>${headers.length} headers · ${claims.filter(c=>c.balanceWei!=null).length} claims${j.proof?` · proof ${j.proof.error?'unavailable':(num(j.proof.nodes)+' nodes')}`:''}</td></tr>
+ <tr><th>Proven balance</th><td class="mono">${j.provenBalanceWei?esc(j.provenBalanceWei)+' wei':'—'}</td></tr></table>
+ <ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(j.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
+}
+function lastIntegrityRecord(){const recs=(evidence?.records||[]).filter(r=>r.integrity?.status);return recs.length?recs[recs.length-1]:null}
+function renderAll(){
+ if(!status||!report)return;
+ const t=status.transport;ready=t.state==='ready';
+ $('#nymDot').className='dot '+(ready?'':t.state==='dead'?'off':'wait');
+ $('#netDot').className='dot '+(ready?'':'wait');
+ const ip=report.part2_sourceIp||{},lat=report.part4_latency||{},flows=report.part1_flows||[];
+ const walletFlows=flows.filter(f=>f.route==='mixnet');
+ const coverage=walletFlows.length?100:0;
+ const anchors=status.anchor?.anchors||[],lastA=anchors[anchors.length-1];
+ const evRecs=evidence?.records||[],lastEv=evRecs[evRecs.length-1];
+ const lr=lastIntegrityRecord();
+ const routingCard=ready&&t.guard.armed?['PROTECTED','green','via Nym Mixnet · guard armed','live']
+  :t.state==='dead'?['TRANSPORT_NOT_READY','red','fail-closed · supervisor recycles','live']
+  :['STARTING','amber','tunnel setup in progress — fail-closed','live'];
+ const integrityCard=lastVerdict?[lastVerdict.status,verdictClass(lastVerdict.status),`tier ${esc(lastVerdict.tier)} · block ${esc(lastVerdict.blockHeight??'—')}`,'live']
+  :lr?[lr.integrity.status,verdictClass(lr.integrity.status),`last evidence record #${num(lr.seq)} · ${esc(lr.flow)}`,'rec']
+  :['NOT RUN','amber','run a verification','rec'];
+ const evCard=lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)}`,'rec']
+  :['NOT ANCHORED','amber','no anchor recorded','rec'];
+ const pol=status.policy;
+ const polCard=pol?['ACTIVE','green',`chains ${(pol.allowedChainIds||[]).map(num).join('/')} · max ${num(Number(pol.maxTransferWei)/1e18)} BNB/tx · ${num(pol.methods)} methods · ${num(pol.hosts)} hosts`,'live']
+  :['UNKNOWN','amber','policy state unavailable','live'];
+ const card=(ic,icCls,lab,[v,c,sub,kind],samples,color)=>`<div class="card"><div class="lab"><span class="ic ${icCls}">${ic}</span>${lab}</div><div class="val ${c}">${esc(v)}</div><div class="sub">${sub}</div><div class="snap ${kind}">${kind==='live'?'● Live · local console':'● Recorded · local evidence'}</div>${spark(samples,color)}</div>`;
+ const mr=lat['mainnet-read'];
+ const events=[...evRecs].reverse().filter(e=>e.integrity?.status).slice(0,3).map(e=>{
+  const st=e.integrity.status,map={'VERIFIED':['✓','State proof verified','PASS','pass','#2ee66b'],'REJECTED':['⚠','Manipulated response detected','REJECTED','rej','#fbbf24'],
+  'ANCHORED':['✓','Evidence anchored','PASS','pass','#2ee66b'],'CONFIRMED':['✓','Testnet transfer confirmed','PASS','pass','#2ee66b']};
+  const m=map[st]||['•',e.flow,st,'pass','#9db4cc'];
+  return `<div class="event"><span class="ei" style="color:${m[4]}">${m[0]}</span><div><b>${esc(m[1])}</b><small>${esc(e.flow)} · seq ${num(e.seq)} · ${esc(String(e.ts).replace('T',' ').slice(0,19))} UTC</small></div><span class="tag ${m[3]}">${esc(m[2])}</span></div>`}).join('')||'<p class="note">No evidence events yet — NOT RUN.</p>';
+ const banner=ready?`<div class="live-banner"><b>● Live local console.</b> Tunnel ready${t.setupMs?` (${num(Math.round(t.setupMs/1000))}s setup)`:''} · cover traffic ${t.coverTraffic?'ON':'OFF'} · guard ${t.guard.armed?'armed':'not armed'} · blocked ${num(t.guard.blockedCount)}. Recorded measurements below are labeled with their source.</div>`
+  :`<div class="live-banner warnb"><b>● Live local console — tunnel ${esc(t.state)}.</b> ${t.state==='dead'?'Fail-closed: no clearnet fallback; supervisor recycles the process.':`Setup typically 30–120s${t.elapsedMs?`, ${num(Math.round(t.elapsedMs/1000))}s elapsed`:''}; actions unlock when ready.`}</div>`;
+ $('#view-dashboard').innerHTML=`
+ <div class="head"><div><h2>Security Overview</h2><p>Live local console: RPC requests are private, verified, and auditable — shown only when the underlying check has actually run.</p></div>
+ <div class="pill">● Live local console</div></div>
+ ${banner}
+ <p class="note" style="margin:12px 0"><b>Indicators:</b> <span class="green">● Live</span> = this process, now · <span style="color:#fbbf24">● Recorded</span> = dated local measurements/evidence · <span style="color:#c084fc">● Simulated</span> = declared local manipulation, live verifier · <b>NOT RUN</b> = no data yet, never faked.</p>
+ <div class="cards">
+  ${card('◎','green','Routing Status',routingCard,mr?.mixnetSamples,'#2ee66b')}
+  ${card('✓','cyan','Integrity Status',integrityCard,lat['integrity-verify']?.mixnetSamples,'#38bdf8')}
+  ${card('▤','purple','Evidence Status',evCard,evRecs.slice(-14).map(e=>(e.detail&&e.detail.ms)||800),'#c084fc')}
+  ${card('⚙','teal','Policy Status',polCard,lat['pancakeswap-quote']?.mixnetSamples,'#2dd4bf')}
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3><span class="ic">◎</span>Private Routing<button class="view" data-go="routing">View Details →</button></h3>
+   <div class="routing-body">
+    <div class="kv"><small style="margin:0">IP Comparison (recorded)</small><small>Direct IP</small><b>${esc(ip.direct??'not measured')}</b>
+    <small>Mixnet Exit</small><b>${esc(ip.mixnetExit??'not measured')}</b><div class="ok">${ip.direct&&ip.mixnetExit?(ip.direct!==ip.mixnetExit?'✓ In the recorded run, the RPC provider saw the mixnet exit IP, not the direct IP':'✗ Same IP recorded — not hidden'):'NOT RUN — measure the mixnet exit IP in Private Routing'}</div></div>
+    <div>${worldMap()}</div>
+    <div class="lat"><small>Latency (mainnet read, mixnet, recorded)</small><br><b>${mr?num((mr.mixnetMedian/1000).toFixed(2))+'s':'NOT RUN'}</b>${mr?`<br><br><b style="font-size:19px;color:#fbbf24">observed p95 ${num((mr.mixnetP95/1000).toFixed(2))}s</b> <small>· median above · n=${mr.mixnetSamples.length} samples (small sample — tail estimate, not a stable benchmark)</small>`:''}
+    <div style="margin-top:20px"><small>Coverage</small><br><b style="font-size:29px">◎ ${coverage}%</b>
+    <div class="covbar"><i style="width:${coverage}%"></i></div>
+    <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${walletFlows.length}/${walletFlows.length} wallet-linked registry flows via mixnet; declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
+   </div></div>
+  <div class="panel"><h3><span class="ic">✓</span>Response Integrity<button class="view" data-go="integrity">View Details →</button></h3>
+   ${lastVerdict?`<div class="integrity-body"><div class="bigcheck" style="${lastVerdict.status==='VERIFIED'?'':'border-color:#f87171;color:#f87171;box-shadow:0 0 26px #f8717144'}">${lastVerdict.status==='VERIFIED'?'✓':'✕'}</div>
+    <div><div class="val ${verdictClass(lastVerdict.status)}" style="font-size:33px;font-weight:750">${esc(lastVerdict.status)}</div><p>● Live verdict this session</p></div>
+    <div class="meta"><small>Block</small><b>${esc(lastVerdict.blockHeight??'—')}</b><small>Tier</small><b>${esc(lastVerdict.tier)}</b><small>Time</small><b>${num(lastVerdict.ms)} ms</b></div></div>`
+   :lr?`<div class="integrity-body"><div class="bigcheck" style="${lr.integrity.status==='VERIFIED'?'':'border-color:#fbbf24;color:#fbbf24;box-shadow:0 0 26px #fbbf2444'}">${lr.integrity.status==='VERIFIED'?'✓':'⚠'}</div>
+    <div><div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p>● Recorded verdict, evidence #${num(lr.seq)}. Run a fresh verification for live provider data.</p></div>
+    <div class="meta"><small>Flow</small><b>${esc(lr.flow)}</b><small>Time UTC</small><b>${esc(String(lr.ts).replace('T',' ').slice(0,19))}</b></div></div>`
+   :`<div class="integrity-body"><div class="bigcheck" style="border-color:#fbbf24;color:#fbbf24">?</div><div><div class="val amber" style="font-size:33px;font-weight:750">NOT RUN</div><p>No integrity verdict recorded yet.</p></div></div>`}
+  </div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3><span class="ic">▤</span>Evidence Center<button class="view" data-go="evidence">View Details →</button></h3>
+   <div class="evgrid"><div class="timeline">
+    <div class="trow"><span class="ck">●</span>Chain records<span class="r">${num(status.evidence.count)} · root <span class="mono">${short(status.evidence.root,8)}</span></span></div>
+    <div class="trow"><span class="ck">●</span>Evidence Anchored<span class="r">${lastA?`<small>Tx:</small> <a class="mono" href="https://testnet.bscscan.com/tx/${esc(lastA.txHash)}">${short(lastA.txHash,8)}</a><br><small>${esc(String(lastA.ts||'').replace('T',' ').slice(0,19))} UTC · block ${num(lastA.blockNumber)} · ${num(lastA.count)} records</small>`:'not yet — NOT ANCHORED'}</span></div>
+    <div class="trow"><span class="ck">●</span>Verification<span class="r green">${lastA?'Valid on BSC Testnet':'—'}</span></div>
+   </div>
+   <div class="merkle"><div class="cube">⬡</div><small style="color:#9db4cc">Evidence Root ${lastA?'(anchored)':'(current)'}</small><div class="mono" style="margin:7px 0">${short(lastA?lastA.root:status.evidence.root,8)}</div>
+   ${status.anchor?.deployed?`<a href="https://testnet.bscscan.com/address/${esc(status.anchor.deployed.address)}">Verify on BscScan ↗</a>`:''}</div></div></div>
+  <div class="panel"><h3><span class="ic">▤</span>Recent Security Events<button class="view" data-go="evidence">View All →</button></h3>${events}</div>
+ </div>
+ <div class="bottom">
+  <div class="panel"><h3><span class="ic" style="color:#c084fc">⚠</span>Attack Simulation
+   <button class="runbtn" data-go="attack">Run Simulation →</button></h3>
+   <p style="color:#9db4cc;margin-top:8px">● Simulated manipulation, live verifier through the mixnet. Tunnel Failure kills the real tunnel and must fail closed.</p>
+   <div class="atkbtns">
+    <button class="actBtn" data-attack="fake-balance" ${ready?'':'disabled'}>Fake Balance</button>
+    <button class="actBtn" data-attack="invalid-proof" ${ready?'':'disabled'}>Invalid Proof</button>
+    <button class="actBtn" data-attack="forked-header" ${ready?'':'disabled'}>Forked Header</button>
+    <button class="actBtn" id="dashDrillBtn" ${ready?'':'disabled'}>Tunnel Failure</button></div>
+   <div class="atkout" id="dashOut"></div></div>
+  <div class="panel brandbanner"><div class="bigcheck">✓</div>
+   <div><h3>VeilVerify</h3><p>Protect the route. Verify the response.</p></div>
+   <img src="/logo.svg" alt="VeilVerify logo"></div>
+ </div>`;
+ renderRouting(t,ip,lat,flows);renderIntegrity(lr);renderEvidence(anchors,evRecs);renderAttack();
+ bindActions();
+}
+function renderRouting(t,ip,lat,flows){
+ const flowRows=flows.map(f=>`<tr><td class="mono">${esc(f.id)}</td><td>${esc(f.route)}</td><td>${esc(f.why)}</td></tr>`).join('');
+ const bp=report.part3_bypass;
+ const bypassRows=bp?.results?bp.results.map(b=>`<tr><td>${esc(b.attempt)}</td><td class="${b.result==='BLOCKED'?'green':''}" style="${b.result!=='BLOCKED'?'color:#fbbf24':''}">${esc(b.result)}</td><td>${num(b.serverHits)}</td></tr>`).join(''):'';
+ const latRows=Object.entries(lat).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.directMedian)} / ${num(v.directP95)}</td><td>${num(v.mixnetMedian)} / ${num(v.mixnetP95)}</td><td>${v.directSamples.length}/${v.mixnetSamples.length}</td></tr>`).join('');
+ $('#view-routing').innerHTML=`<h2>Private Routing</h2><p class="sub">● Live tunnel/guard state from this process; ● Recorded IP, bypass and latency measurements from local runs. The provider still sees the queried address, balances, tx contents and timing.</p>
+ <div class="stack">
+ <div class="panel"><h3><span class="ic">◎</span>Guard &amp; Tunnel — live</h3>
+  <table><tr><th>Tunnel</th><td>${esc(t.state)}${t.setupMs?` · setup ${num(Math.round(t.setupMs/1000))}s`:''} · cover traffic ${t.coverTraffic?'ON':'OFF'}</td></tr>
+  <tr><th>Guard</th><td>${t.guard.armed?'armed':'not armed'} · blocked attempts ${num(t.guard.blockedCount)}</td></tr>
+  <tr><th>Allowlist</th><td class="mono">${(t.guard.allowHosts||[]).map(esc).join(', ')||'—'}</td></tr>
+  <tr><th>Requests</th><td>${num(t.requests?.ok)} ok · ${num(t.requests?.failed)} failed</td></tr>
+  <tr><th>IP comparison (recorded)</th><td>direct ${esc(ip.direct??'not measured')} vs mixnet exit ${esc(ip.mixnetExit??'not measured')}</td></tr></table>
+  <p class="note">Declared boundary: child processes/native code are outside the in-process guard.</p>
+  <div class="actrow"><button class="runbtn actBtn" id="ipsBtn" style="margin:0" ${ready?'':'disabled'}>Measure mixnet exit IP now</button>
+  <button class="runbtn actBtn" id="flowsBtn" style="margin:0" ${ready?'':'disabled'}>Run mainnet read + quote</button>
+  <button class="runbtn actBtn" id="transferBtn" style="margin:0" ${ready?'':'disabled'}>Testnet transfer (confirm)</button></div>
+  <pre id="flowsOut" hidden></pre></div>
+ <div class="panel"><h3>Outbound flow registry</h3><table><tr><th>Flow</th><th>Route</th><th>Why</th></tr>${flowRows}</table></div>
+ <div class="panel"><h3>Bypass prevention check — recorded</h3>${bp?.results?`<table><tr><th>Attempt</th><th>Result</th><th>Server hits</th></tr>${bypassRows}</table>`:'<p class="note">NOT RUN — bypass results not recorded yet; run the guard test suite.</p>'}
+ <p class="note">Guard is in-process: child processes / host OS are a declared escape boundary, shown openly above.</p></div>
+ <div class="panel"><h3>Latency direct vs mixnet (ms, median / observed p95 — small samples, recorded)</h3>${latRows?`<table><tr><th>Flow</th><th>Direct</th><th>Mixnet</th><th>Samples d/m</th></tr>${latRows}</table>`:'<p class="note">NOT RUN — no latency samples recorded yet.</p>'}
+ <p class="note">p95 values are observed from small samples — tail observations, not stable performance benchmarks. Positioned for non-time-critical flows (treasury/agent monitoring, portfolio checks) — not trading/MEV/grid.</p></div></div>`;
+}
+function renderIntegrity(lr){
+ $('#view-integrity').innerHTML=`<h2>Response Integrity</h2><p class="sub">Claim, precisely: VeilVerify independently verifies <b>supported balance responses</b> (native BNB + BEP-20 balanceOf) against an agreed BNB Chain stateRoot, and explicitly rejects or marks unverifiable claims. It does not guarantee every RPC response. <b>Proof dependency:</b> fixed-height eth_getProof currently relies on one free provider (BlastAPI mainnet); finalized quorum needs at least two distinct providers agreeing on number+hash+stateRoot, and missing proof yields UNVERIFIED.</p>
+ <div class="stack"><div class="panel"><h3>Verification tiers</h3><table>
+ <tr><th>Tier</th><th>Check</th><th>Failure verdict</th></tr>
+ <tr><td>T1</td><td>Multi-provider balance comparison at the same fixed finalized block</td><td>Divergence → investigate / REJECT with proof</td></tr>
+ <tr><td>T2</td><td>At least two distinct providers agree on finalized tuple number+hash+stateRoot</td><td>No quorum → UNVERIFIED · disagreement → REJECT</td></tr>
+ <tr><td>T3</td><td>eth_getProof (EIP-1186) Merkle proof verified locally against agreed stateRoot; proven balance vs every claim</td><td>Claim ≠ proven → REJECT · proof unavailable → UNVERIFIED</td></tr></table></div>
+ <div class="panel"><h3><span class="ic">✓</span>Live verification</h3>
+  <label class="addrlabel">Wallet address — native BNB balance (empty = WBNB contract example)</label>
+  <input class="addrinput" id="walletInput" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false">
+  <label class="addrlabel">BEP-20 token contract — balanceOf storage proof (empty = USDT; known slots: USDT, WBNB)</label>
+  <input class="addrinput" id="tokenInput" placeholder="0x… token contract address" value="${esc(tokenAddr)}" spellcheck="false">
+  <p class="note">Address stays on this machine; only the evidence root is anchored onchain, never your address. Format + EIP-55 checksum validated before any network request.</p>
+  <div class="actrow"><button class="runbtn actBtn" id="integrityBtn" style="margin:0" ${ready?'':'disabled'}>Verify native BNB balance</button>
+  <button class="runbtn actBtn" id="tokenBtn" style="margin:0" ${ready?'':'disabled'}>Verify BEP-20 balanceOf (storage proof)</button></div>
+  <div id="verdictPanel" style="margin-top:16px">${lastVerdict?verdictHtml(lastVerdict):lr?`<div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p style="color:#c7d6e8;margin-top:6px">● Recorded verdict — evidence #${num(lr.seq)} · ${esc(lr.flow)} · ${esc(String(lr.ts).replace('T',' ').slice(0,19))} UTC. Run a fresh verification above for live provider headers, claims, and proof.</p><ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(lr.integrity.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="note">NOT RUN — no verdict yet. Run a verification above.</p>'}</div>
+  <pre id="integrityOut" hidden></pre></div></div>`;
+}
+function renderEvidence(anchors,evRecs){
+ const evRows=[...evRecs].reverse().slice(0,15).map(e=>`<tr><td>${num(e.seq)}</td><td>${esc(String(e.ts).replace('T',' ').slice(0,19))}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short(e.hash,8)}</td></tr>`).join('');
+ const anchorRows=anchors.map(a=>`<tr><td>${num(a.count)}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${esc(a.txHash)}">${short(a.txHash,10)}</a></td><td>${num(a.blockNumber)}</td><td>${esc(String(a.ts||'').replace('T',' ').slice(0,19))}</td></tr>`).join('');
+ const dep=status.anchor?.deployed;
+ $('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Recorded local hash-chained evidence log; only the root goes onchain — never addresses or payloads. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then check <span class="mono">isAnchored(root)</span> onchain.</p>
+ <div class="stack"><div class="panel"><h3>Anchors on BSC testnet</h3>
+ ${dep?`<p style="margin-top:10px">EvidenceAnchor contract <a class="mono" href="https://testnet.bscscan.com/address/${esc(dep.address)}">${esc(dep.address)}</a> · BSC Testnet (chain ${num(dep.chainId)})</p>`:'<p class="note">Anchor contract not deployed in this environment.</p>'}
+ <p style="margin-top:10px">Current chain: ${num(status.evidence.count)} records · root <span class="mono">${esc(status.evidence.root)}</span></p>
+ ${anchorRows?`<table><tr><th>Records</th><th>Root</th><th>Anchor tx</th><th>Block</th><th>Time UTC</th></tr>${anchorRows}</table>`:'<p class="note">NOT ANCHORED — no anchor recorded yet.</p>'}
+ <div class="actrow"><button class="runbtn actBtn" id="anchorBtn" style="margin:0" ${ready?'':'disabled'}>Anchor current root on BSC testnet (confirm)</button></div>
+ <pre id="anchorOut" hidden></pre></div>
+ <div class="panel"><h3>Recent evidence records (${num(status.evidence.count)} total)</h3>${evRows?`<table><tr><th>Seq</th><th>Time UTC</th><th>Flow</th><th>Status</th><th>Hash</th></tr>${evRows}</table>`:'<p class="note">NOT RUN — no evidence records yet.</p>'}</div></div>`;
+}
+function renderAttack(){
+ $('#view-attack').innerHTML=`<h2>Attack Simulation</h2><p class="sub">● Simulated manipulation, ● Live verifier: Fake Balance / Invalid Proof / Forked Header run against live providers through the mixnet with a declared local manipulation; Tunnel Failure kills the real tunnel and must fail closed. A correct system <b class="red">REJECTS</b> manipulated answers.</p>
+ <div class="panel"><label class="addrlabel" style="margin-top:0">Wallet address under attack simulation (empty = WBNB contract example; same address as Response Integrity)</label>
+ <input class="addrinput" id="walletInputAtk" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false" style="margin-bottom:16px;width:100%">
+ <div class="atkbtns" style="margin:0">
+ <button class="actBtn" data-attack="fake-balance" ${ready?'':'disabled'}>Fake Balance</button>
+ <button class="actBtn" data-attack="invalid-proof" ${ready?'':'disabled'}>Invalid Proof</button>
+ <button class="actBtn" data-attack="forked-header" ${ready?'':'disabled'}>Forked Header</button>
+ <button class="actBtn" id="drillBtn" ${ready?'':'disabled'}>Tunnel Failure</button></div>
+ <div id="attackPanel" style="margin-top:16px">${lastVerdict&&lastVerdict.simulatedManipulation?verdictHtml(lastVerdict):'<p class="note">NOT RUN — no simulation run yet this session.</p>'}</div>
+ <pre id="attackOut" hidden></pre>
+ <p class="note">Falsify us: feed your own manipulated provider, flip a proof byte, or present a fork header. If the verifier still accepts, our claim fails. Tamper cases ship in the repo test suite with real proof fixtures.</p></div>`;
+}
+async function drill(outId){
+ if(!confirm('Kill the tunnel? Flows must fail closed, then the process recycles (~30-120s to warm again).'))return;
+ const panel=document.getElementById('attackPanel');
+ if(panel)panel.innerHTML='<p>Drill running: killing tunnel, probing flow during outage…</p>';
+ try{
+  const j=await (await fetch('/api/drill-kill',{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify({confirm:true})})).json();
+  const out=document.getElementById(outId||'attackOut');
+  if(out){out.hidden=false;out.textContent=JSON.stringify(j,null,2)}
+  const html=j.duringOutage&&!j.duringOutage.ok
+   ?`<div class="val green" style="font-size:33px;font-weight:750">FAIL-CLOSED ✓</div><p style="color:#c7d6e8;margin-top:6px">Flow during outage failed (${esc(j.duringOutage.code||j.duringOutage.error)}). Supervisor is recycling; tunnel re-warms automatically.</p>`
+   :`<div class="val red" style="font-size:33px;font-weight:750">UNEXPECTED</div><p style="color:#c7d6e8;margin-top:6px">Flow succeeded with a dead tunnel — investigate before trusting routing.</p>`;
+  if(panel)panel.innerHTML=html;
+  const d=document.getElementById('dashOut');if(d){d.style.display='block';d.innerHTML=html}
+ }catch(e){if(panel)panel.innerHTML='<p class="amber">Drill response lost (process recycling): '+esc(e.message)+'</p>'}
+}
+function bindActions(){
+ const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
+ const wi=document.getElementById('walletInput');if(wi)wi.oninput=()=>walletAddr=wi.value.trim();
+ const ti=document.getElementById('tokenInput');if(ti)ti.oninput=()=>tokenAddr=ti.value.trim();
+ const wa=document.getElementById('walletInputAtk');if(wa)wa.oninput=()=>walletAddr=wa.value.trim();
+ on('integrityBtn',()=>post('/api/integrity','integrityOut','verdictPanel',addrBody()));
+ on('tokenBtn',()=>post('/api/token-integrity','integrityOut','verdictPanel',addrBody()));
+ on('flowsBtn',()=>post('/api/flows','flowsOut'));
+ on('transferBtn',()=>post('/api/transfer','flowsOut'));
+ on('ipsBtn',()=>post('/api/ips','flowsOut'));
+ on('anchorBtn',()=>post('/api/anchor','anchorOut'));
+ on('drillBtn',()=>drill('attackOut'));
+ on('dashDrillBtn',()=>drill('attackOut'));
+ document.querySelectorAll('[data-attack]').forEach(b=>b.onclick=async()=>{
+  const inDash=!!b.closest('#view-dashboard');
+  const j=await post('/api/attack/'+b.dataset.attack,'attackOut','attackPanel',addrBody());
+  if(inDash&&j){const d=document.getElementById('dashOut');d.style.display='block';
+   d.innerHTML=`<b>${esc(j.status)}</b> — ${esc(j.simulatedManipulation||'declared manipulation')} · tier ${esc(j.tier)} · block ${esc(j.blockHeight??'—')}<br>${(j.reasons||[]).map(esc).join('<br>')}`;}
+ });
+}
+async function loadData(){
+ try{report=await (await fetch('/api/report')).json()}catch{}
+ try{evidence=await (await fetch('/api/evidence')).json()}catch{}
+}
+let lastRenderKey='';
+async function poll(){
+ try{
+  status=await (await fetch('/api/status')).json();
+  if(!report||!evidence)await loadData();
+  const key=JSON.stringify([status.transport.state,status.transport.guard.blockedCount,status.evidence.count,lastVerdict?.evidenceSeq||'']);
+  if(key!==lastRenderKey){lastRenderKey=key;renderAll()}
+ }catch{/* recycling */}
+ setTimeout(poll,2000);
+}
+loadData().then(poll);
+show(viewOf[location.hash.slice(1)]||'dashboard');
+</script></body></html>

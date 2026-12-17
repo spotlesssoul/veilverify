@@ -1,0 +1,143 @@
+# VeilVerify — Privacy-Preserving RPC Integrity for BNB Chain via Nym
+
+> **Nym protects the route. This product verifies the integrity of what comes back.**
+> Protect the route. Verify the response.
+
+By spotlesssoul. Sibling of VeilPay.
+
+Most privacy-RPC tools stop at hiding your IP from the RPC provider. But the
+provider (or a gateway in front of it) can still **lie**: return a fabricated
+balance that passes format validation. VeilVerify independently verifies **supported balance responses**
+(native BNB + BEP-20 `balanceOf`) against an agreed BNB Chain stateRoot
+and explicitly rejects or marks unverifiable claims — it does not
+guarantee every RPC response. This closes that gap for BNB Chain
+agents and wallets:
+
+1. **Route privacy (P0)** — all RPC traffic goes through the Nym mixnet
+   (`@nymproject/mix-fetch`), fail-closed: if the tunnel dies, requests fail.
+   There is no silent clearnet fallback. An in-process egress guard blocks
+   any direct connection attempt before it leaves the process.
+2. **Response integrity (P1)** — balances are verified in tiers:
+   multi-provider comparison at a fixed finalized block → independent header
+   agreement (identical block hash + stateRoot) → `eth_getProof` (EIP-1186)
+   Merkle proof verified locally against the agreed stateRoot. This covers
+   native BNB balances and BEP-20 `balanceOf` via storage-slot proofs
+   (stateRoot → token storageRoot → mapping slot; slot indices verified live,
+   see `scripts/find-token-slot.mjs`). A manipulated claim is **REJECTED**;
+   missing proof or insufficient independence is **UNVERIFIED** — never
+   silently "verified". Provider fetches run concurrently (JSON-RPC batches)
+   with per-provider timeouts and a quorum cut-off for slow providers;
+   excluded providers are recorded, never silently trusted.
+3. **Evidence (P1)** — every flow, verdict, and policy decision is appended
+   to a hash-chained evidence log; the root can be anchored on BSC testnet
+   (`EvidenceAnchor` contract, root + count only). Third parties can verify
+   the chain with `npm run verify-evidence`.
+
+## Quick start
+
+```bash
+npm install
+npm test            # 92 tests: guard bypass + signature regression, local-server
+                    # CSRF/token regression, verifier tamper cases,
+                    # parallel/quorum fetch, token storage proof, evidence
+                    # chain, policy, anchor contract (local EVM)
+npm run bench       # declared clearnet latency/IP baseline (separate process)
+npm run demo        # full run via mixnet: flows, latency sampling x5,
+                    # integrity x3, token integrity, attack simulation,
+                    # testnet transfer, anchor, routing report
+npm run drill       # tunnel-death recovery drill: fail-closed during
+                    # outage + supervisor recycle (writes data/recovery-drill.json)
+npm start           # local demo UI at http://127.0.0.1:8787 (loopback only)
+```
+
+Tunnel setup takes ~30–120s (measured 59–88s with cover traffic ON, the
+default). The UI shows progress; the supervisor recycles the process for
+tunnel recovery (`setupMixTunnel` is once-per-process).
+
+Testnet transfer/anchoring need a funded BSC testnet key in `data/.env.local`
+(`PK=0x…`, mode 600). Without it those steps report `BLOCKED_*` honestly.
+Mainnet is read-only; no mainnet keys or funds are ever used.
+
+<!-- snapshot-latency:start -->
+Measured snapshot 2026-12-16T18:59:38.611Z (single dataset: `data/snapshot.json`, synced 2026-12-17T04:49:13.383Z). Latency ms, median / observed p95 (small samples — tail observations, not stable benchmarks):
+
+| Flow | Direct | Mixnet | Samples (d/m) |
+|---|---|---|---|
+| mainnet-read | 116 / 470 | 2270 / 23073 | 10/8 |
+| pancakeswap-quote | 58 / 95 | 971 / 2767 | 10/8 |
+| testnet-read | 111 / 440 | 1143 / 21251 | 10/8 |
+| integrity-verify | — / — | 10626 / 22616 | 0/4 |
+| token-integrity-verify | — / — | 6813 / 6813 | 0/1 |
+<!-- snapshot-latency:end -->
+
+## Attack Simulation (judge-falsifiable)
+
+One button: a provider's balance claim is manipulated locally (+100 BNB,
+declared). The verifier must reject it against the proven balance and show
+why. Falsify us: feed your own manipulated provider, flip a proof byte, or
+present a fork header — if the verifier still accepts, our claim fails.
+Tamper cases are also in `test/verifier.test.mjs` with a real proof fixture.
+
+## Architecture
+
+Node core + local web UI in one process (browser talks only to loopback):
+
+- `src/transport.mjs` — tunnel manager: warm start, progress states,
+  fail-closed requests, cover-traffic mode recorded.
+- `src/guard.mjs` — egress guard: allowlist frozen from tunnel-setup hosts,
+  blocks fetch/http/net/socket/tls/dns/UDP/WebSocket direct attempts.
+  All connect signatures normalized (port-first included), default-deny.
+- `src/server-security.mjs` — local UI hardening: loopback Host check,
+  cross-origin rejection, per-process session token on state-changing
+  POSTs, explicit confirmation for transfer/anchor/recycle.
+- `src/verifier.mjs` — tiered integrity verifier (pure judge logic +
+  live parallel multi-provider fetch with timeouts/quorum; native +
+  BEP-20 storage-slot proofs).
+- `src/flows.mjs` — mainnet balance/token read, PancakeSwap quote,
+  testnet transfer (local signing + receipt).
+- `src/evidence.mjs` / `src/anchor.mjs` / `contracts/EvidenceAnchor.sol`
+- `src/report.mjs` — 4-part routing report (flows, source-IP, bypass,
+  latency) generated from real run data to `data/routing-report.md`.
+- `src/policy.mjs` — agent policy at the enforcement point (read-only
+  method/host allowlist — generic RPC cannot send raw transactions;
+  chain/value/destination/calldata limits at the signing boundary),
+  decisions logged to evidence.
+- `src/supervisor.mjs` — process recycle on tunnel death (exit 75).
+
+## Honest limits / trust boundaries
+
+- The RPC provider still sees the queried address, balances, transaction
+  contents, and arrival timing. Only the **IP ↔ wallet-activity link** is
+  broken. This is network-metadata privacy, not on-chain anonymity.
+- The guard is **in-process**: child processes, native addons, worker
+  threads with fresh globals, and the host OS are outside its reach
+  (measured and declared in the routing report; the product never spawns
+  network children on the product path — the clearnet benchmark is a
+  separate, declared, public-data-only process).
+- A state proof proves "correct against **this** stateRoot". Trust in the
+  root comes from independent header agreement + BSC finality. A single
+  consistent liar (header + proof) is mitigated, not eliminated; shared
+  upstream / collusion risk remains and is declared.
+- Fixed-height proof currently depends on one free provider (BlastAPI
+  mainnet; official endpoints refuse `eth_getProof`, others prune or serve
+  `latest` only, and `latest` proofs cannot be bracketed over mixnet
+  latency). When proof is unavailable the verdict is UNVERIFIED.
+- Evidence anchoring proves the log was not modified **after** anchoring.
+  It does not prove mixnet traversal or gateway honesty.
+- Cover traffic is ON by default; setup/latency figures include it.
+
+## Verified on BSC testnet (chain 97)
+
+- Testnet transfer via mixnet, locally signed, receipt `0x1`
+  (tx `0xca15fae8…e500`, block 148855869).
+- `EvidenceAnchor` deployed at `0xd38eed8dc13ef330405cc69b676ba86f535aebcd`;
+  evidence root anchored (tx `0x9078ddae…09a0`, block 148855895),
+  `isAnchored(root) == true` re-verified independently.
+- Milestone 2 (2026-12-17): parallel/quorum verifier (mixnet integrity
+  median 6.8s over 3 runs vs 24.3s serial), USDT `balanceOf` storage-slot
+  proof VERIFIED via mixnet, tunnel-death recovery drill PASS
+  (fail-closed during outage, recycle recovery 24.1s), 36/36 tests at
+  that milestone (suite since grown to 92/92 after four audit rounds).
+  See `BUILD-LOG.md`.
+
+See `BUILD-LOG.md` for milestone evidence and remaining work.

@@ -1,0 +1,55 @@
+// Central configuration. All endpoints are free public RPCs (no keys, no
+// accounts). Provider roles reflect Spike 1 measurements (2026-12-17):
+// - dataseed (official): fast headers, refuses eth_getProof.
+// - publicnode: fast headers + latest-only proof (unusable via mixnet).
+// - blastapi: only free historical (fixed-height) proof path found; slow.
+// - 48club: headers OK, proof pruned (accountProof null).
+export const PROVIDERS = [
+  { name: 'dataseed', url: 'https://bsc-dataseed.bnbchain.org', role: 'header' },
+  { name: 'publicnode', url: 'https://bsc-rpc.publicnode.com', role: 'header+balance' },
+  { name: 'blastapi', url: 'https://bsc-mainnet.public.blastapi.io', role: 'header+proof' },
+  { name: '48club', url: 'https://rpc-bsc.48.club', role: 'header' },
+];
+export const PROOF_PROVIDER = PROVIDERS.find((p) => p.role.includes('proof'));
+export const TESTNET_RPC = 'https://bsc-testnet-rpc.publicnode.com';
+export const TESTNET_CHAIN_ID = 97;
+export const MAINNET_CHAIN_ID = 56;
+
+// Well-known mainnet contracts (public data; used for read-only demo flows).
+export const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
+export const USDT = '0x55d398326f99059fF775485246999027B3197955';
+// PancakeSwap V2 router — address from official PancakeSwap developer docs
+// (contracts/v2/addresses), confirmed in Spike 2.
+export const PANCAKE_V2_ROUTER = '0x10ED43C718714eb63d5aA57B78B54704E256024E';
+export const BURN = '0x000000000000000000000000000000000000dEaD';
+
+export const IP_ECHO = 'https://api.ipify.org?format=json';
+
+// Cover traffic: ON by default for the privacy claim (timing protection).
+// Spike 2 measured cover-on setup 83s, requests 0.69–6.9s afterwards.
+// Set COVER_TRAFFIC=off only for comparison runs; the mode is always
+// recorded in the routing report and evidence.
+export const COVER_TRAFFIC = (process.env.COVER_TRAFFIC ?? 'on') !== 'off';
+
+import { fileURLToPath } from 'node:url';
+export const DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
+export const RPC_TIMEOUT_MS = Number(process.env.RPC_TIMEOUT_MS ?? 90000);
+
+// Per-provider timeouts for the integrity verifier (milestone 2 hardening).
+// Measured direct: fast headers <0.4s, 48.club header 6-7.4s, BlastAPI
+// proof 6.8-8.4s; mixnet adds ~0.7-5s RTT. Timeouts bound the slowest
+// provider instead of serializing behind it; a timed-out provider is
+// recorded as an error and tier logic decides (never silently trusted).
+export const HEADER_TIMEOUT_MS = Number(process.env.HEADER_TIMEOUT_MS ?? 60000);
+export const CLAIM_TIMEOUT_MS = Number(process.env.CLAIM_TIMEOUT_MS ?? 60000);
+export const PROOF_TIMEOUT_MS = Number(process.env.PROOF_TIMEOUT_MS ?? 90000);
+export const PROOF_RETRIES = Number(process.env.PROOF_RETRIES ?? 1);
+
+// BEP-20 balanceOf mapping slot indices, verified live 2026-12-17 by
+// scripts/find-token-slot.mjs: eth_getProof storage value at
+// keccak256(abi.encode(holder, index)) equalled balanceOf(holder) exactly
+// for both tokens (USDT index 1, WBNB index 3). Slot layout can change if
+// a token contract is upgraded; the verifier detects mismatch as REJECTED
+// claim-vs-proven only when claims agree with each other — re-run the
+// finder script if a token upgrades.
+export const TOKEN_BALANCE_SLOT = { [USDT.toLowerCase()]: 1, [WBNB.toLowerCase()]: 3 };
