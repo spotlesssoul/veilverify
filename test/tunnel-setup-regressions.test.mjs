@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { buildTunnelOpts, transport } from '../src/transport.mjs';
 import {
   TUNNEL_SETUP_TIMEOUT_MS, NYM_IPR_ATTEMPT_TIMEOUT_MS,
-  NYM_IPR_MAX_ATTEMPTS, NYM_CONNECT_TIMEOUT_MS,
+  NYM_IPR_MAX_ATTEMPTS, NYM_CONNECT_TIMEOUT_MS, NYM_CLIENT_ID,
 } from '../src/config.mjs';
 
 test('tunnel opts bound IPR rotation within overall budget', () => {
@@ -43,4 +43,18 @@ test('tmp override pins patched version (CVE-2026-49982)', () => {
   assert.match(pkg.overrides?.tmp ?? '', /0\.2\.7/);
   const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
   assert.equal(lock.packages['node_modules/tmp'].version, '0.2.7');
+});
+
+test('tunnel opts: unique clientId, never smolmix shared default', () => {
+  const opts = buildTunnelOpts(true);
+  assert.ok(opts.clientId && opts.clientId !== 'smolmix-wasm');
+  assert.equal(opts.clientId, NYM_CLIENT_ID);
+  if (!process.env.NYM_CLIENT_ID) assert.match(opts.clientId, /^veilverify-[a-z0-9]+$/);
+});
+
+test('overall budget bounds gateway lottery (fast recycle, not 240s wait)', () => {
+  if (!process.env.TUNNEL_SETUP_TIMEOUT_MS) assert.ok(TUNNEL_SETUP_TIMEOUT_MS <= 150000);
+  const s = transport.status();
+  assert.equal(s.setup.clientId, NYM_CLIENT_ID);
+  assert.ok('phase' in s.setup);
 });

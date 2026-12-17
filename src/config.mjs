@@ -42,9 +42,14 @@ const boundedEnv = (k, d, lo, hi) => {
   const v = Number(process.env[k] ?? d);
   return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d;
 };
-export const TUNNEL_SETUP_TIMEOUT_MS = boundedEnv('TUNNEL_SETUP_TIMEOUT_MS', 240000, 30000, 900000);
+// Overall budget is a gateway-rotation lottery bound, not a patience
+// bound: measured successful setups are 20-105s, while a bad gateway
+// stalls silently after registration (observed >240s on Windows, 62s
+// silent phase on VM) before IPR discovery even starts. Recycling at
+// 150s draws a fresh gateway/identity sooner than waiting out 240s.
+export const TUNNEL_SETUP_TIMEOUT_MS = boundedEnv('TUNNEL_SETUP_TIMEOUT_MS', 150000, 30000, 900000);
 export const NYM_IPR_ATTEMPT_TIMEOUT_MS = boundedEnv('NYM_IPR_ATTEMPT_TIMEOUT_MS', 15000, 3000, 120000);
-export const NYM_IPR_MAX_ATTEMPTS = boundedEnv('NYM_IPR_MAX_ATTEMPTS', 12, 1, 50);
+export const NYM_IPR_MAX_ATTEMPTS = boundedEnv('NYM_IPR_MAX_ATTEMPTS', 8, 1, 50);
 export const NYM_CONNECT_TIMEOUT_MS = boundedEnv('NYM_CONNECT_TIMEOUT_MS', 20000, 3000, 180000);
 // Optional operator pinning (empty = auto-discovery, the default). Pinning
 // can help when auto-discovery keeps landing on dead IPRs/gateways, but a
@@ -83,3 +88,12 @@ export const TOKEN_CODE_HASH = {
   [WBNB.toLowerCase()]: '0xb7d84205eaaf83ce7b3940c6beaad6d22790255e34a9a2b486aa8cdfff118fe6',
 };
 export const EMPTY_CODE_HASH = '0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470';
+
+// smolmix defaults clientId to the shared constant 'smolmix-wasm' and
+// Node storage is in-memory, so every recycle presents fresh keys under
+// the same client id. A unique per-process id avoids stale gateway
+// registration collisions across recycles/users. NYM_DEBUG=1 enables
+// smolmix debug logging for phase diagnosis.
+export const NYM_CLIENT_ID = (process.env.NYM_CLIENT_ID ?? '').trim()
+  || `veilverify-${Math.random().toString(36).slice(2, 10)}`;
+export const NYM_DEBUG = process.env.NYM_DEBUG === '1';

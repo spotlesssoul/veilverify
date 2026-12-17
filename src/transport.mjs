@@ -12,7 +12,7 @@ import { EventEmitter } from 'node:events';
 import { installGuard, armGuard, guardState } from './guard.mjs';
 import { PROVIDERS, TESTNET_RPC, IP_ECHO, COVER_TRAFFIC, RPC_TIMEOUT_MS,
   TUNNEL_SETUP_TIMEOUT_MS, NYM_IPR_ATTEMPT_TIMEOUT_MS, NYM_IPR_MAX_ATTEMPTS,
-  NYM_CONNECT_TIMEOUT_MS, NYM_PREFERRED_IPR, NYM_PREFERRED_GATEWAY } from './config.mjs';
+  NYM_CONNECT_TIMEOUT_MS, NYM_PREFERRED_IPR, NYM_PREFERRED_GATEWAY, NYM_CLIENT_ID, NYM_DEBUG } from './config.mjs';
 
 /** smolmix setup options. Exported for regression tests. */
 export function buildTunnelOpts(coverTraffic = COVER_TRAFFIC) {
@@ -21,6 +21,8 @@ export function buildTunnelOpts(coverTraffic = COVER_TRAFFIC) {
     iprAttemptTimeoutMs: NYM_IPR_ATTEMPT_TIMEOUT_MS,
     iprMaxAttempts: NYM_IPR_MAX_ATTEMPTS,
     connectTimeoutMs: NYM_CONNECT_TIMEOUT_MS,
+    clientId: NYM_CLIENT_ID,
+    ...(NYM_DEBUG ? { debug: true } : {}),
     ...(NYM_PREFERRED_IPR ? { preferredIpr: NYM_PREFERRED_IPR } : {}),
     ...(NYM_PREFERRED_GATEWAY ? { preferredGateway: NYM_PREFERRED_GATEWAY } : {}),
   };
@@ -65,9 +67,13 @@ class Transport extends EventEmitter {
         iprAttemptTimeoutMs: NYM_IPR_ATTEMPT_TIMEOUT_MS,
         iprMaxAttempts: NYM_IPR_MAX_ATTEMPTS,
         connectTimeoutMs: NYM_CONNECT_TIMEOUT_MS,
+    clientId: NYM_CLIENT_ID,
+    ...(NYM_DEBUG ? { debug: true } : {}),
         preferredIprConfigured: Boolean(NYM_PREFERRED_IPR),
         preferredGatewayConfigured: Boolean(NYM_PREFERRED_GATEWAY),
         recycleCount: Number(process.env.VV_RECYCLE_COUNT ?? 0) || 0,
+        clientId: NYM_CLIENT_ID,
+        phase: this.phase ?? null,
       },
       error: this.error,
       requests: { ok: this.requestStats.ok, failed: this.requestStats.failed },
@@ -92,14 +98,23 @@ class Transport extends EventEmitter {
     this.startedAt = Date.now();
     this._setState('starting');
     try {
-      const { setupMixTunnel, mixFetch, disconnectMixTunnel } = await import('@nymproject/mix-fetch');
+      const { setupMixTunnel, mixFetch, disconnectMixTunnel, getTunnelState } = await import('@nymproject/mix-fetch');
       const setupTimeoutMs = TUNNEL_SETUP_TIMEOUT_MS;
       console.log(`[tunnel] setup: cover=${this.coverTraffic ? 'on' : 'off'} iprAttemptTimeout=${NYM_IPR_ATTEMPT_TIMEOUT_MS}ms iprMaxAttempts=${NYM_IPR_MAX_ATTEMPTS} connectTimeout=${NYM_CONNECT_TIMEOUT_MS}ms overall=${setupTimeoutMs}ms preferredIpr=${NYM_PREFERRED_IPR ? 'pinned' : 'auto'} preferredGateway=${NYM_PREFERRED_GATEWAY ? 'pinned' : 'auto'} recycle=${process.env.VV_RECYCLE_COUNT ?? 0}`);
+      this.phase = 'connecting';
+      const phasePoll = setInterval(async () => {
+        try { this.phase = (await getTunnelState())?.state ?? this.phase; } catch { /* diagnostics only */ }
+        console.log(`[tunnel] setup phase=${this.phase} elapsed=${Math.round((Date.now() - this.startedAt) / 1000)}s budget=${Math.round(setupTimeoutMs / 1000)}s (bad gateway stalls silently; recycle draws a fresh one)`);
+      }, 30000);
+      phasePoll.unref?.();
+      try {
       await Promise.race([
         setupMixTunnel(buildTunnelOpts(this.coverTraffic)),
         new Promise((_, reject) => setTimeout(() => reject(new Error(
           `tunnel setup timeout after ${setupTimeoutMs}ms (IPR/gateway handshake did not complete; supervisor will recycle with a fresh gateway/IPR selection)`)), setupTimeoutMs).unref?.()),
       ]);
+      } finally { clearInterval(phasePoll); }
+      this.phase = 'ready';
       this._mixFetch = mixFetch;
       this._disconnect = disconnectMixTunnel;
       const exclude = [...PROVIDERS.map((p) => new URL(p.url).hostname),

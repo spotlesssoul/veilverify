@@ -553,3 +553,20 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   verified. Registry audit endpoint is 403 in build env, so post-fix
   audit count must be confirmed on operator machine.
 - Tests: 146/146, browser XSS 10/10.
+
+## Tunnel hang deep investigation (2026-12-17, Windows log)
+- Operator Windows: gateway websocket + registration OK, then silent
+  stall >240s before IPR auto-discovery; recycle repeated. VM
+  experiments (debug on): silent phase between 2nd gateway websocket
+  and IPR discovery measured 62s on one gateway vs ~6s on others;
+  cover/Poisson on/off did not explain it — gateway lottery. Node
+  storage is in-memory per process (fresh identity each recycle), so
+  stale storage was ruled out; but smolmix clientId defaults to the
+  shared constant 'smolmix-wasm' for every process/user.
+- Fix: unique per-process clientId (NYM_CLIENT_ID override), overall
+  setup budget 240s -> 150s so a stalled gateway recycles sooner for
+  a fresh draw, IPR attempts 8x15s inside budget, phase diagnostics
+  (getTunnelState poll + status), NYM_DEBUG=1, recycle backoff cap 5s.
+  Cover ON and fail-closed unchanged.
+- VM verification: product transport READY 16s, RPC via mixnet OK.
+  Tests: 148/148.

@@ -17,7 +17,7 @@ function run() {
     // Tunnel recycle: brief pause growing with consecutive recycles so a
     // dead gateway/IPR selection is not hammered in a tight loop, while
     // the first recovery (drill) stays fast.
-    const delay = code === 75 ? Math.min(15000, 500 * 2 ** Math.min(restarts - 1, 5)) : Math.min(30000, 1000 * 2 ** Math.min(restarts, 5));
+    const delay = code === 75 ? Math.min(5000, 500 * 2 ** Math.min(restarts - 1, 4)) : Math.min(30000, 1000 * 2 ** Math.min(restarts, 5));
     console.log(`[supervisor] server exited code=${code}, recycle #${restarts} in ${delay}ms`);
     setTimeout(run, delay);
   });

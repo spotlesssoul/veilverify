@@ -37,7 +37,7 @@ agents and wallets:
 
 ```bash
 npm ci   # Node >=20 required
-npm test            # 146 tests: guard bypass + signature regression, local-server
+npm test            # 148 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)
@@ -50,12 +50,15 @@ npm run drill       # tunnel-death recovery drill: fail-closed during
 npm start           # local demo UI at http://127.0.0.1:8787 (loopback only)
 ```
 
-Tunnel setup typically takes 30–240s (measured 31–88s with cover traffic
-ON, the default; IPR handshake availability varies and setup can time out
-and recycle). Each IPR candidate is bounded
-(`NYM_IPR_ATTEMPT_TIMEOUT_MS`, default 15s, up to `NYM_IPR_MAX_ATTEMPTS`
-12) inside the overall `TUNNEL_SETUP_TIMEOUT_MS` budget (default 240s), so
-a stalled candidate rotates instead of eating the whole budget. The UI
+Tunnel setup typically takes 20–105s with cover traffic ON (the
+default). Gateway/IPR availability varies: a bad gateway can stall
+silently after registration, so the overall `TUNNEL_SETUP_TIMEOUT_MS`
+budget (default 150s) bounds each attempt and the supervisor recycles
+with a fresh gateway and a unique per-process client id
+(`NYM_CLIENT_ID` overrides; smolmix's shared default id is never used).
+Each IPR candidate is bounded (`NYM_IPR_ATTEMPT_TIMEOUT_MS`, default
+15s, up to `NYM_IPR_MAX_ATTEMPTS` 8) inside that budget. `NYM_DEBUG=1`
+enables smolmix phase logging. The UI
 shows elapsed time, attempt bounds, and recycle count; the supervisor
 recycles the process with growing backoff for tunnel recovery
 (`setupMixTunnel` is once-per-process). There is no clearnet fallback.
