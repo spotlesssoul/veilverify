@@ -3,7 +3,7 @@
 // All RPC via mixnet, signing local, root+count only onchain.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { encodeFunctionData, decodeFunctionResult } from 'viem';
+import { encodeFunctionData, decodeFunctionResult, keccak256 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { transport } from './transport.mjs';
 import { TESTNET_RPC, DATA_DIR } from './config.mjs';
@@ -21,7 +21,8 @@ function loadKey() {
   return null;
 }
 export function anchorState() {
-  return existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : { deployed: null, anchors: [] };
+  try { return existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : { deployed: null, anchors: [] }; }
+  catch { return { deployed: null, anchors: [], corrupt: true }; }
 }
 async function sendTx(account, tx) {
   const nonce = Number(BigInt((await transport.rpc(TESTNET_RPC, 'eth_getTransactionCount', [account.address, 'pending'])).result));
@@ -30,13 +31,20 @@ async function sendTx(account, tx) {
   const expected = tx.to
     ? { chainId: 97, to: tx.to, valueWei: (tx.value ?? 0n).toString(), data: tx.data ?? '0x', allowedContract: tx.to }
     : { chainId: 97, valueWei: '0', data: tx.data, contractCreation: true };
+  const localHash = keccak256(signed);
   const hash = (await transport.sendSignedTransaction(TESTNET_RPC, signed, { expected })).result;
+  if (String(hash).toLowerCase() !== localHash.toLowerCase()) throw new Error('RPC returned tx hash != locally computed hash; refusing to trust receipt');
   let receipt = null;
   for (let i = 0; i < 30 && !receipt; i++) {
     await new Promise((r) => setTimeout(r, 2000));
     receipt = (await transport.rpc(TESTNET_RPC, 'eth_getTransactionReceipt', [hash])).result;
   }
-  return { hash, receipt };
+  if (receipt) {
+    if (String(receipt.transactionHash).toLowerCase() !== localHash.toLowerCase()) throw new Error('receipt transactionHash mismatch');
+    if (receipt.from && receipt.from.toLowerCase() !== account.address.toLowerCase()) throw new Error('receipt from mismatch');
+    if (tx.to && receipt.to && receipt.to.toLowerCase() !== tx.to.toLowerCase()) throw new Error('receipt to mismatch');
+  }
+  return { hash: localHash, receipt };
 }
 
 export async function anchorRoot(rootHex, count) {
@@ -56,11 +64,12 @@ export async function anchorRoot(rootHex, count) {
   const root = rootHex.startsWith('0x') ? rootHex : '0x' + rootHex;
   const data = encodeFunctionData({ abi: artifact.abi, functionName: 'anchor', args: [root, BigInt(count)] });
   const sent = await sendTx(account, { to: state.deployed.address, data, gas: 120000n });
+  const status = sent.receipt ? (sent.receipt.status === '0x1' ? 'ANCHORED' : 'FAILED_REVERTED') : 'BROADCAST_NO_RECEIPT_YET';
   const entry = { root, count, anchorer: account.address, txHash: sent.hash, blockNumber: sent.receipt ? Number(BigInt(sent.receipt.blockNumber)) : null,
-    contract: state.deployed.address, ts: new Date().toISOString() };
-  state.anchors.push(entry);
+    contract: state.deployed.address, ts: new Date().toISOString(), status };
+  if (status === 'ANCHORED') state.anchors.push(entry);
   writeFileSync(stateFile, JSON.stringify(state, null, 2));
-  return { status: sent.receipt ? (sent.receipt.status === '0x1' ? 'ANCHORED' : 'FAILED_REVERTED') : 'BROADCAST_NO_RECEIPT_YET', ...entry };
+  return { status, ...entry };
 }
 
 export async function checkAnchored(rootHex) {
@@ -75,7 +84,7 @@ export async function checkAnchored(rootHex) {
   // proves nothing about WHO anchored it. Verified only if anchorer and
   // count match our local record.
   const verified = !!local && Number(count) === local.count
-    && (!local.anchorer || anchorer.toLowerCase() === local.anchorer.toLowerCase());
+    && !!local.anchorer && anchorer.toLowerCase() === local.anchorer.toLowerCase();
   return { deployed: true, contract: state.deployed.address, anchored: Number(ts) !== 0,
     anchorer, count: Number(count), verified,
     note: verified ? 'anchorer+count match local record' : 'root present onchain but anchorer/count not verified against local record' };

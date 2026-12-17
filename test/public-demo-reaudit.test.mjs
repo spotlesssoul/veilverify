@@ -20,10 +20,11 @@ function harness({ forkNames = [], absent = false, claim = '0x0' } = {}) {
     if (req.method === 'eth_getBlockByNumber') {
       const isFork = forkNames.some((n) => url.includes(n));
       result = req.params[0] === 'finalized' ? HEADER : (isFork ? FORK : HEADER);
-    } else if (req.method === 'eth_getBalance' || req.method === 'eth_call') result = claim;
-    else if (req.method === 'eth_getProof') result = { address: req.params[0], accountProof: ['0x00'], storageProof: [{ proof: ['0x00'], value: '0x0' }] };
+    } else if (req.method === 'eth_call') result = '0x' + BigInt(claim).toString(16).padStart(64,'0');
+    else if (req.method === 'eth_getBalance') result = claim;
+    else if (req.method === 'eth_getProof') result = { address: req.params[0], accountProof: ['0x00'], storageProof: [{ key: req.params[1]?.[0], proof: ['0x00'], value: '0x0' }] };
     else throw new Error(req.method);
-    return { json: async () => ({ jsonrpc: '2.0', id: 1, result }) };
+    return { ok: true, text: async () => JSON.stringify({ jsonrpc: '2.0', id: 1, result }) };
   };
   const ctx = vm.createContext({
     document: { getElementById: el }, fetch: fetchMock,
@@ -34,7 +35,7 @@ function harness({ forkNames = [], absent = false, claim = '0x0' } = {}) {
     keccak: (bytes) => Buffer.from(keccak256(Uint8Array.from(bytes)).slice(2), 'hex'),
     verifyProof: () => absent ? { ok: true, absent: true, value: [] } : { ok: true, value: 'acct' },
     verifyProofKey: () => absent ? { ok: true, absent: true, value: [] } : { ok: true, value: 'slot' },
-    rlp: () => [[[], [0], Buffer.alloc(32, 7)]],
+    rlp: () => [[[], [0], Buffer.alloc(32, 7), Buffer.alloc(32, 9)]],
   });
   vm.runInContext(code + '\n;globalThis.__run = runPublicVerify;', ctx);
   return { run: ctx.__run, el };

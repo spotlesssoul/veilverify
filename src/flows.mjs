@@ -3,7 +3,7 @@
 // this machine and is never printed. No mainnet keys/funds anywhere.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { encodeFunctionData, decodeFunctionResult, parseAbi } from 'viem';
+import { encodeFunctionData, decodeFunctionResult, parseAbi, keccak256 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { transport } from './transport.mjs';
 import { PROVIDERS, TESTNET_RPC, WBNB, USDT, BURN, PANCAKE_V2_ROUTER, DATA_DIR } from './config.mjs';
@@ -84,12 +84,13 @@ export async function flowTestnetTransfer(valueWei = 10n ** 14n) {
   }
   const sent = await transport.sendSignedTransaction(TESTNET_RPC, signed,
     { expected: { chainId: 97, to: BURN, valueWei: valueWei.toString(), data: '0x' } });
-  const txHash = sent.result;
+  const txHash = keccak256(signed);
+  if (String(sent.result).toLowerCase() !== txHash.toLowerCase()) throw new Error('RPC tx hash != locally computed hash');
   let receipt = null;
   for (let i = 0; i < 30 && !receipt; i++) {
     await new Promise((r) => setTimeout(r, 2000));
     const rc = await transport.rpc(TESTNET_RPC, 'eth_getTransactionReceipt', [txHash]);
-    if (rc.result) receipt = rc.result;
+    if (rc.result && String(rc.result.transactionHash).toLowerCase() === txHash.toLowerCase()) receipt = rc.result;
   }
   return { flow: 'testnet-transfer', route: 'mixnet', status: receipt ? (receipt.status === '0x1' ? 'CONFIRMED' : 'FAILED_REVERTED') : 'BROADCAST_NO_RECEIPT_YET',
     address: account.address, txHash, blockNumber: receipt ? Number(BigInt(receipt.blockNumber)) : null,

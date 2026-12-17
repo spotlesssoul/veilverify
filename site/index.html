@@ -136,7 +136,7 @@ const D={"snapshotDate":"2026-12-16T18:59:38.611Z","syncedAt":"2026-12-17T04:49:
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const short=(h,n=6)=>h?h.slice(0,n)+'…'+h.slice(-4):'—';
 const R=D.routing, ip=R.part2_sourceIp, lat=R.part4_latency, flows=R.part1_flows;
-const walletFlows=flows.filter(f=>f.route==='mixnet'), coverage=Math.round(100*walletFlows.length/walletFlows.length);
+const walletLinked=flows.filter(f=>!['mixnet-transport','clearnet-declared','loopback'].includes(f.route)), walletFlows=walletLinked.filter(f=>f.route==='mixnet'), coverage=walletLinked.length?Math.round(100*walletFlows.length/walletLinked.length):0;
 const anchors=D.anchor.anchors, lastAnchor=anchors[anchors.length-1];
 const ev=D.evidence, lastEv=ev[ev.length-1];
 const verifiedEv=[...ev].reverse().find(e=>e.integrity&&e.integrity.status==='VERIFIED');
@@ -192,13 +192,13 @@ const events=[...ev].reverse().filter(e=>e.integrity&&e.integrity.status).slice(
  return `<div class="event"><span class="ei" style="color:${m[4]}">${m[0]}</span><div><b>${m[1]}</b><small>${esc(e.flow)} · seq ${e.seq} · ${e.ts.replace('T',' ').slice(0,19)} UTC</small></div><span class="tag ${m[3]}">${m[2]}</span></div>`}).join('');
 
 $('#view-dashboard').innerHTML=`
-<div class="head"><div><h2>Security Overview</h2><p>Measured evidence: RPC requests in the local console were private, verified, and auditable. Viewing this site does not hide your IP.</p></div>
+<div class="head"><div><h2>Security Overview</h2><p>Measured evidence from the local console: routing via mixnet, supported balance responses verified, evidence auditable. Viewing this site does not hide your IP; Public Demo queries providers directly.</p></div>
 <div class="pill">✓ Measured evidence snapshot</div></div>
 <div class="snapshot-banner"><b>Measured evidence snapshot — not a live status feed.</b> Routing report generated ${R.generatedAt.replace('T',' ').slice(0,19)} UTC · cover traffic ON · tunnel setup ${(R.tunnelSetupMs/1000).toFixed(1)}s. Live mixnet runs in the local Node console from the repo.</div>
 <p class="note" style="margin:12px 0"><b>Indicators:</b> <span class="green">● Measured</span> = dated real run in local console · <span style="color:#c084fc">● Simulated</span> = browser proof simulation · <span style="color:#fbbf24">● Recorded</span> = recorded drill evidence · <span style="color:#7ee7fc">● Live</span> = Public Demo direct browser RPC on this page (NOT mixnet) or live mixnet in the local Node app, as labeled. Snapshot date: ${D.snapshotDate.replace('T',' ').slice(0,19)} UTC.</p>
 <div class="cards">
  <div class="card"><div class="lab"><span class="ic green">◎</span>Routing Status</div><div class="val green">PROTECTED</div><div class="sub">via Nym Mixnet</div><div class="snap">Snapshot verdict</div>${spark(lat['mainnet-read'].mixnetSamples,'#2ee66b')}</div>
- <div class="card"><div class="lab"><span class="ic cyan">✓</span>Integrity Status</div><div class="val green">VERIFIED</div><div class="sub">Multi-provider consensus</div><div class="snap">Snapshot verdict</div>${spark(lat['integrity-verify'].mixnetSamples,'#38bdf8')}</div>
+ <div class="card"><div class="lab"><span class="ic cyan">✓</span>Integrity Status</div><div class="val green">VERIFIED</div><div class="sub">Finalized quorum ≥2 providers</div><div class="snap">Snapshot verdict</div>${spark(lat['integrity-verify'].mixnetSamples,'#38bdf8')}</div>
  <div class="card"><div class="lab"><span class="ic purple">▤</span>Evidence Status</div><div class="val green">ANCHORED</div><div class="sub">BSC Testnet</div><div class="snap">Snapshot verdict</div>${spark(ev.slice(-14).map(e=>(e.detail&&e.detail.ms)||800),'#c084fc')}</div>
  <div class="card"><div class="lab"><span class="ic teal">⚙</span>Policy Status</div><div class="val green">ACTIVE</div><div class="sub">Agent enforcement</div><div class="snap">Snapshot verdict</div>${spark(lat['pancakeswap-quote'].mixnetSamples,'#2dd4bf')}</div>
 </div>
@@ -211,7 +211,7 @@ $('#view-dashboard').innerHTML=`
    <div class="lat"><small>Latency (mainnet read, mixnet)</small><br><b>${(lat['mainnet-read'].mixnetMedian/1000).toFixed(2)}s</b><br><br><b style="font-size:19px;color:#fbbf24">observed p95 ${(lat['mainnet-read'].mixnetP95/1000).toFixed(2)}s</b> <small>· median above · n=${lat['mainnet-read'].mixnetSamples.length} samples (small sample — tail estimate, not a stable benchmark)</small>
    <div style="margin-top:20px"><small>Coverage</small><br><b style="font-size:29px">◎ ${coverage}%</b>
    <div class="covbar"><i style="width:${coverage}%"></i></div>
-   <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${walletFlows.length}/${walletFlows.length} wallet-linked registry flows via mixnet; 1 declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
+   <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${walletFlows.length}/${walletLinked.length} wallet-linked registry flows via mixnet; 1 declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
   </div></div>
  <div class="panel"><h3><span class="ic">✓</span>Response Integrity<button class="view" onclick="go('integrity')">View Details →</button></h3>
   <div class="integrity-body"><div class="bigcheck">✓</div>
@@ -280,7 +280,7 @@ ${verifiedEv?verifiedEv.integrity.reasons.map(esc).join('<br>'):''}</p></div>
 
 const evRows=[...ev].reverse().slice(0,15).map(e=>`<tr><td>${e.seq}</td><td>${e.ts.replace('T',' ').slice(0,19)}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short('0x'+e.hash,8)}</td></tr>`).join('');
 const anchorRows=anchors.map(a=>`<tr><td>${a.count}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${a.txHash}">${short(a.txHash,10)}</a></td><td>${a.blockNumber}</td><td>${a.ts.replace('T',' ').slice(0,19)}</td></tr>`).join('');
-$('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Measured snapshot ${D.snapshotDate.replace('T',' ').slice(0,19)} UTC · Hash-chained evidence log; only the root is anchored by this demo; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then check <span class="mono">isAnchored(root)</span> onchain.</p>
+$('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Measured snapshot ${D.snapshotDate.replace('T',' ').slice(0,19)} UTC · Hash-chained evidence log; only the root is anchored by this demo; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then verify <span class="mono">getAnchor(root)</span> anchorer+count onchain.</p>
 <div class="stack"><div class="panel"><h3>Anchors on BSC testnet</h3>
 <p style="margin-top:10px">EvidenceAnchor contract <a class="mono" href="https://testnet.bscscan.com/address/${D.anchor.deployed.address}">${D.anchor.deployed.address}</a></p>
 <table><tr><th>Records</th><th>Root</th><th>Anchor tx</th><th>Block</th><th>Time UTC</th></tr>${anchorRows}</table></div>
@@ -299,7 +299,7 @@ $('#view-attack').innerHTML=`<h2>Attack Simulation</h2><p class="sub">● Simula
 <button onclick="runAttack('fork','atkOut')">Forked Header</button>
 <button onclick="runAttack('tunnel','atkOut')">Tunnel Failure</button></div>
 <div class="atkout" id="atkOut"></div>
-<p class="note">Falsify us: feed your own manipulated provider, flip a proof byte, or present a fork header. If the verifier still accepts, our claim fails. Tamper cases ship in the repo test suite with real proof fixtures (94/94 tests).</p></div>`;
+<p class="note">Falsify us: feed your own manipulated provider, flip a proof byte, or present a fork header. If the verifier still accepts, our claim fails. Tamper cases ship in the repo test suite with real proof fixtures (107/107 tests).</p></div>`;
 
 /* keccak-256 + RLP + MPT verify (same logic as repo verifier) */
 const RC=[0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
@@ -325,18 +325,19 @@ const items=[];let q=off;while(q<off+l){const[v,nq]=rlp(b,q);items.push(v);q=nq}
 function verifyProof(root,address,nodes){return verifyProofKey(root,keccak(hb(address)),nodes)}
 function verifyProofKey(root,key,nodes){try{
 const nib=[];key.forEach(x=>nib.push(x>>4,x&15));
-let expected=hb(root),idx=0;
-for(const nh of nodes){const nb=hb(nh);
-if(expected.length===32&&hexOf(keccak(nb))!==hexOf(expected))return{ok:false,reason:'node hash mismatch vs parent/root'};
-const[node]=rlp(nb);
-if(node.length===17){if(idx>=nib.length)return{ok:true,value:node[16]};expected=node[nib[idx++]];if(!expected.length)return{ok:true,absent:true,value:[]}}
+let expected=hb(root),idx=0,ni=0;
+while(true){let node;
+if(Array.isArray(expected)&&expected.length&&Array.isArray(expected[0])){node=expected} // embedded node: trust only its committed content, consume no proof element
+else{if(ni>=nodes.length)return{ok:false,reason:'proof exhausted'};const nb=hb(nodes[ni++]);
+if(expected.length!==32||hexOf(keccak(nb))!==hexOf(expected))return{ok:false,reason:'node hash mismatch vs parent/root'};
+[node]=rlp(nb)}
+if(node.length===17){if(idx>=nib.length)return node[16].length?{ok:true,value:node[16]}:{ok:true,absent:true,value:[]};expected=node[nib[idx++]];if(!expected.length)return{ok:true,absent:true,value:[]}}
 else if(node.length===2){const path=node[0],flag=path[0]>>4;let pn=[];path.forEach((x,i)=>{if(i===0){if(flag%2)pn.push(x&15)}else pn.push(x>>4,x&15)});
 if(pn.some((v,i)=>nib[idx+i]!==v))return{ok:true,absent:true,value:[]};
 idx+=pn.length;
 if(flag>=2){if(idx!==nib.length)return{ok:true,absent:true,value:[]};return{ok:true,value:node[1]}}
 expected=node[1]}
-else return{ok:false,reason:'bad node'}}
-return{ok:false,reason:'proof exhausted'}}catch(e){return{ok:false,reason:String(e.message||e)}}}
+else return{ok:false,reason:'bad node'}}}catch(e){return{ok:false,reason:String(e.message||e)}}}
 function provenBalance(){const r=verifyProof(fx.stateRoot,fx.address,fx.proof.accountProof);
  if(!r.ok)return r;const acct=rlp(r.value)[0];return{ok:true,balanceWei:BigInt('0x'+(hexOf(acct[1])||'0'))}}
 function runAttack(kind,outId){const out=document.getElementById(outId);out.style.display='block';
@@ -370,9 +371,18 @@ function parsePubAddress(input,fallback,label){
  if(/[a-f]/.test(body)&&/[A-F]/.test(body)&&raw!==checksummed)throw new Error('invalid '+label+': EIP-55 checksum mismatch');
  return checksummed;}
 async function pubRpc(url,method,params){
- const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(60000)});
- const j=await r.json();if(j.error)throw new Error(j.error.message||'rpc error');return j.result;}
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(60000),redirect:'error'});
+ if(!r.ok)throw new Error('http '+r.status);
+ const text=await r.text();if(text.length>2000000)throw new Error('rpc response too large');
+ const j=JSON.parse(text);if(j.id!==1)throw new Error('rpc id mismatch');
+ if(j.error)throw new Error(String(j.error.message||'rpc error').slice(0,200));
+ if(!('result' in j))throw new Error('rpc result missing');return j.result;}
+const QTY=/^0x(0|[1-9a-fA-F][0-9a-fA-F]*)$/;
+function claimQty(v){if(typeof v!=='string'||!QTY.test(v))throw new Error('malformed claim');return BigInt(v)}
+function claimWord(v){if(typeof v!=='string'||!/^0x[0-9a-fA-F]{64}$/.test(v))throw new Error('malformed balanceOf word');return BigInt(v)}
+let pubRunId=0;
 async function runPublicVerify(kind){
+ const myRun=++pubRunId;
  const out=document.getElementById(kind==='fake'?'pubAtkOut':'pubOut');out.style.display='block';
  const t0=performance.now();
  try{
@@ -380,58 +390,64 @@ async function runPublicVerify(kind){
   const address=parsePubAddress(wEl?wEl.value:'',kind==='token'?'0x000000000000000000000000000000000000dEaD':'0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c','wallet address');
   const token=parsePubAddress((document.getElementById('pubToken')||{}).value,'0x55d398326f99059fF775485246999027B3197955','token contract address');
   out.className='atkout unverified';out.innerHTML='● Public Demo (direct browser RPC, NOT mixnet) — querying providers for '+esc(address)+'…';
-  const finals=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,url,h:await pubRpc(url,'eth_getBlockByNumber',['finalized',false])})));
-  const finOk=finals.filter(f=>f.status==='fulfilled'&&f.value.h&&f.value.h.number);
-  if(finOk.length<2){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — fewer than two providers answered finalized within the 60s browser timeout; a timeout means availability, not that the address or proof is wrong. No single-provider fallback, no fixture substitution.';return}
-  // Providers report different finalized heights; fix height at 2nd-highest
-  // finalized so >=2 providers have finalized at/above it, then require
-  // >=2 agreeing on the exact tuple at that height (same quorum rule).
-  const heights=finOk.map(f=>BigInt(f.value.h.number)).sort((a,b)=>a<b?1:-1);
-  const fixedHeight='0x'+heights[1].toString(16);
+  const validTuple=h=>h&&QTY.test(h.number||'')&&/^0x[0-9a-fA-F]{64}$/.test(h.hash||'')&&/^0x[0-9a-fA-F]{64}$/.test(h.stateRoot||'');
+  let finQuorum=null;
+  for(let attempt=0;attempt<2&&!finQuorum;attempt++){
+   const finals=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,url,h:await pubRpc(url,'eth_getBlockByNumber',['finalized',false])})));
+   const groups={};
+   finals.forEach(f=>{if(f.status==='fulfilled'&&validTuple(f.value.h)){const h=f.value.h,k=[BigInt(h.number).toString(),h.hash.toLowerCase(),h.stateRoot.toLowerCase()].join('|');(groups[k]=groups[k]||[]).push(f.value)}});
+   finQuorum=Object.values(groups).find(g=>g.length>=2)||null;
+  }
+  if(!finQuorum){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — finalized quorum not reached (≥2 distinct providers must agree on finalized number+hash+stateRoot; timeout means availability, not that the address or proof is wrong). No single-provider fallback, no fixture substitution.';return}
+  const fixedHeight='0x'+BigInt(finQuorum[0].h.number).toString(16);
   const headers=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,url,h:await pubRpc(url,'eth_getBlockByNumber',[fixedHeight,false])})));
   const groups={};
-  headers.forEach(f=>{if(f.status==='fulfilled'&&f.value.h&&f.value.h.number===fixedHeight){const h=f.value.h,k=[h.number,h.hash.toLowerCase(),h.stateRoot.toLowerCase()].join('|');(groups[k]=groups[k]||[]).push(f.value)}});
+  headers.forEach(f=>{if(f.status==='fulfilled'){const h=f.value.h;if(h&&QTY.test(h.number||'')&&BigInt(h.number)===BigInt(fixedHeight)&&/^0x[0-9a-fA-F]{64}$/.test(h.hash||'')&&/^0x[0-9a-fA-F]{64}$/.test(h.stateRoot||'')){const k=[h.number,h.hash.toLowerCase(),h.stateRoot.toLowerCase()].join('|');(groups[k]=groups[k]||[]).push(f.value)}}});
   const quorum=Object.values(groups).find(g=>g.length>=2);
   if(!quorum){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — finalized quorum not reached (≥2 distinct providers must agree on number+hash+stateRoot), no single-provider fallback, no fixture substitution.';return}
   const qk=[quorum[0].h.number,quorum[0].h.hash.toLowerCase(),quorum[0].h.stateRoot.toLowerCase()].join('|');
   const dissent=Object.entries(groups).filter(([k])=>k!==qk).flatMap(([,g])=>g);
   if(dissent.length){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — header disagreement at fixed height '+esc(fixedHeight)+': '+dissent.map(d=>esc(d.name)).join(', ')+' reported a different hash/stateRoot than the finalized quorum ('+quorum.map(q=>esc(q.name)).join('+')+') — fork or lying provider. Disagreement → REJECT, same rule as Local Console.';return}
   const head=quorum[0].h,height=head.number,stateRoot=head.stateRoot;
-  let proven,claims=[],proofNote='';
+  let proven,claims=[],proofNote='',slot=null;
   if(kind==='token'){
-   const slot=PUB_SLOTS[token.toLowerCase()];
+   slot=PUB_SLOTS[token.toLowerCase()];
    if(slot==null){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — balanceOf slot index unknown for token '+esc(token)+' (known: USDT, WBNB). No fixture substitution.';return}
    const data='0x70a08231'+address.slice(2).toLowerCase().padStart(64,'0');
-   claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:BigInt(await pubRpc(url,'eth_call',[{to:token,data},height]))})));
+   claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:claimWord(await pubRpc(url,'eth_call',[{to:token,data},height]))})));
    const proof=await pubRpc(PUB_PROVIDERS[2][1],'eth_getProof',[token,['0x'+hexOf(keccak([...hb(address.toLowerCase().padStart(66,'0').slice(2)),...hb(BigInt(slot).toString(16).padStart(64,'0'))]))],height]).catch(e=>null);
    if(!proof||!proof.accountProof||!proof.accountProof.length){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider (60s browser timeout; timeout ≠ proof wrong); never silent trust, no fixture substitution.';return}
+   if(!proof.address||proof.address.toLowerCase()!==token.toLowerCase()){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — proof address mismatch (token).';return}
    const acctR=verifyProof(stateRoot,token,proof.accountProof);
    if(!acctR.ok){out.className='atkout '+(acctR.reason==='proof exhausted'?'unverified':'rejected');out.innerHTML='<b>'+(acctR.reason==='proof exhausted'?'UNVERIFIED':'REJECTED')+'</b> — token account proof '+(acctR.reason==='proof exhausted'?'incomplete':'INVALID')+' vs agreed stateRoot: '+esc(acctR.reason);return}
    if(acctR.absent){proven=0n;proofNote='valid absence proof: token account does not exist at agreed stateRoot → balanceOf 0';}
-   else{const acct=rlp(acctR.value)[0],storageRoot='0x'+hexOf(acct[2]);
-   const sp=proof.storageProof&&proof.storageProof[0];
+   else{const acct=rlp(acctR.value)[0];if(!Array.isArray(acct)||acct.length!==4||acct[2].length!==32||acct[3].length!==32){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed token account proof fields.';return}const storageRoot='0x'+hexOf(acct[2]);
+   const slotKey0=keccak([...hb(address.slice(2).toLowerCase().padStart(64,'0')),...hb(BigInt(slot).toString(16).padStart(64,'0'))]);
+   const sp=(proof.storageProof||[]).find(e=>e&&e.key&&e.key.toLowerCase()==='0x'+hexOf(slotKey0));
    if(!sp||!sp.proof||!sp.proof.length){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — storage proof unavailable (60s browser timeout; timeout ≠ proof wrong); never silent trust.';return}
    const slotKey=keccak([...hb(address.slice(2).toLowerCase().padStart(64,'0')),...hb(BigInt(slot).toString(16).padStart(64,'0'))]);
+   if(!sp.key||sp.key.toLowerCase()!=='0x'+hexOf(slotKey)){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — storage proof key mismatch (wrong slot).';return}
    const sr=verifyProofKey(storageRoot,slotKey,sp.proof);
    if(!sr.ok){out.className='atkout '+(sr.reason==='proof exhausted'?'unverified':'rejected');out.innerHTML='<b>'+(sr.reason==='proof exhausted'?'UNVERIFIED':'REJECTED')+'</b> — storage proof '+(sr.reason==='proof exhausted'?'incomplete':'INVALID')+': '+esc(sr.reason);return}
    proven=sr.absent?0n:BigInt('0x'+(hexOf(rlp(sr.value)[0])||'0'));proofNote=sr.absent?'valid absence proof: balanceOf slot empty at agreed stateRoot → 0':'account+storage proof vs stateRoot → storageRoot → balanceOf slot';}
   }else{
-   claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:BigInt(await pubRpc(url,'eth_getBalance',[address,height]))})));
+   claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:claimQty(await pubRpc(url,'eth_getBalance',[address,height]))})));
    const proof=await pubRpc(PUB_PROVIDERS[2][1],'eth_getProof',[address,[],height]).catch(e=>null);
    if(!proof||!proof.accountProof||!proof.accountProof.length){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider (60s browser timeout; timeout ≠ proof wrong); never silent trust, no fixture substitution.';return}
-   if(proof.address&&proof.address.toLowerCase()!==address.toLowerCase()){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — proof address mismatch.';return}
+   if(!proof.address||proof.address.toLowerCase()!==address.toLowerCase()){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — proof address mismatch.';return}
    const r=verifyProof(stateRoot,address,proof.accountProof);
    if(!r.ok){out.className='atkout '+(r.reason==='proof exhausted'?'unverified':'rejected');out.innerHTML='<b>'+(r.reason==='proof exhausted'?'UNVERIFIED':'REJECTED')+'</b> — proof '+(r.reason==='proof exhausted'?'incomplete':'INVALID')+' vs agreed stateRoot: '+esc(r.reason);return}
    if(r.absent){proven=0n;proofNote='valid absence proof: account does not exist at agreed stateRoot → balance 0';}
-   else{const acct=rlp(r.value)[0];proven=BigInt('0x'+(hexOf(acct[1])||'0'));proofNote='account proof vs agreed stateRoot';}
+   else{const acct=rlp(r.value)[0];if(!Array.isArray(acct)||acct.length!==4||acct[2].length!==32||acct[3].length!==32){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed account proof fields.';return}proven=BigInt('0x'+(hexOf(acct[1])||'0'));proofNote='account proof vs agreed stateRoot';}
   }
   let okClaims=claims.filter(c=>c.status==='fulfilled').map(c=>c.value);
   if(kind==='fake'&&okClaims.length){okClaims=okClaims.map((c,i)=>i===0?{name:c.name+' (manipulated +100 BNB, declared)',v:c.v+100n*10n**18n}:c)}
+  if(myRun!==pubRunId)return;
   const matching=okClaims.filter(c=>c.v===proven),lying=okClaims.filter(c=>c.v!==proven);
   const ms=Math.round(performance.now()-t0);
   if(lying.length){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — provider claim ≠ proven balance.<br>Proven: <span class="mono">'+proven+' wei</span><br>'+lying.map(c=>esc(c.name)+' claimed <span class="mono">'+c.v+' wei</span>').join('<br>')+'<br><small>● Public Demo live · block '+esc(height)+' · quorum '+quorum.map(q=>esc(q.name)).join('+')+' · '+proofNote+' · '+ms+' ms · NOT mixnet</small>';return}
   if(matching.length<2){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — fewer than two provider claims match the proven balance.';return}
-  out.className='atkout verified';out.innerHTML='<b>VERIFIED tier 3</b> — '+(kind==='token'?'BEP-20 balanceOf':'native BNB balance')+' for <span class="mono">'+esc(address)+'</span><br>Proven balance: <span class="mono">'+proven+' wei</span><br><small>● Public Demo live · block '+esc(height)+' · finalized quorum '+quorum.map(q=>esc(q.name)).join('+')+' · '+matching.length+' claims match · '+proofNote+' · '+ms+' ms · NOT mixnet, provider saw your IP</small>';
+  out.className='atkout verified';out.innerHTML='<b>VERIFIED tier 3</b> — '+(kind==='token'?'BEP-20 balanceOf':'native BNB balance')+' for <span class="mono">'+esc(address)+'</span><br>Proven balance: <span class="mono">'+proven+' wei</span><br><small>● Public Demo live · block '+esc(height)+' · finalized quorum '+quorum.map(q=>esc(q.name)).join('+')+' · matching claims '+matching.map(c=>esc(c.name)).join('+')+(kind==='token'?' · token '+esc(token)+' slot '+slot:'')+' · block '+BigInt(height).toString()+' · '+proofNote+' · '+ms+' ms · NOT mixnet, provider saw your IP</small>';
  }catch(e){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — '+esc(e.message||e)+' (validated before network where applicable; no fixture substitution)'}
 }
 

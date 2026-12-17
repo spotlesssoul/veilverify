@@ -14,6 +14,14 @@ import { PROVIDERS, TESTNET_RPC, IP_ECHO, COVER_TRAFFIC, RPC_TIMEOUT_MS } from '
 import { DEFAULT_POLICY, checkRpc, checkTransfer } from './policy.mjs';
 import { parseTransaction } from 'viem';
 
+
+async function readCapped(res, cap=2_000_000) {
+  if (!res.body?.getReader) { const t=await res.text(); if(t.length>cap) throw new Error('RPC response too large'); return t; }
+  const reader=res.body.getReader(); const chunks=[]; let total=0;
+  for(;;){ const {done,value}=await reader.read(); if(done)break; total+=value.length; if(total>cap){ try{await reader.cancel()}catch{} throw new Error('RPC response too large'); } chunks.push(value); }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 export class TransportNotReady extends Error {
   constructor(state) { super(`TRANSPORT_NOT_READY state=${state}`); this.code = 'TRANSPORT_NOT_READY'; }
 }
@@ -87,7 +95,7 @@ class Transport extends EventEmitter {
       const res = await this._mixFetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(RPC_TIMEOUT_MS) });
       const ms = Date.now() - t0;
       this.requestStats.ok++;
-      this.requestStats.samplesMs.push(ms);
+      this.requestStats.samplesMs.push(ms); if (this.requestStats.samplesMs.length>1000) this.requestStats.samplesMs.splice(0,500);
       return { res, ms };
     } catch (e) {
       this.requestStats.failed++;
@@ -107,8 +115,7 @@ class Transport extends EventEmitter {
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const text = await res.text();
-    if (text.length > 2_000_000) throw new Error('RPC response too large');
+    const text = await readCapped(res);
     let json;
     try { json = JSON.parse(text); } catch { throw new Error(`non-JSON RPC response from ${new URL(url).hostname}: ${text.slice(0, 120)}`); }
     if (json.error) throw new Error(`RPC ${method} @${new URL(url).hostname}: ${JSON.stringify(json.error).slice(0, 200)}`);
@@ -132,6 +139,10 @@ class Transport extends EventEmitter {
     if (!expected) throw new Error('POLICY_REJECTED sendSignedTransaction requires expected tx context');
     let tx;
     try { tx = parseTransaction(signed); } catch { throw new Error('POLICY_REJECTED signed transaction does not decode'); }
+    if (tx.authorizationList?.length || tx.accessList?.length || tx.maxFeePerBlobGas != null) throw new Error('POLICY_REJECTED authorization/access/blob fields not allowed');
+    const gasCap = 700000n, feeCapWei = 2000000000000000n; // 0.002 BNB max fee
+    const gasPrice = tx.gasPrice ?? tx.maxFeePerGas ?? 0n;
+    if ((tx.gas ?? 0n) > gasCap || (tx.gas ?? 0n) * gasPrice > feeCapWei) throw new Error('POLICY_REJECTED gas/fee cap exceeded');
     const valueWei = (tx.value ?? 0n).toString();
     const data = tx.data ?? '0x';
     if (Number(tx.chainId) !== Number(expected.chainId)) throw new Error('POLICY_REJECTED decoded chainId != expected');
@@ -149,7 +160,7 @@ class Transport extends EventEmitter {
       const pol = checkTransfer(DEFAULT_POLICY, { chainId: Number(tx.chainId), valueWei, to: tx.to, data });
       // Anchor calls carry calldata to our own deployed contract; the
       // signing boundary names it explicitly in expected.allowedContract.
-      const anchorOk = expected.allowedContract && tx.to.toLowerCase() === expected.allowedContract.toLowerCase()
+      const anchorOk = expected.allowedContract && tx.to.toLowerCase() === expected.allowedContract.toLowerCase() && (data.startsWith('0xdb2c4aca') || data === '0x')
         && DEFAULT_POLICY.allowedChainIds.includes(Number(tx.chainId))
         && BigInt(valueWei) <= BigInt(DEFAULT_POLICY.maxTransferWei);
       if (!pol.allow && !anchorOk) throw new Error(`POLICY_REJECTED ${pol.reason}`);
@@ -159,8 +170,7 @@ class Transport extends EventEmitter {
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_sendRawTransaction', params: [signed] }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const text = await res.text();
-    if (text.length > 2_000_000) throw new Error('RPC response too large');
+    const text = await readCapped(res);
     let json;
     try { json = JSON.parse(text); } catch { throw new Error('non-JSON RPC response (sendSignedTransaction)'); }
     if (json.error) throw new Error(`RPC eth_sendRawTransaction @${host}: ${JSON.stringify(json.error).slice(0, 200)}`);
@@ -180,8 +190,7 @@ class Transport extends EventEmitter {
       body: JSON.stringify(calls.map((c, i) => ({ jsonrpc: '2.0', id: i + 1, method: c.method, params: c.params }))),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const text = await res.text();
-    if (text.length > 2_000_000) throw new Error('RPC batch response too large');
+    const text = await readCapped(res);
     let json;
     try { json = JSON.parse(text); } catch { throw new Error(`non-JSON RPC batch response from ${new URL(url).hostname}: ${text.slice(0, 120)}`); }
     if (!Array.isArray(json)) throw new Error(`RPC batch @${new URL(url).hostname}: expected array, got ${text.slice(0, 160)}`);

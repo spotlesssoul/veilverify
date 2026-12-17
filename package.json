@@ -29,5 +29,9 @@
     "@ethereumjs/tx": "^10.1.3",
     "@ethereumjs/vm": "^10.1.3",
     "solc": "^0.8.28"
-  }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
 }

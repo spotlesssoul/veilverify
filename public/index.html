@@ -112,7 +112,7 @@ button:disabled{opacity:.45;cursor:wait}
   <div class="netrow"><span class="badge bnb">◆</span><div><small>Network · <span class="measured" style="color:#3ee07f">live local</span></small><b>BNB Chain</b></div><span class="dot wait" id="netDot" title="Live local console state"></span></div>
   <div class="netrow"><span class="badge nymb">N</span><div><small>Mixnet · <span class="measured" style="color:#3ee07f">live local</span></small><b>Nym</b></div><span class="dot wait" id="nymDot" title="Live tunnel state"></span></div>
  </div>
- <div class="protected"><h3><span style="color:#2ee66b">◎</span> Protected by Nym</h3><p id="protectedText">Local console: external egress is mixnet-only under the armed guard, fail-closed with no clearnet fallback. Tunnel state is live from this process.</p>
+ <div class="protected"><h3><span style="color:#2ee66b">◎</span> Nym routing (live state below)</h3><p id="protectedText">Local console: external egress is mixnet-only under the armed guard, fail-closed with no clearnet fallback. Tunnel state is live from this process.</p>
  <svg width="220" height="90" viewBox="0 0 220 90"><g stroke="#2dd4bf" fill="#2dd4bf" opacity=".8"><path d="M10 70 L60 35 L110 55 L160 20 L210 45" fill="none"/><circle cx="10" cy="70" r="3"/><circle cx="60" cy="35" r="3"/><circle cx="110" cy="55" r="3"/><circle cx="160" cy="20" r="3"/><circle cx="210" cy="45" r="3"/></g></svg></div>
  <div class="ver" id="ver">v0.1.0-beta · local console (loopback)</div>
 </aside>
@@ -130,11 +130,12 @@ button:disabled{opacity:.45;cursor:wait}
   <a href="https://github.com/spotlesssoul/veilverify">▤ GitHub — spotlesssoul</a>
  </span></span></div>
  <div class="modal hidden" id="privacyModal"><div class="box"><h3>Security &amp; Privacy</h3>
- <p><b>No account.</b> VeilVerify has no sign-up or login. This is the local operator console on loopback (127.0.0.1); state-changing actions need the per-process session token and explicit confirmation for value operations.</p>
+ <p><b>No account.</b> VeilVerify has no sign-up or login. This is the local operator console on loopback (127.0.0.1); state-changing actions need the per-process session token (anti-CSRF; anyone with loopback access to this machine is effectively the operator) and explicit confirmation for value operations.</p>
  <p><b>Live vs recorded.</b> Tunnel, guard, policy and this-session verdicts are live from this process. IPs, latency samples, bypass results and evidence records are recorded local measurements, labeled with their dates. Nothing here is copied from the public website snapshot.</p>
  <p><b>Honest limits.</b> Nym reduces direct linkability between the user network IP and RPC activity, but does not eliminate all traffic-correlation risks. RPC providers can still observe wallet addresses and request contents they receive. The egress guard is in-process; anchoring proves post-anchor tamper-evidence only.</p>
  <button class="close" id="privacyClose">Close</button></div></div>
  <div class="toast hidden" id="toast" role="status"></div>
+ <div id="staleBanner" hidden style="background:#451a03;color:#fbbf24;padding:10px 14px;border-radius:8px;margin:12px 0"></div>
  <section id="view-dashboard"></section>
  <section id="view-routing" class="hidden detail"></section>
  <section id="view-integrity" class="hidden detail"></section>
@@ -201,9 +202,11 @@ async function post(path,outId,panelId,extra){
  if(panelId&&document.getElementById(panelId))document.getElementById(panelId).innerHTML='<p>Running through the mixnet…</p>';
  try{
   const j=await (await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify(CONFIRM_PATHS.has(path)?{confirm:true,...(extra||{})}:(extra||{}))})).json();
-  if(out)out.textContent=JSON.stringify(j,null,2);
+  const outText=JSON.stringify(j,null,2);
   if(j.status&&j.reasons)lastVerdict=j;
-  await loadData();renderAll();return j;
+  await loadData();renderAll();
+  const out2=outId?document.getElementById(outId):null; if(out2){out2.hidden=false;out2.textContent=outText;}
+  return j;
  }catch(e){if(out)out.textContent='error: '+e.message;return null}
 }
 function verdictClass(s){return s==='VERIFIED'?'green':s==='REJECTED'?'red':'amber'}
@@ -224,8 +227,8 @@ function renderAll(){
  $('#nymDot').className='dot '+(ready?'':t.state==='dead'?'off':'wait');
  $('#netDot').className='dot '+(ready?'':'wait');
  const ip=report.part2_sourceIp||{},lat=report.part4_latency||{},flows=report.part1_flows||[];
- const walletFlows=flows.filter(f=>f.route==='mixnet');
- const coverage=walletFlows.length?100:0;
+ const walletLinked=flows.filter(f=>!['mixnet-transport','clearnet-declared','loopback'].includes(f.route)); const walletFlows=walletLinked.filter(f=>f.route==='mixnet');
+ const coverage=walletLinked.length?Math.round(100*walletFlows.length/walletLinked.length):0;
  const anchors=status.anchor?.anchors||[],lastA=anchors[anchors.length-1];
  const evRecs=evidence?.records||[],lastEv=evRecs[evRecs.length-1];
  const lr=lastIntegrityRecord();
@@ -250,7 +253,7 @@ function renderAll(){
  const banner=ready?`<div class="live-banner"><b>● Live local console.</b> Tunnel ready${t.setupMs?` (${num(Math.round(t.setupMs/1000))}s setup)`:''} · cover traffic ${t.coverTraffic?'ON':'OFF'} · guard ${t.guard.armed?'armed':'not armed'} · blocked ${num(t.guard.blockedCount)}. Recorded measurements below are labeled with their source.</div>`
   :`<div class="live-banner warnb"><b>● Live local console — tunnel ${esc(t.state)}.</b> ${t.state==='dead'?'Fail-closed: no clearnet fallback; supervisor recycles the process.':`Setup typically 30–120s${t.elapsedMs?`, ${num(Math.round(t.elapsedMs/1000))}s elapsed`:''}; actions unlock when ready.`}</div>`;
  $('#view-dashboard').innerHTML=`
- <div class="head"><div><h2>Security Overview</h2><p>Live local console: RPC requests are private, verified, and auditable — shown only when the underlying check has actually run.</p></div>
+ <div class="head"><div><h2>Security Overview</h2><p>Live local console: status below reflects actual tunnel/guard state and checks that have actually run; supported balance responses only.</p></div>
  <div class="pill">● Live local console</div></div>
  ${banner}
  <p class="note" style="margin:12px 0"><b>Indicators:</b> <span class="green">● Live</span> = this process, now · <span style="color:#fbbf24">● Recorded</span> = dated local measurements/evidence · <span style="color:#c084fc">● Simulated</span> = declared local manipulation, live verifier · <b>NOT RUN</b> = no data yet, never faked.</p>
@@ -269,7 +272,7 @@ function renderAll(){
     <div class="lat"><small>Latency (mainnet read, mixnet, recorded)</small><br><b>${mr?num((mr.mixnetMedian/1000).toFixed(2))+'s':'NOT RUN'}</b>${mr?`<br><br><b style="font-size:19px;color:#fbbf24">observed p95 ${num((mr.mixnetP95/1000).toFixed(2))}s</b> <small>· median above · n=${mr.mixnetSamples.length} samples (small sample — tail estimate, not a stable benchmark)</small>`:''}
     <div style="margin-top:20px"><small>Coverage</small><br><b style="font-size:29px">◎ ${coverage}%</b>
     <div class="covbar"><i style="width:${coverage}%"></i></div>
-    <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${walletFlows.length}/${walletFlows.length} wallet-linked registry flows via mixnet; declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
+    <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${walletFlows.length}/${walletLinked.length} wallet-linked registry flows via mixnet; declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
    </div></div>
   <div class="panel"><h3><span class="ic">✓</span>Response Integrity<button class="view" data-go="integrity">View Details →</button></h3>
    ${lastVerdict?`<div class="integrity-body"><div class="bigcheck" style="${lastVerdict.status==='VERIFIED'?'':'border-color:#f87171;color:#f87171;box-shadow:0 0 26px #f8717144'}">${lastVerdict.status==='VERIFIED'?'✓':'✕'}</div>
@@ -355,7 +358,7 @@ function renderEvidence(anchors,evRecs){
  const evRows=[...evRecs].reverse().slice(0,15).map(e=>`<tr><td>${num(e.seq)}</td><td>${esc(String(e.ts).replace('T',' ').slice(0,19))}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short(e.hash,8)}</td></tr>`).join('');
  const anchorRows=anchors.map(a=>`<tr><td>${num(a.count)}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${esc(a.txHash)}">${short(a.txHash,10)}</a></td><td>${num(a.blockNumber)}</td><td>${esc(String(a.ts||'').replace('T',' ').slice(0,19))}</td></tr>`).join('');
  const dep=status.anchor?.deployed;const lastA=anchors[anchors.length-1];const unanchored=lastA?Math.max(0,status.evidence.count-lastA.count):status.evidence.count;
- $('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then check <span class="mono">isAnchored(root)</span> onchain.</p>
+ $('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then verify <span class="mono">getAnchor(root)</span> anchorer+count onchain.</p>
  <div class="stack"><div class="panel"><h3>Anchors on BSC testnet</h3>
  ${dep?`<p style="margin-top:10px">EvidenceAnchor contract <a class="mono" href="https://testnet.bscscan.com/address/${esc(dep.address)}">${esc(dep.address)}</a> · BSC Testnet (chain ${num(dep.chainId)})</p>`:'<p class="note">Anchor contract not deployed in this environment.</p>'}
  <p style="margin-top:10px">Current chain: ${num(status.evidence.count)} records · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored · root <span class="mono">${esc(status.evidence.root)}</span></p>
@@ -423,7 +426,7 @@ async function poll(){
   if(!report||!evidence)await loadData();
   const key=JSON.stringify([status.transport.state,status.transport.guard.blockedCount,status.evidence.count,lastVerdict?.evidenceSeq||'']);
   if(key!==lastRenderKey){lastRenderKey=key;renderAll()}
- }catch{/* recycling */}
+ }catch{ const b=document.getElementById('staleBanner'); if(b){b.hidden=false;b.textContent='⚠ STALE — local server unreachable/recycling; status below may be outdated.';} }
  setTimeout(poll,2000);
 }
 loadData().then(poll);

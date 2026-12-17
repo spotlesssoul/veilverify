@@ -11,6 +11,7 @@ import { reportMarkdown } from './report.mjs';
 import { makeSessionToken, validateRequest, makeCspNonce, cspHeader } from './server-security.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) { console.error('invalid PORT'); process.exit(2); }
 const SESSION_TOKEN = makeSessionToken();
 const CSP_NONCE = makeCspNonce();
 const indexHtml = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
@@ -25,12 +26,17 @@ function send(res, code, body, type = 'application/json') {
 }
 async function readBody(req) {
   const chunks = []; let total = 0;
-  for await (const c of req) { total += c.length; if (total > 65536) { req.destroy(); return {}; } chunks.push(c); }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { return {}; }
+  for await (const c of req) { total += c.length; if (total > 65536) { req.destroy(); throw Object.assign(new Error('body too large'), { status: 413 }); } chunks.push(c); }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
+  catch { throw Object.assign(new Error('malformed JSON body'), { status: 400 }); }
 }
+let spendBusy = false;
 async function handle(req, res) {
   const url = new URL(req.url, 'http://127.0.0.1');
   try {
+    // Header/token/origin gate BEFORE reading body (confirm checked after parse).
+    const pre = validateRequest({ method: req.method, pathname: url.pathname, headers: req.headers, body: { confirm: true }, token: SESSION_TOKEN });
+    if (!pre.ok) return send(res, pre.status, { error: pre.error });
     const body = req.method === 'POST' ? await readBody(req) : {};
     const verdict = validateRequest({ method: req.method, pathname: url.pathname, headers: req.headers, body, token: SESSION_TOKEN });
     if (!verdict.ok) return send(res, verdict.status, { error: verdict.error });
@@ -47,9 +53,8 @@ async function handle(req, res) {
       if (url.pathname === '/api/sampling') return send(res, 200, await app.runLatencySampling(5));
       if (url.pathname === '/api/attack') return send(res, 200, await app.runAttackSimulation(body.address));
       if (url.pathname.startsWith('/api/attack/')) return send(res, 200, await app.runAttackVariant(url.pathname.split('/')[3], body.address));
-      if (url.pathname === '/api/transfer') return send(res, 200, await app.runTransfer());
+      if (url.pathname === '/api/transfer' || url.pathname === '/api/anchor') { if (spendBusy) return send(res, 409, { error: 'spend action already in progress' }); spendBusy = true; try { return send(res, 200, url.pathname === '/api/transfer' ? await app.runTransfer() : await app.anchorEvidence()); } finally { spendBusy = false; } }
       if (url.pathname === '/api/ips') return send(res, 200, await app.measureIps());
-      if (url.pathname === '/api/anchor') return send(res, 200, await app.anchorEvidence());
       if (url.pathname === '/api/recycle') { send(res, 200, { recycling: true }); setTimeout(() => process.exit(75), 100); return; }
       // Recovery drill (loopback only): kill tunnel, prove fail-closed, recycle.
       if (url.pathname === '/api/drill-kill') {
@@ -64,7 +69,7 @@ async function handle(req, res) {
     }
     return send(res, 404, { error: 'not found' });
   } catch (e) {
-    return send(res, /^invalid (wallet|token)/.test(String(e?.message??'')) ? 400 : 500, { error: String(e?.message ?? e).replace(/\/(?:home|Users|tmp)\/[^\s:'"]+/g, '<path>').slice(0, 300), code: e?.code ?? null });
+    return send(res, e?.status ?? (/^invalid (wallet|token)/.test(String(e?.message??'')) ? 400 : 500), { error: String(e?.message ?? e).replace(/\/(?:home|Users|tmp)\/[^\s:'"]+/g, '<path>').slice(0, 300), code: e?.code ?? null });
   }
 }
 

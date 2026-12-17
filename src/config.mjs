@@ -33,16 +33,17 @@ export const COVER_TRAFFIC = (process.env.COVER_TRAFFIC ?? 'on') !== 'off';
 
 import { fileURLToPath } from 'node:url';
 export const DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
-export const RPC_TIMEOUT_MS = Number(process.env.RPC_TIMEOUT_MS ?? 90000);
+const numEnv=(k,d)=>{const v=Number(process.env[k]??d);return Number.isFinite(v)&&v>0?v:d};
+export const RPC_TIMEOUT_MS = numEnv('RPC_TIMEOUT_MS',90000);
 
 // Per-provider timeouts for the integrity verifier (milestone 2 hardening).
 // Measured direct: fast headers <0.4s, 48.club header 6-7.4s, BlastAPI
 // proof 6.8-8.4s; mixnet adds ~0.7-5s RTT. Timeouts bound the slowest
 // provider instead of serializing behind it; a timed-out provider is
 // recorded as an error and tier logic decides (never silently trusted).
-export const HEADER_TIMEOUT_MS = Number(process.env.HEADER_TIMEOUT_MS ?? 60000);
-export const CLAIM_TIMEOUT_MS = Number(process.env.CLAIM_TIMEOUT_MS ?? 60000);
-export const PROOF_TIMEOUT_MS = Number(process.env.PROOF_TIMEOUT_MS ?? 90000);
+export const HEADER_TIMEOUT_MS = numEnv('HEADER_TIMEOUT_MS',60000);
+export const CLAIM_TIMEOUT_MS = numEnv('CLAIM_TIMEOUT_MS',60000);
+export const PROOF_TIMEOUT_MS = numEnv('PROOF_TIMEOUT_MS',90000);
 export const PROOF_RETRIES = Number(process.env.PROOF_RETRIES ?? 1);
 
 // BEP-20 balanceOf mapping slot indices, verified live 2026-12-17 by

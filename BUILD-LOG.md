@@ -3,7 +3,7 @@
 Track: Nym — Network Privacy for Wallets, Apps and Agents ($10,000).
 Deadline 2027-01-16 06:59 WIB. Positioning: "Nym protects the route.
 Our product verifies the integrity of what comes back."
-No repo/website/X published, no submission. Identity: spotlesssoul only.
+Status note (updated): repo + website published; X/video/HackQuest submission pending approval. Judging weights 30/25/25/20 later verified live on HackQuest. Identity: spotlesssoul only. Entries below are chronological; early entries describe state at that time.
 
 ## 2026-12-17 — Milestone 1: P0+P1 core built and verified live
 
@@ -430,3 +430,12 @@ Proven critical bug under feature freeze; pushed with operator's approval.
 - Valid absence proof (empty account/slot) proves 0; incomplete proof UNVERIFIED; never liar accusation for zero-balance wallets.
 - Footer honest boundary mentions Public Demo live direct RPC; token proof-unavailable timeout wording aligned.
 - Submission package: JavaScript, 104 tests, Public Demo note; teal-shield logo/gallery regenerated (PNG local for HackQuest upload, SVG in repo).
+
+
+## Deep whole-audit round
+
+- Guard: all destination fields checked (hostname/host/address/servername), dns.Resolver + setServers blocked armed, pre-arm UDP socket send blocked armed.
+- Anchor/transfer: tx hash computed locally, receipt hash/from/to verified, only ANCHORED entries stored, gas/fee cap, no authorization/access/blob fields, anchor selector checked.
+- Server: header gate before body, malformed JSON 400, spend mutex, supervisor circuit breaker + SIGTERM forwarding, corrupt evidence/anchor/report files quarantined/tolerated, config validated, direct IP redacted in status/report/export.
+- Public Demo parity: embedded MPT node committed content only (splice regression), true finalized-tuple quorum with retry, canonical claim validation, mandatory proof address/storage key, pubRpc status/id/size/redirect checks, run-id stale guard.
+- Docs/coverage/status wording corrected; coverage denominator is wallet-linked registry flows. Suite 107/107, browser 10/10. Residual: in-process guard boundary (child/native/worker), loopback-access = operator, single free historical proof provider, npm audit registry 403 (CVE status unverified), PNG assets local (SVG in repo; connector snapshot is UTF-8 only).

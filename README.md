@@ -13,13 +13,13 @@ and explicitly rejects or marks unverifiable claims — it does not
 guarantee every RPC response. This closes that gap for BNB Chain
 agents and wallets:
 
-1. **Route privacy (P0)** — all RPC traffic goes through the Nym mixnet
+1. **Route privacy (P0, Local Console)** — in the local console, wallet-linked RPC traffic goes through the Nym mixnet
    (`@nymproject/mix-fetch`), fail-closed: if the tunnel dies, requests fail.
    There is no silent clearnet fallback. An in-process egress guard blocks
    any direct connection attempt before it leaves the process.
 2. **Response integrity (P1)** — balances are verified in tiers:
-   multi-provider comparison at a fixed finalized block → independent header
-   agreement (identical block hash + stateRoot) → `eth_getProof` (EIP-1186)
+   multi-provider comparison at a fixed finalized block → finalized quorum
+   (≥2 distinct providers agree on number+hash+stateRoot; disagreement REJECTED) → `eth_getProof` (EIP-1186)
    Merkle proof verified locally against the agreed stateRoot. This covers
    native BNB balances and BEP-20 `balanceOf` via storage-slot proofs
    (stateRoot → token storageRoot → mapping slot; slot indices verified live,
@@ -36,8 +36,8 @@ agents and wallets:
 ## Quick start
 
 ```bash
-npm install
-npm test            # 104 tests: guard bypass + signature regression, local-server
+npm ci   # Node >=20 required
+npm test            # 107 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)
@@ -107,8 +107,13 @@ Node core + local web UI in one process (browser talks only to loopback):
 ## Honest limits / trust boundaries
 
 - The RPC provider still sees the queried address, balances, transaction
-  contents, and arrival timing. Only the **IP ↔ wallet-activity link** is
-  broken. This is network-metadata privacy, not on-chain anonymity.
+  contents, and arrival timing. Nym reduces direct linkability between the
+  user network IP and RPC activity, but does not eliminate all
+  traffic-correlation risks. This is network-metadata privacy, not on-chain
+  anonymity. The public website's Public Demo is NOT mixnet: it queries
+  providers directly from the visitor browser (provider sees visitor IP +
+  queried address); private routing runs only in the Local Console, which
+  also accepts a judge-chosen wallet address.
 - The guard is **in-process**: child processes, native addons, worker
   threads with fresh globals, and the host OS are outside its reach
   (measured and declared in the routing report; the product never spawns
@@ -131,13 +136,14 @@ Node core + local web UI in one process (browser talks only to loopback):
 - Testnet transfer via mixnet, locally signed, receipt `0x1`
   (tx `0xca15fae8…e500`, block 148855869).
 - `EvidenceAnchor` deployed at `0xd38eed8dc13ef330405cc69b676ba86f535aebcd`;
-  evidence root anchored (tx `0x9078ddae…09a0`, block 148855895),
-  `isAnchored(root) == true` re-verified independently.
+  latest snapshot anchor count 34 (tx `0xee2404f6…2788`, block 148858323);
+  verify via `getAnchor(root)` anchorer+count (bare `isAnchored` proves
+  presence only, not who anchored — contract is permissionless).
 - Milestone 2 (2026-12-17): parallel/quorum verifier (mixnet integrity
   median 6.8s over 3 runs vs 24.3s serial), USDT `balanceOf` storage-slot
   proof VERIFIED via mixnet, tunnel-death recovery drill PASS
   (fail-closed during outage, recycle recovery 24.1s), 36/36 tests at
-  that milestone (suite since grown to 104/104 after four audit rounds).
+  that milestone (suite since grown to 107/107 after four audit rounds).
   See `BUILD-LOG.md`.
 
 See `BUILD-LOG.md` for milestone evidence and remaining work.

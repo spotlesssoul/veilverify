@@ -7,7 +7,7 @@
 // Only the root (bytes32) + record count ever go onchain: never wallet
 // addresses, RPC payloads, or other sensitive data.
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR } from './config.mjs';
 
@@ -36,9 +36,15 @@ export class EvidenceChain {
     mkdirSync(DATA_DIR, { recursive: true });
     this.records = [];
     if (existsSync(file)) {
-      this.records = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-      const check = verifyChain(this.records);
-      if (!check.ok) throw new Error(`evidence chain on disk is broken at index ${check.index}: ${check.reason}`);
+      try {
+        this.records = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+        const check = verifyChain(this.records);
+        if (!check.ok) throw new Error(`broken at ${check.index}: ${check.reason}`);
+      } catch (e) { // quarantine corrupt chain instead of bricking startup
+        const q = file + '.corrupt-' + Date.now();
+        try { renameSync(file, q); } catch {}
+        this.records = []; this.recoveredFromCorrupt = q;
+      }
     }
   }
   get head() { return this.records.length ? this.records[this.records.length - 1].hash : GENESIS; }

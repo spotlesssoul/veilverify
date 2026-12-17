@@ -49,16 +49,19 @@ function cleanHost(h) {
   else if ((x.match(/:/g) || []).length === 1) x = x.replace(/:\d+$/, '');
   return x.toLowerCase() || null;
 }
-function hostFromObject(o) {
-  if (!o || typeof o !== 'object') return null;
-  if (o instanceof URL) return cleanHost(o.hostname);
-  // Explicit destination fields win. `servername` is TLS SNI, only a fallback.
-  for (const k of ['hostname', 'host', 'address']) if (o[k] != null) return cleanHost(o[k]);
-  if (o.path != null || o.fd != null) return '__non_network_socket__';
-  if (o.servername != null) return cleanHost(o.servername);
-  if (o.port != null) return '127.0.0.1'; // Node defaults host to localhost
-  return null;
+function hostsFromObject(o) {
+  if (!o || typeof o !== 'object') return [];
+  if (o instanceof URL) return [cleanHost(o.hostname)];
+  // Check EVERY destination field: Node dials `host` even when `hostname`
+  // says localhost (confirmed bypass), so first-field-wins is unsafe.
+  const out = [];
+  for (const k of ['hostname', 'host', 'address', 'servername']) if (o[k] != null) out.push(cleanHost(o[k]));
+  if (out.length) return out;
+  if (o.path != null || o.fd != null) return ['__non_network_socket__'];
+  if (o.port != null) return ['127.0.0.1'];
+  return [];
 }
+function hostFromObject(o) { return hostsFromObject(o)[0] ?? null; }
 /**
  * Normalize every Node connect/request signature to candidate host(s).
  * Handles (port, host[, opts]), (port[, opts]), (options), (path),
@@ -73,20 +76,18 @@ export function hostsOfArgs(args) {
   const hosts = [];
   if (typeof a === 'number') {
     if (typeof b === 'string') hosts.push(cleanHost(b));
-    else if (b && typeof b === 'object') hosts.push(hostFromObject(b));
+    else if (b && typeof b === 'object') hosts.push(...hostsFromObject(b));
     else hosts.push('127.0.0.1');
   } else if (typeof a === 'string') {
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(a)) hosts.push(cleanHost(a));
     else if (a.includes('/') || a.includes('\\')) hosts.push('__non_network_socket__');
     else hosts.push(cleanHost(a));
-    if (b && typeof b === 'object' && !(b instanceof URL)) {
-      const h = hostFromObject(b); if (h) hosts.push(h);
-    }
+    if (b && typeof b === 'object' && !(b instanceof URL)) hosts.push(...hostsFromObject(b));
   } else if (a instanceof URL) {
     hosts.push(cleanHost(a.hostname));
-    if (b && typeof b === 'object') { const h = hostFromObject(b); if (h) hosts.push(h); }
+    if (b && typeof b === 'object') hosts.push(...hostsFromObject(b));
   } else if (a && typeof a === 'object') {
-    hosts.push(hostFromObject(a));
+    hosts.push(...hostsFromObject(a));
   }
   const out = hosts.filter(Boolean);
   return out.length ? out : ['__unknown__'];
@@ -217,7 +218,13 @@ export function installGuard({ allowLoopback = true } = {}) {
   https.get = (...a) => { rejectRedirectOptions('https.get', a); check('https.get', hostsOfArgs(a)); return orig.httpsGet(...a); };
   dgram.createSocket = (...a) => {
     if (state.armed) { record('dgram.createSocket', 'udp', 'BLOCKED'); throw new GuardBlocked('dgram.createSocket', 'udp'); }
-    return orig.dgramCreate(...a);
+    const sock = orig.dgramCreate(...a);
+    const origSend = sock.send.bind(sock);
+    sock.send = (...sa) => { // pre-arm socket must not send after arm
+      if (state.armed) { record('dgram.send', 'udp', 'BLOCKED'); throw new GuardBlocked('dgram.send', 'udp'); }
+      return origSend(...sa);
+    };
+    return sock;
   };
   dns.lookup = (host, ...rest) => {
     if (state.armed && !isAllowed(host) && !net.isIP(host)) {
@@ -271,6 +278,27 @@ export function installGuard({ allowLoopback = true } = {}) {
         if (dnsBlocked(host)) { record('dns.promises.' + fn, host, 'BLOCKED'); throw new GuardBlocked('dns.promises.' + fn, host); }
         return origFn(host, ...rest);
       };
+    }
+  }
+  for (const Cls of [dns.Resolver, dns.promises?.Resolver]) {
+    if (!Cls?.prototype) continue;
+    for (const fn of [...dnsFns, 'lookup']) {
+      const origFn = Cls.prototype[fn]; if (!origFn || origFn.__guarded) continue;
+      const wrapped = function (host, ...rest) {
+        if (dnsBlocked(host)) {
+          record('dns.Resolver.' + fn, host, 'BLOCKED');
+          const cb = rest[rest.length - 1];
+          if (typeof cb === 'function') { process.nextTick(cb, new GuardBlocked('dns.Resolver.' + fn, host)); return; }
+          return Promise.reject(new GuardBlocked('dns.Resolver.' + fn, host));
+        }
+        return origFn.call(this, host, ...rest);
+      };
+      wrapped.__guarded = true; Cls.prototype[fn] = wrapped;
+    }
+    const origSet = Cls.prototype.setServers;
+    if (origSet && !origSet.__guarded) {
+      const w = function (...a) { if (state.armed) { record('dns.Resolver.setServers', 'dns', 'BLOCKED'); throw new GuardBlocked('dns.Resolver.setServers', 'dns'); } return origSet.apply(this, a); };
+      w.__guarded = true; Cls.prototype.setServers = w;
     }
   }
   http2.connect = (...a) => { rejectRedirectOptions('http2.connect', a); check('http2.connect', hostsOfArgs(a)); return orig.http2Connect(...a); };

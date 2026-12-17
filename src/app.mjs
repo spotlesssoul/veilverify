@@ -32,6 +32,9 @@ function pushSample(flow, ms) {
   try { writeFileSync(LATENCY_FILE, JSON.stringify(latencySamples, null, 2)); } catch { /* non-fatal */ }
 }
 let ips = { direct: null, mixnetExit: null };
+const redactIp=(ip)=>ip?String(ip).replace(/^(\d+\.\d+)\.\d+\.\d+$/,'$1.xxx.xxx (redacted)'):ip;
+const safeJson=(f)=>{try{return JSON.parse(readFileSync(f,'utf8'))}catch{return null}};
+const publicIps=()=>({direct:redactIp(ips.direct),mixnetExit:ips.mixnetExit});
 let bypassResults = null;
 
 function routingSnapshot() {
@@ -139,30 +142,30 @@ export async function runLatencySampling(rounds = 5) {
 
 export async function measureIps() {
   const { res } = await transport.fetch(IP_ECHO);
-  const j = await res.json();
+  const txt = await res.text(); if (txt.length > 10000) throw new Error('ip echo response too large'); const j = JSON.parse(txt);
   ips.mixnetExit = j.ip;
   writeFileSync(join(DATA_DIR, 'ips.json'), JSON.stringify(ips, null, 2));
   const benchFile = join(DATA_DIR, 'bench-direct.json');
   if (existsSync(benchFile)) {
-    const bench = JSON.parse(readFileSync(benchFile, 'utf8'));
+    const bench = safeJson(benchFile) ?? {};
     ips.direct = bench.directIp ?? null;
   }
-  return ips;
+  return publicIps();
 }
 
 export function setBypassResults(r) { bypassResults = r; }
 function loadBypass() {
   if (bypassResults) return bypassResults;
   const f = join(DATA_DIR, 'bypass.json');
-  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
+  return existsSync(f) ? safeJson(f) : null;
 }
 
 export function currentReport({ persist = false } = {}) {
   const benchFile = join(DATA_DIR, 'bench-direct.json');
-  const bench = existsSync(benchFile) ? JSON.parse(readFileSync(benchFile, 'utf8')) : null;
+  const bench = existsSync(benchFile) ? safeJson(benchFile) : null;
   if (bench?.directIp && !ips.direct) ips.direct = bench.directIp;
   const ipsFile = join(DATA_DIR, 'ips.json');
-  if (!ips.mixnetExit && existsSync(ipsFile)) ips = { ...JSON.parse(readFileSync(ipsFile, 'utf8')), direct: ips.direct };
+  if (!ips.mixnetExit && existsSync(ipsFile)) try { ips = { ...JSON.parse(readFileSync(ipsFile, 'utf8')), direct: ips.direct }; } catch {}
   const latency = {};
   for (const [flow, samples] of Object.entries(latencySamples)) {
     const direct = bench?.latency?.[flow] ?? [];
@@ -177,7 +180,7 @@ export function currentReport({ persist = false } = {}) {
     generatedAt: new Date().toISOString(),
     coverTraffic: transport.coverTraffic,
     tunnelSetupMs: transport.setupMs,
-    ips, bypass: loadBypass(), latency,
+    ips: publicIps(), bypass: loadBypass(), latency,
     guardAllowHosts: guardState().allowHosts,
   });
   if (persist) {
@@ -202,6 +205,6 @@ export function status() {
     evidence: { count: evidence.count, root: evidence.head },
     anchor: anchorState(),
     policy: { allowedChainIds: DEFAULT_POLICY.allowedChainIds, maxTransferWei: DEFAULT_POLICY.maxTransferWei, methods: DEFAULT_POLICY.allowedMethods.length, hosts: DEFAULT_POLICY.allowedHosts.length },
-    ips,
+    ips: publicIps(),
   };
 }
