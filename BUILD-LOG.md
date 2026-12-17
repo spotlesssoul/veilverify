@@ -416,3 +416,9 @@ Proven critical bug under feature freeze; pushed with operator's approval.
 - Personal-name scrub in current files (operator/spotlesssoul only).
 - Suite 94/94, browser XSS 10/10.
 - Audit-fix round (browser audit): direct IP redacted in public snapshot/routing report/repo copies with evidence-integrity note; page-specific header badges (Public Demo mainnet/not-mixnet vs measured snapshot vs local live); snapshot dots amber; Protected wording past-tense measured run on public; explicit unanchored evidence count; softened address-logging wording; VERIFIED result green success styling.
+
+## Friend audit fixes (post 2da6cbd)
+- Privacy modal corrected: snapshot/fixture simulation local vs Public Demo live direct-browser RPC (provider sees IP + queried address, may log). Stale "no wallet/RPC submitted / static snapshot" wording removed site-wide.
+- BEP-20 empty-wallet default holder unified to BURN on Public Demo and Local Console, labeled in UI.
+- Behavior regression tests (test/wallet-input-behavior.test.mjs): mock-RPC capture proves chosen address reaches balance/token-slot/proof on both interfaces, bad checksum rejected pre-network, empty=BURN, proof unavailable UNVERIFIED, fake balance REJECTED. Suite 99/99, browser 10/10.
+- Public Demo RPC timeout 30s -> 60s; timeout UNVERIFIED wording states timeout is availability, not proof/address wrong.

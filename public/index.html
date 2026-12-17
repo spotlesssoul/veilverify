@@ -341,7 +341,7 @@ function renderIntegrity(lr){
  <tr><td>T2</td><td>At least two distinct providers agree on finalized tuple number+hash+stateRoot</td><td>No quorum → UNVERIFIED · disagreement → REJECT</td></tr>
  <tr><td>T3</td><td>eth_getProof (EIP-1186) Merkle proof verified locally against agreed stateRoot; proven balance vs every claim</td><td>Claim ≠ proven → REJECT · proof unavailable → UNVERIFIED</td></tr></table></div>
  <div class="panel"><h3><span class="ic">✓</span>Live verification</h3>
-  <label class="addrlabel">Wallet address — native BNB balance (empty = WBNB contract example)</label>
+  <label class="addrlabel">Wallet address — native BNB balance (empty = WBNB contract example; for BEP-20 empty = BURN holder 0x000…dEaD, same as Public Demo)</label>
   <input class="addrinput" id="walletInput" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false">
   <label class="addrlabel">BEP-20 token contract — balanceOf storage proof (empty = USDT; known slots: USDT, WBNB)</label>
   <input class="addrinput" id="tokenInput" placeholder="0x… token contract address" value="${esc(tokenAddr)}" spellcheck="false">

@@ -119,8 +119,8 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px}th,td
  </span></span></div>
  <div class="modal hidden" id="privacyModal"><div class="box"><h3>Security &amp; Privacy</h3>
  <p><b>No account.</b> VeilVerify has no sign-up or login. You are a guest; this page asks for no identity and sets no account.</p>
- <p><b>No wallet or RPC data is submitted by this page.</b> Standard website connection metadata (such as IP address and user-agent) may still be visible to the hosting provider, as with any website. This page displays a static measured-evidence snapshot and runs its proof simulation locally in your browser. Export Report downloads a file locally.</p>
- <p><b>Snapshot, not live.</b> Statuses, IPs, latency and events come from dated real runs in the local Node console. Viewing this website does not route your traffic through Nym and does not hide your IP.</p>
+ <p><b>Two different modes on this site.</b> The dashboard, routing, and evidence pages display a dated measured-evidence snapshot, and the fixture Attack Simulation runs locally in your browser — those send no wallet or RPC data. The <b>Public Demo live verification</b> is different: when you run it, your browser sends the wallet address you entered and JSON-RPC requests <b>directly to public BNB Chain RPC providers</b> (not through Nym Mixnet). Those providers can see your IP address and the queried address, and may log requests under their own policies.</p>
+ <p><b>Snapshot pages are not live.</b> Statuses, IPs, latency and events there come from dated real runs in the local Node console. Viewing this website does not route your traffic through Nym and does not hide your IP. Standard website connection metadata (such as IP address and user-agent) may also be visible to the hosting provider, as with any website. Export Report downloads a file locally.</p>
  <p><b>Honest limits.</b> Nym reduces direct linkability between the user's network IP and RPC activity, but does not eliminate all traffic-correlation risks. RPC providers can still observe wallet addresses and request contents they receive. Anchoring proves post-anchor tamper-evidence only.</p>
  <button class="close" id="privacyClose">Close</button></div></div>
  <div class="toast hidden" id="toast" role="status"></div>
@@ -195,7 +195,7 @@ $('#view-dashboard').innerHTML=`
 <div class="head"><div><h2>Security Overview</h2><p>Measured evidence: RPC requests in the local console were private, verified, and auditable. Viewing this site does not hide your IP.</p></div>
 <div class="pill">✓ Measured evidence snapshot</div></div>
 <div class="snapshot-banner"><b>Measured evidence snapshot — not a live status feed.</b> Routing report generated ${R.generatedAt.replace('T',' ').slice(0,19)} UTC · cover traffic ON · tunnel setup ${(R.tunnelSetupMs/1000).toFixed(1)}s. Live mixnet runs in the local Node console from the repo.</div>
-<p class="note" style="margin:12px 0"><b>Indicators:</b> <span class="green">● Measured</span> = dated real run in local console · <span style="color:#c084fc">● Simulated</span> = browser proof simulation · <span style="color:#fbbf24">● Recorded</span> = recorded drill evidence · <span style="color:#7ee7fc">● Live</span> = only in the local Node app, never on this page. Snapshot date: ${D.snapshotDate.replace('T',' ').slice(0,19)} UTC.</p>
+<p class="note" style="margin:12px 0"><b>Indicators:</b> <span class="green">● Measured</span> = dated real run in local console · <span style="color:#c084fc">● Simulated</span> = browser proof simulation · <span style="color:#fbbf24">● Recorded</span> = recorded drill evidence · <span style="color:#7ee7fc">● Live</span> = Public Demo direct browser RPC on this page (NOT mixnet) or live mixnet in the local Node app, as labeled. Snapshot date: ${D.snapshotDate.replace('T',' ').slice(0,19)} UTC.</p>
 <div class="cards">
  <div class="card"><div class="lab"><span class="ic green">◎</span>Routing Status</div><div class="val green">PROTECTED</div><div class="sub">via Nym Mixnet</div><div class="snap">Snapshot verdict</div>${spark(lat['mainnet-read'].mixnetSamples,'#2ee66b')}</div>
  <div class="card"><div class="lab"><span class="ic cyan">✓</span>Integrity Status</div><div class="val green">VERIFIED</div><div class="sub">Multi-provider consensus</div><div class="snap">Snapshot verdict</div>${spark(lat['integrity-verify'].mixnetSamples,'#38bdf8')}</div>
@@ -235,7 +235,7 @@ $('#view-dashboard').innerHTML=`
 <div class="bottom">
  <div class="panel"><h3><span class="ic" style="color:#c084fc">⚠</span>Attack Simulation
   <button class="runbtn" onclick="go('attack')">Run Simulation →</button></h3>
-  <p style="color:#9db4cc;margin-top:8px">● Simulated — browser proof simulation against the real proof fixture. Tunnel Failure is ● Recorded drill evidence. ● Live network tests run in the local Node app.</p>
+  <p style="color:#9db4cc;margin-top:8px">● Simulated — browser proof simulation against the real proof fixture. Tunnel Failure is ● Recorded drill evidence. ● Live Public Demo above is direct browser RPC (NOT mixnet); live mixnet tests run in the local Node app.</p>
   <div class="atkbtns">
    <button onclick="runAttack('fake','dashOut')">Fake Balance</button>
    <button onclick="runAttack('proof','dashOut')">Invalid Proof</button>
@@ -266,7 +266,7 @@ $('#view-integrity').innerHTML=`<h2>Response Integrity</h2><p class="sub">Claim,
 <tr><td>T3</td><td>eth_getProof (EIP-1186) Merkle proof verified locally against agreed stateRoot; proven balance vs every claim</td><td>Claim ≠ proven → REJECT · proof unavailable → UNVERIFIED</td></tr></table></div>
 <div class="panel"><h3><span class="ic">✓</span>Live verification — Public Demo</h3>
 <p class="note" style="color:#fbbf24">● Public Demo — NOT Nym mixnet, NOT Private Routing. Your browser queries RPC providers directly, so providers see your IP address and the queried wallet address. Private routing runs only in the Local Console via Nym mixnet. No valid proof → UNVERIFIED. Your address is not anchored by this demo; RPC providers receive it and may log it under their own policies.</p>
-<label class="addrlabel">Wallet address — native BNB balance (empty = WBNB contract example)</label>
+<label class="addrlabel">Wallet address — native BNB balance (empty = WBNB contract example; for BEP-20 empty = BURN holder 0x000…dEaD, same as Local Console)</label>
 <input class="addrinput" id="pubWallet" placeholder="0x… your BNB Chain wallet address" spellcheck="false">
 <label class="addrlabel">BEP-20 token contract — balanceOf storage proof (empty = USDT; known slots: USDT, WBNB)</label>
 <input class="addrinput" id="pubToken" placeholder="0x… token contract address" spellcheck="false">
@@ -370,19 +370,19 @@ function parsePubAddress(input,fallback,label){
  if(/[a-f]/.test(body)&&/[A-F]/.test(body)&&raw!==checksummed)throw new Error('invalid '+label+': EIP-55 checksum mismatch');
  return checksummed;}
 async function pubRpc(url,method,params){
- const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(30000)});
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(60000)});
  const j=await r.json();if(j.error)throw new Error(j.error.message||'rpc error');return j.result;}
 async function runPublicVerify(kind){
  const out=document.getElementById(kind==='fake'?'pubAtkOut':'pubOut');out.style.display='block';
  const t0=performance.now();
  try{
   const wEl=document.getElementById(kind==='fake'?'pubWalletAtk':'pubWallet');
-  const address=parsePubAddress(wEl?wEl.value:'','0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c','wallet address');
+  const address=parsePubAddress(wEl?wEl.value:'',kind==='token'?'0x000000000000000000000000000000000000dEaD':'0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c','wallet address');
   const token=parsePubAddress((document.getElementById('pubToken')||{}).value,'0x55d398326f99059fF775485246999027B3197955','token contract address');
   out.className='atkout unverified';out.innerHTML='● Public Demo (direct browser RPC, NOT mixnet) — querying providers for '+esc(address)+'…';
   const finals=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,url,h:await pubRpc(url,'eth_getBlockByNumber',['finalized',false])})));
   const finOk=finals.filter(f=>f.status==='fulfilled'&&f.value.h&&f.value.h.number);
-  if(finOk.length<2){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — fewer than two providers answered finalized; no single-provider fallback, no fixture substitution.';return}
+  if(finOk.length<2){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — fewer than two providers answered finalized within the 60s browser timeout; a timeout means availability, not that the address or proof is wrong. No single-provider fallback, no fixture substitution.';return}
   // Providers report different finalized heights; fix height at 2nd-highest
   // finalized so >=2 providers have finalized at/above it, then require
   // >=2 agreeing on the exact tuple at that height (same quorum rule).
@@ -414,7 +414,7 @@ async function runPublicVerify(kind){
   }else{
    claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:BigInt(await pubRpc(url,'eth_getBalance',[address,height]))})));
    const proof=await pubRpc(PUB_PROVIDERS[2][1],'eth_getProof',[address,[],height]).catch(e=>null);
-   if(!proof||!proof.accountProof||!proof.accountProof.length){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider; never silent trust, no fixture substitution.';return}
+   if(!proof||!proof.accountProof||!proof.accountProof.length){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider (60s browser timeout; timeout ≠ proof wrong); never silent trust, no fixture substitution.';return}
    if(proof.address&&proof.address.toLowerCase()!==address.toLowerCase()){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — proof address mismatch.';return}
    const r=verifyProof(stateRoot,address,proof.accountProof);
    if(!r.ok){out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — proof INVALID vs agreed stateRoot: '+esc(r.reason);return}
