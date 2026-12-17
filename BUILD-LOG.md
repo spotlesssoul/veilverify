@@ -420,5 +420,13 @@ Proven critical bug under feature freeze; pushed with operator's approval.
 ## Friend audit fixes (post 2da6cbd)
 - Privacy modal corrected: snapshot/fixture simulation local vs Public Demo live direct-browser RPC (provider sees IP + queried address, may log). Stale "no wallet/RPC submitted / static snapshot" wording removed site-wide.
 - BEP-20 empty-wallet default holder unified to BURN on Public Demo and Local Console, labeled in UI.
-- Behavior regression tests (test/wallet-input-behavior.test.mjs): mock-RPC capture proves chosen address reaches balance/token-slot/proof on both interfaces, bad checksum rejected pre-network, empty=BURN, proof unavailable UNVERIFIED, fake balance REJECTED. Suite 99/99, browser 10/10.
+- Behavior regression tests (test/wallet-input-behavior.test.mjs): mock-RPC capture proves chosen address reaches balance/token-slot/proof on both interfaces, bad checksum rejected pre-network, empty=BURN, proof unavailable UNVERIFIED, fake balance REJECTED. Suite 104/104, browser 10/10.
 - Public Demo RPC timeout 30s -> 60s; timeout UNVERIFIED wording states timeout is availability, not proof/address wrong.
+
+
+## Re-audit fbf0972 fixes
+
+- Public Demo header disagreement at fixed height now REJECTED (3+1 fork and 2-2 split regression-tested), matching Local Console T2 rule.
+- Valid absence proof (empty account/slot) proves 0; incomplete proof UNVERIFIED; never liar accusation for zero-balance wallets.
+- Footer honest boundary mentions Public Demo live direct RPC; token proof-unavailable timeout wording aligned.
+- Submission package: JavaScript, 104 tests, Public Demo note; teal-shield logo/gallery regenerated (PNG local for HackQuest upload, SVG in repo).

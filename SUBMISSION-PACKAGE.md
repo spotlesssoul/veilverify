@@ -2,7 +2,7 @@
 
 Status per 2026-12-17 dini hari WIB: repo publik dan website sudah live
 (https://github.com/spotlesssoul/veilverify, https://veilverify.vercel.app/,
-commit final-hardening (lihat BUILD-LOG), test 99/99). X thread, video, dan submission
+commit final-hardening (lihat BUILD-LOG), test 104/104). X thread, video, dan submission
 HackQuest BELUM diterbitkan — menunggu persetujuan eksplisit operator per item.
 Menunggu audit ulang teman operator sebelum video.
 Identitas: spotlesssoul. Track: Nym — Network Privacy for Wallets, Apps and
@@ -33,10 +33,9 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 - package.json name `veilverify`, README judul VeilVerify, UI title/H1 VeilVerify,
   BUILD-LOG diperbarui. Direktori lokal tetap `bnb-nym-integrity` (menghindari
   memutus path evidence); repo publik nanti `spotlesssoul/veilverify`.
-- Logo: `assets/veilverify-logo.png` (keluarga VeilPay: kotak emas membulat,
-  belah ketupat hitam + centang emas).
-- Galeri HackQuest 1280x720: `assets/veilverify-gallery-1..4.png`.
-- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 99/99
+- Logo: `assets/veilverify-logo.png` (perisai teal + centang, sama dengan website/console).
+- Galeri HackQuest 1280x720: `assets/veilverify-gallery-1..4.png (SVG juga di repo; PNG untuk upload HackQuest)`.
+- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 104/104
   setelah perbaikan dua P0 audit teman + audit lanjutan 12 temuan).
 
 ## 3. Empat link wajib
@@ -45,9 +44,10 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
    terverifikasi, secret scan bersih, `data/.env.local` tidak ikut).
 2. **App website:** https://veilverify.vercel.app/ — LIVE (Vercel Hobby).
    Catatan jujur:
-   transport Nym berjalan di Node lokal; website publik adalah landing + bukti
-   run + routing report + instruksi menjalankan demo lokal, bukan mengklaim
-   mixnet berjalan di browser pengunjung.
+   transport Nym berjalan di Node lokal; website publik adalah snapshot bukti
+   terukur + Public Demo live verification via RPC langsung dari browser
+   (NOT mixnet, provider melihat IP pengunjung) + Attack Simulation.
+   Private Routing hanya di Local Console.
 3. **X post/thread:** draft di §5, posting hanya setelah operator menyetujui teks final.
 4. **Video pitch:** naskah/shot list di §6, direkam dari run nyata.
 
@@ -55,10 +55,10 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 
 - **Project Name:** VeilVerify
 - **Project Logo:** assets/veilverify-logo.png
-- **Images:** assets/veilverify-gallery-1..4.png (4/4)
+- **Images:** assets/veilverify-gallery-1..4.png (SVG juga di repo; PNG untuk upload HackQuest) (4/4)
 - **Project Intro (≤200):** "Protect the route. Verify the response. BNB Chain RPC through the Nym mixnet, with balances proven against stateRoot — a lying provider is detected and rejected." (hitung ulang saat input)
 - **Sector:** DeFi / Privacy / Infrastructure (pilih maks yang relevan)
-- **Tech Stack:** TypeScript/Node.js, Solidity, Nym mixnet, BNB Smart Chain, viem
+- **Tech Stack:** JavaScript (Node.js ESM), Solidity, Nym mixnet, BNB Smart Chain, viem
 - **Project Link:** https://github.com/spotlesssoul/veilverify
 - **Website/MVP:** https://veilverify.vercel.app/
 - **X:** spotlesssoulhq (username) + URL thread di deskripsi
@@ -67,7 +67,7 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 - **Wallet:** connect oleh operator sendiri (klaim hadiah) — jangan dilewati.
 - **Deployment Details:** Ecosystem BNB Smart Chain, Testnet,
   Contract 0xd38eed8dc13ef330405cc69b676ba86f535aebcd (EvidenceAnchor)
-- **Progress During Hackathon:** "Built VeilVerify end-to-end during the hackathon: Nym mixnet transport with fail-closed egress guard, tiered response-integrity verifier (multi-provider, header agreement, eth_getProof vs stateRoot, BEP-20 storage-slot proofs), Attack Simulation, hash-chained evidence anchored on BSC testnet, 4-part routing report from real runs, 67 automated tests."
+- **Progress During Hackathon:** "Built VeilVerify end-to-end during the hackathon: Nym mixnet transport with fail-closed egress guard, tiered response-integrity verifier (multi-provider, header agreement, eth_getProof vs stateRoot, BEP-20 storage-slot proofs), Attack Simulation, hash-chained evidence anchored on BSC testnet, 4-part routing report from real runs, 104 automated tests."
 - **Fundraising Status:** "No fundraising. Independent hackathon project."
 - **Prize Track:** Nym — Network Privacy for Wallets, Apps and Agents
 
