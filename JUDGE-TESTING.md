@@ -15,7 +15,7 @@ VeilVerify is a privacy-preserving RPC security layer for BNB Chain. The public 
 ```bash
 git clone https://github.com/spotlesssoul/veilverify && cd veilverify
 npm install
-npm test            # 107/107 expected
+npm test            # 119/119 expected
 npm run test:browser # 10/10 XSS/CSP expected
 npm run verify-evidence
 ```

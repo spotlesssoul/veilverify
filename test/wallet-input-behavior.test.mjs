@@ -32,10 +32,10 @@ function publicHarness({ proofAvailable = true } = {}) {
     else if (req.method === 'eth_call') result = '0x' + (42).toString(16).padStart(64, '0');
     else if (req.method === 'eth_getProof') {
       if (!proofAvailable) throw new Error('proof provider down');
-      result = { address: req.params[0], accountProof: ['0x00'],
+      result = { address: req.params[0], balance: '0x2a', nonce: '0x0', codeHash: '0x'+'11'.repeat(32), storageHash: '0x'+'22'.repeat(32), accountProof: ['0x00'],
         storageProof: [{ key: req.params[1]?.[0], proof: ['0x00'], value: '0x2a' }] };
     } else throw new Error('unexpected ' + req.method);
-    return { ok: true, text: async () => JSON.stringify({ jsonrpc: '2.0', id: 1, result }) };
+    return { ok: true, headers: { get: () => null }, text: async () => JSON.stringify({ jsonrpc: '2.0', id: 1, result }) };
   };
   const ctx = vm.createContext({
     document: { getElementById: el },
@@ -48,7 +48,7 @@ function publicHarness({ proofAvailable = true } = {}) {
     keccak: (bytes) => Buffer.from(keccak256(Uint8Array.from(bytes)).slice(2), 'hex'),
     verifyProof: () => ({ ok: true, value: 'acct' }),
     verifyProofKey: () => ({ ok: true, value: 'slot' }),
-    rlp: () => [[[], [0x2a], Buffer.alloc(32, 7), Buffer.alloc(32, 9)]],
+    rlp: (b) => [[[], [0x2a], Buffer.alloc(32, 7), Buffer.alloc(32, 9)], b.length],
   });
   vm.runInContext(code + '\n;globalThis.__run = runPublicVerify;', ctx);
   return { run: ctx.__run, el, calls };

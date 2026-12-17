@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { encodeFunctionData, decodeFunctionResult, parseAbi, keccak256 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { transport } from './transport.mjs';
-import { PROVIDERS, TESTNET_RPC, WBNB, USDT, BURN, PANCAKE_V2_ROUTER, DATA_DIR } from './config.mjs';
+import { validateReceiptPair } from './receipt.mjs';
+import { PROVIDERS, TESTNET_RPC, TESTNET_RPC2, WBNB, USDT, BURN, PANCAKE_V2_ROUTER, DATA_DIR } from './config.mjs';
 
 const ERC20 = parseAbi(['function balanceOf(address) view returns (uint256)']);
 const ROUTER = parseAbi(['function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)']);
@@ -92,7 +93,14 @@ export async function flowTestnetTransfer(valueWei = 10n ** 14n) {
     const rc = await transport.rpc(TESTNET_RPC, 'eth_getTransactionReceipt', [txHash]);
     if (rc.result && String(rc.result.transactionHash).toLowerCase() === txHash.toLowerCase()) receipt = rc.result;
   }
-  return { flow: 'testnet-transfer', route: 'mixnet', status: receipt ? (receipt.status === '0x1' ? 'CONFIRMED' : 'FAILED_REVERTED') : 'BROADCAST_NO_RECEIPT_YET',
+  let pair = { ok: false, reason: 'no receipt yet' };
+  if (receipt) {
+    let cross = null; try { cross = (await transport.rpc(TESTNET_RPC2, 'eth_getTransactionReceipt', [txHash])).result; } catch {}
+    pair = validateReceiptPair(receipt, cross, { txHash, from: account.address, to: BURN });
+  }
+  return { flow: 'testnet-transfer', route: 'mixnet',
+    status: !receipt ? 'BROADCAST_NO_RECEIPT_YET' : receipt.status !== '0x1' ? 'FAILED_REVERTED' : pair.ok ? 'CONFIRMED' : 'BROADCAST_UNVERIFIED_RECEIPT',
+    receiptVerified: pair.ok, receiptReason: pair.ok ? 'two testnet providers agree' : pair.reason,
     address: account.address, txHash, blockNumber: receipt ? Number(BigInt(receipt.blockNumber)) : null,
     receiptStatus: receipt?.status ?? null, ms: Date.now() - t0 };
 }

@@ -37,7 +37,7 @@ agents and wallets:
 
 ```bash
 npm ci   # Node >=20 required
-npm test            # 107 tests: guard bypass + signature regression, local-server
+npm test            # 119 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)
@@ -104,7 +104,12 @@ Node core + local web UI in one process (browser talks only to loopback):
   decisions logged to evidence.
 - `src/supervisor.mjs` — process recycle on tunnel death (exit 75).
 
-## Honest limits / trust boundaries
+## Honest limits
+
+- Testnet transfer/anchor receipt status (CONFIRMED/ANCHORED) is read from a
+  single testnet provider (hash computed locally and receipt hash/from/to
+  verified; value 0 / gas-capped). It is a declared residual, not a
+  multi-provider quorum claim.
 
 - The RPC provider still sees the queried address, balances, transaction
   contents, and arrival timing. Nym reduces direct linkability between the
@@ -143,7 +148,7 @@ Node core + local web UI in one process (browser talks only to loopback):
   median 6.8s over 3 runs vs 24.3s serial), USDT `balanceOf` storage-slot
   proof VERIFIED via mixnet, tunnel-death recovery drill PASS
   (fail-closed during outage, recycle recovery 24.1s), 36/36 tests at
-  that milestone (suite since grown to 107/107 after four audit rounds).
+  that milestone (suite since grown to 119/119 after four audit rounds).
   See `BUILD-LOG.md`.
 
 See `BUILD-LOG.md` for milestone evidence and remaining work.

@@ -165,7 +165,7 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),4500)}
 setInterval(()=>{$('#clock').textContent=new Date().toISOString().slice(11,19)},1000);$('#clock').textContent=new Date().toISOString().slice(11,19);
-function exportReport(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),source:'live local console',status,routing:report,evidence},null,2)],{type:'application/json'});
+function exportReport(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),source:'live local console',status,routing:report,evidence,evidenceNote:'evidence.records contains only the latest 50 records (server cap); count/root cover the full chain'},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veilverify-routing-evidence-report.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('✓ Exported veilverify-routing-evidence-report.json')}
 $('#exportBtn').onclick=exportReport;
@@ -238,7 +238,7 @@ function renderAll(){
  const integrityCard=lastVerdict?[lastVerdict.status,verdictClass(lastVerdict.status),`tier ${esc(lastVerdict.tier)} · block ${esc(lastVerdict.blockHeight??'—')}`,'live']
   :lr?[lr.integrity.status,verdictClass(lr.integrity.status),`last evidence record #${num(lr.seq)} · ${esc(lr.flow)}`,'rec']
   :['NOT RUN','amber','run a verification','rec'];
- const evCard=lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)} · ${Math.max(0,status.evidence.count-lastA.count)} unanchored`,'rec']
+ const evCard=(status.anchor?.corrupt||status.evidence?.recoveredFromCorrupt)?['CORRUPT STATE','amber','local state quarantined — see Evidence Center','live']:lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)} · ${Math.max(0,status.evidence.count-lastA.count)} unanchored`,'rec']
   :['NOT ANCHORED','amber','no anchor recorded','rec'];
  const pol=status.policy;
  const polCard=pol?['ACTIVE','green',`chains ${(pol.allowedChainIds||[]).map(num).join('/')} · max ${num(Number(pol.maxTransferWei)/1e18)} BNB/tx · ${num(pol.methods)} methods · ${num(pol.hosts)} hosts`,'live']
@@ -358,13 +358,14 @@ function renderEvidence(anchors,evRecs){
  const evRows=[...evRecs].reverse().slice(0,15).map(e=>`<tr><td>${num(e.seq)}</td><td>${esc(String(e.ts).replace('T',' ').slice(0,19))}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short(e.hash,8)}</td></tr>`).join('');
  const anchorRows=anchors.map(a=>`<tr><td>${num(a.count)}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${esc(a.txHash)}">${short(a.txHash,10)}</a></td><td>${num(a.blockNumber)}</td><td>${esc(String(a.ts||'').replace('T',' ').slice(0,19))}</td></tr>`).join('');
  const dep=status.anchor?.deployed;const lastA=anchors[anchors.length-1];const unanchored=lastA?Math.max(0,status.evidence.count-lastA.count):status.evidence.count;
- $('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then verify <span class="mono">getAnchor(root)</span> anchorer+count onchain.</p>
+ const corruptNote=(status.evidence?.recoveredFromCorrupt||status.anchor?.corrupt)?`<div class="banner" style="border-color:#f59e0b"><b>⚠ Recovered from corrupt local state.</b> ${status.evidence?.recoveredFromCorrupt?'Evidence chain was quarantined to '+esc(status.evidence.recoveredFromCorrupt)+' and restarted empty — prior records are in that file, not silently trusted. ':''}${status.anchor?.corrupt?'Anchor state is corrupt; anchoring is blocked until it is restored or explicitly reset, so the old anchor list is not overwritten.':''}</div>`:'';
+ $('#view-evidence').innerHTML=`<h2>Evidence Center</h2>${corruptNote}<p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then verify <span class="mono">getAnchor(root)</span> anchorer+count onchain.</p>
  <div class="stack"><div class="panel"><h3>Anchors on BSC testnet</h3>
  ${dep?`<p style="margin-top:10px">EvidenceAnchor contract <a class="mono" href="https://testnet.bscscan.com/address/${esc(dep.address)}">${esc(dep.address)}</a> · BSC Testnet (chain ${num(dep.chainId)})</p>`:'<p class="note">Anchor contract not deployed in this environment.</p>'}
  <p style="margin-top:10px">Current chain: ${num(status.evidence.count)} records · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored · root <span class="mono">${esc(status.evidence.root)}</span></p>
  ${anchorRows?`<table><tr><th>Records</th><th>Root</th><th>Anchor tx</th><th>Block</th><th>Time UTC</th></tr>${anchorRows}</table>`:'<p class="note">NOT ANCHORED — no anchor recorded yet.</p>'}
- <div class="actrow"><button class="runbtn actBtn" id="anchorBtn" style="margin:0" ${ready?'':'disabled'}>Anchor current root on BSC testnet (confirm)</button></div>
- <pre id="anchorOut" hidden></pre></div>
+ <div class="actrow"><button class="runbtn actBtn" id="anchorBtn" style="margin:0" ${ready&&!status.anchor?.corrupt?'':'disabled'}>Anchor current root on BSC testnet (confirm)</button></div>
+ ${status.anchor?.corrupt?'<div class="actrow"><button class="runbtn" id="anchorResetBtn" style="margin:0">Reset anchor state (quarantine preserved)</button></div>':''}<pre id="anchorOut" hidden></pre></div>
  <div class="panel"><h3>Recent evidence records (${num(status.evidence.count)} total · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored)</h3><p class="note">${num(unanchored)} newest records are not yet covered by the latest anchor${lastA?` (${num(lastA.count)} records)`:''}.</p>${evRows?`<table><tr><th>Seq</th><th>Time UTC</th><th>Flow</th><th>Status</th><th>Hash</th></tr>${evRows}</table>`:'<p class="note">NOT RUN — no evidence records yet.</p>'}</div></div>`;
 }
 function renderAttack(){
@@ -405,7 +406,7 @@ function bindActions(){
  on('flowsBtn',()=>post('/api/flows','flowsOut'));
  on('transferBtn',()=>post('/api/transfer','flowsOut'));
  on('ipsBtn',()=>post('/api/ips','flowsOut'));
- on('anchorBtn',()=>post('/api/anchor','anchorOut'));
+ on('anchorBtn',()=>post('/api/anchor','anchorOut'));on('anchorResetBtn',()=>{if(confirm('Reset anchor state? Corrupt file stays quarantined; old anchor list is NOT restored.'))post('/api/anchor/reset','anchorOut',null,{confirm:'RESET_ANCHOR_STATE'})});
  on('drillBtn',()=>drill('attackOut'));
  on('dashDrillBtn',()=>drill('attackOut'));
  document.querySelectorAll('[data-attack]').forEach(b=>b.onclick=async()=>{

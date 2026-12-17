@@ -10,8 +10,8 @@ import { EvidenceChain } from './evidence.mjs';
 import { verifyBalanceLive, verifyTokenBalanceLive } from './verifier.mjs';
 import { encodeFunctionData, decodeFunctionResult, parseAbi } from 'viem';
 import { flowMainnetRead, flowPancakeQuote, flowTestnetTransfer, testnetWalletStatus } from './flows.mjs';
-import { buildReport, reportMarkdown, median, p95 } from './report.mjs';
-import { anchorRoot, anchorState } from './anchor.mjs';
+import { buildReport, reportMarkdown, median, p95, redactIp } from './report.mjs';
+import { anchorRoot, anchorState, resetCorruptAnchorState } from './anchor.mjs';
 import { DEFAULT_POLICY, checkTransfer } from './policy.mjs';
 import { PROVIDERS, PROOF_PROVIDER, WBNB, USDT, BURN, TOKEN_BALANCE_SLOT, IP_ECHO, DATA_DIR } from './config.mjs';
 import { parseAddress } from './address.mjs';
@@ -32,9 +32,8 @@ function pushSample(flow, ms) {
   try { writeFileSync(LATENCY_FILE, JSON.stringify(latencySamples, null, 2)); } catch { /* non-fatal */ }
 }
 let ips = { direct: null, mixnetExit: null };
-const redactIp=(ip)=>ip?String(ip).replace(/^(\d+\.\d+)\.\d+\.\d+$/,'$1.xxx.xxx (redacted)'):ip;
 const safeJson=(f)=>{try{return JSON.parse(readFileSync(f,'utf8'))}catch{return null}};
-const publicIps=()=>({direct:redactIp(ips.direct),mixnetExit:ips.mixnetExit});
+const publicIps=()=>({direct:redactIp(ips.direct),mixnetExit:ips.mixnetExit,different:ips.different??null});
 let bypassResults = null;
 
 function routingSnapshot() {
@@ -143,13 +142,17 @@ export async function runLatencySampling(rounds = 5) {
 export async function measureIps() {
   const { res } = await transport.fetch(IP_ECHO);
   const txt = await res.text(); if (txt.length > 10000) throw new Error('ip echo response too large'); const j = JSON.parse(txt);
+  const { isIP } = await import('node:net');
+  if (!isIP(String(j.ip ?? ''))) throw new Error('ip echo returned non-IP value');
   ips.mixnetExit = j.ip;
-  writeFileSync(join(DATA_DIR, 'ips.json'), JSON.stringify(ips, null, 2));
   const benchFile = join(DATA_DIR, 'bench-direct.json');
-  if (existsSync(benchFile)) {
-    const bench = safeJson(benchFile) ?? {};
-    ips.direct = bench.directIp ?? null;
-  }
+  if (existsSync(benchFile)) { const bench = safeJson(benchFile) ?? {}; ips.direct = bench.directIp ?? ips.direct; }
+  // different computed pre-redaction when raw direct known; from a redacted
+  // copy only a differing visible prefix proves difference, else null.
+  ips.different = null;
+  if (ips.direct && isIP(String(ips.direct))) ips.different = ips.direct !== ips.mixnetExit;
+  else if (ips.direct) { const pre = String(ips.direct).split('.xxx')[0]; if (pre && !ips.mixnetExit.startsWith(pre + '.')) ips.different = true; }
+  writeFileSync(join(DATA_DIR, 'ips.json'), JSON.stringify({ direct: redactIp(ips.direct), mixnetExit: ips.mixnetExit, different: ips.different }, null, 2));
   return publicIps();
 }
 
@@ -190,6 +193,7 @@ export function currentReport({ persist = false } = {}) {
   return report;
 }
 
+export function resetAnchorState() { const r = resetCorruptAnchorState(); if (r.status === 'RESET') evidence.append({ flow: 'anchor-state-reset', detail: { quarantined: r.quarantined } }); return r; }
 export async function anchorEvidence() {
   const r = await anchorRoot(evidence.head, evidence.count);
   if (r.status === 'ANCHORED') {
@@ -202,7 +206,7 @@ export async function anchorEvidence() {
 export function status() {
   return {
     transport: transport.status(),
-    evidence: { count: evidence.count, root: evidence.head },
+    evidence: { count: evidence.count, root: evidence.head, recoveredFromCorrupt: evidence.recoveredFromCorrupt ? String(evidence.recoveredFromCorrupt).split(/[\\/]/).pop() : null },
     anchor: anchorState(),
     policy: { allowedChainIds: DEFAULT_POLICY.allowedChainIds, maxTransferWei: DEFAULT_POLICY.maxTransferWei, methods: DEFAULT_POLICY.allowedMethods.length, hosts: DEFAULT_POLICY.allowedHosts.length },
     ips: publicIps(),

@@ -12,7 +12,7 @@ export const DEFAULT_POLICY = {
     'eth_blockNumber', 'eth_getTransactionCount', 'eth_gasPrice',
     'eth_getTransactionReceipt'],
   allowedHosts: ['bsc-dataseed.bnbchain.org', 'bsc-rpc.publicnode.com',
-    'bsc-mainnet.public.blastapi.io', 'rpc-bsc.48.club', 'bsc-testnet-rpc.publicnode.com'],
+    'bsc-mainnet.public.blastapi.io', 'rpc-bsc.48.club', 'bsc-testnet-rpc.publicnode.com', 'bsc-testnet-dataseed.bnbchain.org'],
   allowedChainIds: [56, 97],
   maxTransferWei: (10n ** 16n).toString(), // 0.01 BNB/tBNB per transfer
   allowedContracts: null, // null = any read; writes checked by value+chain

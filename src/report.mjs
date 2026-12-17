@@ -28,19 +28,29 @@ export function p95(xs) {
   return s[Math.min(s.length - 1, Math.floor(0.95 * s.length))];
 }
 
+import { isIP } from 'node:net';
 export function redactIp(ip) {
+  if (!isIP(String(ip ?? ''))) return 'unavailable (invalid echo response)';
   if (!ip || typeof ip !== 'string') return ip ?? null;
-  const m = ip.match(/^(\d{1,3}\.\d{1,3})\.\d{1,3}\.\d{1,3}$/);
-  return m ? `${m[1]}.xxx.xxx (redacted)` : ip;
+  const v4 = ip.match(/^(\d{1,3}\.\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (v4) return `${v4[1]}.xxx.xxx (redacted)`;
+  if (ip.includes(':')) { // IPv6 incl. ::ffff:a.b.c.d mapped form
+    const mapped = ip.match(/^(.*:)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
+    if (mapped) return `${mapped[1]}xxxx:xxxx (redacted)`;
+    const parts = ip.split(':').filter(Boolean);
+    return `${parts.slice(0, 2).join(':')}:xxxx:xxxx:xxxx:xxxx (redacted)`;
+  }
+  return ip;
 }
 
 export function buildReport({ generatedAt, coverTraffic, tunnelSetupMs, ips, bypass, latency, guardAllowHosts }) {
   const report = {
     generatedAt, coverTraffic, tunnelSetupMs,
     part1_flows: FLOW_REGISTRY,
-    part2_sourceIp: ips ? { ...ips, direct: redactIp(ips.direct),
-      note: 'Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots.' }
-      : { direct: null, mixnetExit: null, note: 'not measured this run' },
+    part2_sourceIp: ips ? { direct: redactIp(ips.direct), mixnetExit: isIP(String(ips.mixnetExit ?? '')) ? ips.mixnetExit : null,
+      different: typeof ips.different === 'boolean' ? ips.different : null,
+      note: 'Direct IP redacted in public copies. Different is computed before redaction (null = not measured / cannot prove from redacted copy). Redaction does not alter the evidence hash-chain or anchored roots.' }
+      : { direct: null, mixnetExit: null, different: null, note: 'not measured this run' },
     part3_bypass: bypass ?? { note: 'run npm test (guard suite) / demo to populate' },
     part4_latency: latency ?? {},
     guardAllowHosts: guardAllowHosts ?? [],
@@ -70,7 +80,7 @@ export function reportMarkdown(r) {
   L.push(`- Direct (clearnet benchmark process, redacted in public copies): ${redactIp(r.part2_sourceIp.direct) ?? 'not measured'}`);
   L.push(`- Mixnet exit (as seen by echo service): ${r.part2_sourceIp.mixnetExit ?? 'not measured'}`);
   if (r.part2_sourceIp.direct && r.part2_sourceIp.mixnetExit) {
-    L.push(`- Different: **${r.part2_sourceIp.direct !== r.part2_sourceIp.mixnetExit}**`);
+    L.push(`- Different: **${typeof r.part2_sourceIp.different === 'boolean' ? r.part2_sourceIp.different : 'not measured'}**`);
     L.push('- Redaction note: direct IP last two octets are masked in public copies; this does not alter the evidence hash-chain or anchored roots.');
   }
   L.push('');

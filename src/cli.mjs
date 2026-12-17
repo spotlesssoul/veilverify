@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, PROVIDERS, TESTNET_RPC, WBNB, USDT, BURN, PANCAKE_V2_ROUTER, IP_ECHO } from './config.mjs';
 import { encodeFunctionData, parseAbi } from 'viem';
+import { redactIp } from './report.mjs';
 
 const cmd = process.argv[2];
 mkdirSync(DATA_DIR, { recursive: true });
@@ -35,7 +36,7 @@ if (cmd === 'bench') {
     latency['testnet-read'].push(Date.now() - t);
   }
   const ip = await (await fetch(IP_ECHO)).json();
-  const out = { generatedAt: new Date().toISOString(), declaredClearnet: true, directIp: ip.ip, latency };
+  const out = { generatedAt: new Date().toISOString(), declaredClearnet: true, directIp: redactIp(ip.ip), latency }; // redacted on write (tracked file)
   writeFileSync(join(DATA_DIR, 'bench-direct.json'), JSON.stringify(out, null, 2));
   console.log('bench-direct written', JSON.stringify(out));
 } else if (cmd === 'demo') {

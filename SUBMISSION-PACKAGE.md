@@ -2,7 +2,7 @@
 
 Status per 2026-12-17 dini hari WIB: repo publik dan website sudah live
 (https://github.com/spotlesssoul/veilverify, https://veilverify.vercel.app/,
-commit final-hardening (lihat BUILD-LOG), test 107/107). X thread, video, dan submission
+commit final-hardening (lihat BUILD-LOG), test 119/119). X thread, video, dan submission
 HackQuest BELUM diterbitkan — menunggu persetujuan eksplisit operator per item.
 Menunggu audit ulang teman operator sebelum video.
 Identitas: spotlesssoul. Track: Nym — Network Privacy for Wallets, Apps and
@@ -35,7 +35,7 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
   memutus path evidence); repo publik nanti `spotlesssoul/veilverify`.
 - Logo: `assets/veilverify-logo.png` (perisai teal + centang, sama dengan website/console).
 - Galeri HackQuest 1280x720: `assets/veilverify-gallery-1..4.png (SVG juga di repo; PNG untuk upload HackQuest)`.
-- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 107/107
+- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 119/119
   setelah perbaikan dua P0 audit teman + audit lanjutan 12 temuan).
 
 ## 3. Empat link wajib
@@ -56,7 +56,7 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 - **Project Name:** VeilVerify
 - **Project Logo:** assets/veilverify-logo.png
 - **Images:** assets/veilverify-gallery-1..4.png (SVG juga di repo; PNG untuk upload HackQuest) (4/4)
-- **Project Intro (≤200):** "Protect the route. Verify the response. BNB Chain RPC through the Nym mixnet, with balances proven against stateRoot — a lying provider is detected and rejected." (hitung ulang saat input)
+- **Project Intro (≤200):** "Protect the route. Verify the response. BNB Chain RPC through the Nym mixnet, with balances proven against stateRoot — a manipulated supported balance is rejected; unavailable proof is UNVERIFIED." (hitung ulang saat input)
 - **Sector:** DeFi / Privacy / Infrastructure (pilih maks yang relevan)
 - **Tech Stack:** JavaScript (Node.js ESM), Solidity, Nym mixnet, BNB Smart Chain, viem
 - **Project Link:** https://github.com/spotlesssoul/veilverify
@@ -67,7 +67,7 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 - **Wallet:** connect oleh operator sendiri (klaim hadiah) — jangan dilewati.
 - **Deployment Details:** Ecosystem BNB Smart Chain, Testnet,
   Contract 0xd38eed8dc13ef330405cc69b676ba86f535aebcd (EvidenceAnchor)
-- **Progress During Hackathon:** "Built VeilVerify end-to-end during the hackathon: Nym mixnet transport with fail-closed egress guard, tiered response-integrity verifier (multi-provider, header agreement, eth_getProof vs stateRoot, BEP-20 storage-slot proofs), Attack Simulation, hash-chained evidence anchored on BSC testnet, 4-part routing report from real runs, 107 automated tests."
+- **Progress During Hackathon:** "Built VeilVerify end-to-end during the hackathon: Nym mixnet transport with fail-closed egress guard, tiered response-integrity verifier (multi-provider, header agreement, eth_getProof vs stateRoot, BEP-20 storage-slot proofs), Attack Simulation, hash-chained evidence anchored on BSC testnet, 4-part routing report from real runs, 119 automated tests."
 - **Fundraising Status:** "No fundraising. Independent hackathon project."
 - **Prize Track:** Nym — Network Privacy for Wallets, Apps and Agents
 
@@ -79,11 +79,17 @@ passes format validation. VeilVerify closes that gap.
 
 Nym protects the route. VeilVerify verifies the integrity of what comes back.
 
-- Route privacy: all BNB Chain RPC traffic goes through the Nym mixnet,
+- Route privacy (Local Console): BNB Chain RPC traffic from the local console goes through the Nym mixnet,
   fail-closed. If the tunnel dies, requests fail — no silent clearnet
   fallback. An in-process egress guard blocks direct connection attempts
-  before they leave the process (boundary declared honestly: other programs
-  on the same machine are outside its reach).
+  before they leave the process (boundary declared honestly: child
+  processes, native addons, worker threads with fresh globals, pre-armed
+  sockets, other programs, and the host OS are outside its reach; the one
+  declared clearnet exception is the separate latency-benchmark process,
+  public data only). The public website's Public
+  Demo is explicitly NOT mixnet: it queries RPC providers directly from
+  the browser, providers see the visitor IP and queried address, and it
+  makes no Private Routing claim.
 - Response integrity: balances are verified in tiers at a fixed finalized
   block — multi-provider comparison, independent header agreement (identical
   block hash + stateRoot), then EIP-1186 Merkle proof verified locally
@@ -92,17 +98,17 @@ Nym protects the route. VeilVerify verifies the integrity of what comes back.
   insufficient independence is UNVERIFIED, never silently "verified".
 - Attack Simulation: one button manipulates a provider's balance claim
   (+100 BNB, declared). The verifier rejects it against the proven balance
-  and shows why. Judges can falsify us with their own manipulated provider.
-- Evidence: every flow, verdict, and policy decision enters a hash-chained
-  log; the root is anchored on BSC testnet (EvidenceAnchor
+  and shows why. Judges can falsify us via the built-in declared manipulations and the repo tamper test suite; arbitrary custom-provider injection is not a UI feature.
+- Evidence: executed flows, verdicts, and policy decisions that complete the
+  logging path enter a hash-chained log; the root is anchored on BSC testnet (EvidenceAnchor
   0xd38eed8dc13ef330405cc69b676ba86f535aebcd, root + count only — no
-  addresses or payloads onchain). Anchoring proves the report was not
-  altered after anchoring; it does not by itself prove mixnet traversal.
+  addresses or payloads onchain). Anchoring proves the anchored evidence-log root/count was not
+  altered after anchoring (the routing report itself is not hashed into the anchor); it does not by itself prove mixnet traversal.
 - Routing report: generated from real runs — outbound flows mixnet vs
   clearnet with reasons, source-IP comparison, bypass tests, latency for
   three-plus real flows with and without the mixnet.
 - BNB flows end-to-end: mainnet balance/token reads, PancakeSwap quote,
-  BSC testnet transfer with local signing and confirmed receipt — all via
+  BSC testnet transfer with local signing and receipt cross-checked across two testnet providers before CONFIRMED — all via
   the mixnet. Mainnet is read-only; no mainnet keys or funds.
 
 Honest limits: historical state proofs currently depend on one free public
@@ -110,7 +116,10 @@ endpoint; when proof is unavailable the product says UNVERIFIED. A consistent
 single liar supplying both header and proof is mitigated by multi-provider
 header agreement; shared-upstream/collusion risk remains and is declared.
 Tunnel setup takes ~30-120s; positioning is non-time-critical agent/treasury
-use, not trading.
+use, not trading. Testnet receipt confirmation requires two distinct testnet
+endpoints to agree (single-provider receipt is UNVERIFIED); both endpoints
+could still share upstream infrastructure. The egress guard is in-process
+only (see boundary above).
 
 Links: codebase, website, X thread, video (diisi setelah terbit).
 

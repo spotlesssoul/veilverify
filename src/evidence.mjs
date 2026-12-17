@@ -7,7 +7,7 @@
 // Only the root (bytes32) + record count ever go onchain: never wallet
 // addresses, RPC payloads, or other sensitive data.
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, fsyncSync, closeSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR } from './config.mjs';
 
@@ -36,15 +36,23 @@ export class EvidenceChain {
     mkdirSync(DATA_DIR, { recursive: true });
     this.records = [];
     if (existsSync(file)) {
-      try {
-        this.records = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-        const check = verifyChain(this.records);
-        if (!check.ok) throw new Error(`broken at ${check.index}: ${check.reason}`);
-      } catch (e) { // quarantine corrupt chain instead of bricking startup
+      const lines = readFileSync(file, 'utf8').split('\n').filter(Boolean);
+      const parsed = [];
+      for (const l of lines) { try { parsed.push(JSON.parse(l)); } catch { break; } }
+      const check = verifyChain(parsed);
+      const prefix = check.ok ? parsed : parsed.slice(0, check.index);
+      if (prefix.length !== lines.length) {
+        // Preserve the valid prefix; quarantine a copy of the corrupt file.
         const q = file + '.corrupt-' + Date.now();
-        try { renameSync(file, q); } catch {}
-        this.records = []; this.recoveredFromCorrupt = q;
-      }
+        try { copyFileSync(file, q); } catch { this.corruptUnresolved = true; }
+        if (!this.corruptUnresolved) {
+          const tmp = file + '.tmp-' + process.pid;
+          writeFileSync(tmp, prefix.map((r) => JSON.stringify(r)).join('\n') + (prefix.length ? '\n' : ''));
+          renameSync(tmp, file);
+          this.recoveredFromCorrupt = q;
+        }
+        this.records = prefix;
+      } else this.records = parsed;
     }
   }
   get head() { return this.records.length ? this.records[this.records.length - 1].hash : GENESIS; }
@@ -61,8 +69,10 @@ export class EvidenceChain {
       flow, method, blockContext, integrity, policy, routing, detail,
       prevHash: this.head,
     };
+    if (this.corruptUnresolved) throw new Error('evidence file corrupt and quarantine failed; refusing to append');
     rec.hash = hashRecord(rec);
     appendFileSync(this.file, JSON.stringify(rec) + '\n');
+    const fd = openSync(this.file, 'r'); try { fsyncSync(fd); } finally { closeSync(fd); }
     this.records.push(rec);
     return rec;
   }

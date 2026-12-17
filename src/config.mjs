@@ -12,6 +12,7 @@ export const PROVIDERS = [
 ];
 export const PROOF_PROVIDER = PROVIDERS.find((p) => p.role.includes('proof'));
 export const TESTNET_RPC = 'https://bsc-testnet-rpc.publicnode.com';
+export const TESTNET_RPC2 = 'https://bsc-testnet-dataseed.bnbchain.org'; // official dataseed; receipt cross-check
 export const TESTNET_CHAIN_ID = 97;
 export const MAINNET_CHAIN_ID = 56;
 

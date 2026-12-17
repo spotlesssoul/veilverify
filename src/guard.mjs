@@ -17,6 +17,7 @@ import http from 'node:http';
 import https from 'node:https';
 import dgram from 'node:dgram';
 import dns from 'node:dns';
+import { readFileSync } from 'node:fs';
 import http2 from 'node:http2';
 
 export class GuardBlocked extends Error {
@@ -236,8 +237,20 @@ export function installGuard({ allowLoopback = true } = {}) {
     if (!state.armed && isPlausibleHost(host)) state.observedHosts.add(host);
     return orig.dnsLookup(host, ...rest);
   };
-  const dnsBlocked = (host) => state.armed && !isAllowed(cleanHost(host) ?? '') && !net.isIP(String(host));
-  const dnsFns = ['resolve','resolve4','resolve6','resolveAny','resolveCaa','resolveCname','resolveMx','resolveNaptr','resolveNs','resolvePtr','resolveSoa','resolveSrv','resolveTxt','reverse'];
+  const defaultDnsServers = (() => { try { const ns=[...readFileSync('/etc/resolv.conf','utf8').matchAll(/^nameserver\s+(\S+)/gm)].map(m=>m[1]); if(ns.length) return ns; } catch {} try { return dns.getServers(); } catch { return []; } })();
+  const initialCustomDns = (() => { try { const cur=dns.getServers(); return !!(cur.length && defaultDnsServers.length && JSON.stringify(cur)!==JSON.stringify(defaultDnsServers)); } catch { return false; } })();
+  let globalCustomDns = initialCustomDns;
+  const dnsBlocked = (host, customServers = false) => state.armed && (customServers || globalCustomDns
+    || (!isAllowed(cleanHost(host) ?? '') && !net.isIP(String(host))));
+  if (dns.setServers && !dns.setServers.__guarded) {
+    const origSetServers = dns.setServers;
+    const w = function (servers) {
+      if (state.armed) { record('dns.setServers', 'dns', 'BLOCKED'); throw new GuardBlocked('dns.setServers', 'dns'); }
+      const r = origSetServers.call(this, servers); globalCustomDns = JSON.stringify(servers) !== JSON.stringify(defaultDnsServers); return r;
+    };
+    w.__guarded = true; dns.setServers = w;
+  }
+  const dnsFns = ['resolve','resolve4','resolve6','resolveAny','resolveCaa','resolveCname','resolveMx','resolveNaptr','resolveNs','resolvePtr','resolveSoa','resolveSrv','resolveTxt','resolveTlsa','reverse'];
   for (const fn of dnsFns) {
     const origFn = dns[fn]; if (!origFn) continue;
     const name = 'dns.' + fn;
@@ -285,7 +298,9 @@ export function installGuard({ allowLoopback = true } = {}) {
     for (const fn of [...dnsFns, 'lookup']) {
       const origFn = Cls.prototype[fn]; if (!origFn || origFn.__guarded) continue;
       const wrapped = function (host, ...rest) {
-        if (dnsBlocked(host)) {
+        let custom = !!this.__guardCustomServers;
+        try { if (!custom && this.getServers && JSON.stringify(this.getServers()) !== JSON.stringify(defaultDnsServers)) custom = true; } catch {}
+        if (dnsBlocked(host, custom)) {
           record('dns.Resolver.' + fn, host, 'BLOCKED');
           const cb = rest[rest.length - 1];
           if (typeof cb === 'function') { process.nextTick(cb, new GuardBlocked('dns.Resolver.' + fn, host)); return; }
@@ -297,9 +312,25 @@ export function installGuard({ allowLoopback = true } = {}) {
     }
     const origSet = Cls.prototype.setServers;
     if (origSet && !origSet.__guarded) {
-      const w = function (...a) { if (state.armed) { record('dns.Resolver.setServers', 'dns', 'BLOCKED'); throw new GuardBlocked('dns.Resolver.setServers', 'dns'); } return origSet.apply(this, a); };
+      const w = function (...a) { if (state.armed) { record('dns.Resolver.setServers', 'dns', 'BLOCKED'); throw new GuardBlocked('dns.Resolver.setServers', 'dns'); } const r = origSet.apply(this, a); this.__guardCustomServers = JSON.stringify(a[0]) !== JSON.stringify(defaultDnsServers); return r; };
       w.__guarded = true; Cls.prototype.setServers = w;
     }
+  }
+  for (const target of [dns, dns.promises]) {
+    if (!target || typeof target.lookupService !== 'function' || target.lookupService.__guarded) continue;
+    const origLS = target.lookupService;
+    const w = function (address, port, ...rest) {
+      if (state.armed) { record('dns.lookupService', String(address), 'BLOCKED'); const e = new GuardBlocked('dns.lookupService', String(address)); const cb = rest.find((a)=>typeof a==='function'); if (cb) { process.nextTick(cb, e); return; } return Promise.reject(e); }
+      return origLS.call(this, address, port, ...rest);
+    }; w.__guarded = true; target.lookupService = w;
+  }
+  for (const Cls of [dns.Resolver, dns.promises?.Resolver]) {
+    const origLS = Cls?.prototype?.lookupService;
+    if (!origLS || origLS.__guarded) continue;
+    const w = function (address, port, ...rest) {
+      if (state.armed) { record('dns.Resolver.lookupService', String(address), 'BLOCKED'); const e = new GuardBlocked('dns.Resolver.lookupService', String(address)); const cb = rest.find((a)=>typeof a==='function'); if (cb) { process.nextTick(cb, e); return; } return Promise.reject(e); }
+      return origLS.call(this, address, port, ...rest);
+    }; w.__guarded = true; Cls.prototype.lookupService = w;
   }
   http2.connect = (...a) => { rejectRedirectOptions('http2.connect', a); check('http2.connect', hostsOfArgs(a)); return orig.http2Connect(...a); };
   if (orig.WebSocket) {

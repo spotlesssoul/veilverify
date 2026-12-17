@@ -439,3 +439,29 @@ Proven critical bug under feature freeze; pushed with operator's approval.
 - Server: header gate before body, malformed JSON 400, spend mutex, supervisor circuit breaker + SIGTERM forwarding, corrupt evidence/anchor/report files quarantined/tolerated, config validated, direct IP redacted in status/report/export.
 - Public Demo parity: embedded MPT node committed content only (splice regression), true finalized-tuple quorum with retry, canonical claim validation, mandatory proof address/storage key, pubRpc status/id/size/redirect checks, run-id stale guard.
 - Docs/coverage/status wording corrected; coverage denominator is wallet-linked registry flows. Suite 107/107, browser 10/10. Residual: in-process guard boundary (child/native/worker), loopback-access = operator, single free historical proof provider, npm audit registry 403 (CVE status unverified), PNG assets local (SVG in repo; connector snapshot is UTF-8 only).
+
+## Re-audit round 52a9653 → deep parity fix (2026-12-17)
+- HIGH closed: Public Demo fixed-height quorum bound to finalized tuple;
+  deviating header REJECTED (mock regressions: finalized X/all Y, colluding
+  2+proof Y with honest timeout).
+- Local incomplete proof = UNVERIFIED (distinct from invalid = REJECTED);
+  pubRunId per-output stale guards on all returns/catch; guard pre-arm
+  custom-DNS Resolver blocked incl. allowlisted names, resolveTlsa +
+  lookupService wrapped; corrupt evidence prefix preserved + quarantined,
+  corrupt anchor state explicit-reset only (quarantine preserved), UI
+  banners dashboard + Evidence Center; bench/measureIps redact IP on write
+  IPv4+IPv6, different computed pre-redaction; receipt CONFIRMED/ANCHORED
+  requires two testnet providers agreeing + CREATE-derived address +
+  eth_getCode; submission §4 qualified Local Console vs Public Demo,
+  honest limits aligned.
+- Parity: fixture attack verdicts derived not hardcoded, token account
+  absence proven-0 both interfaces, proof-context validation, RLP
+  canonical/bounds/trailing, pubRpc jsonrpc/size validation, esc single
+  quote, dashboard tier derived from data.
+- Residuals declared: guard in-process boundary, BlastAPI single free
+  historical-proof endpoint, shared-upstream/collusion, testnet receipt
+  two-endpoint agreement (shared upstream possible), collection-strategy
+  differences public vs local (timeouts/retries), dependency CVE status
+  unverified (registry 403 in build env; operator npm install reported
+  2 high — details pending).
+- Tests: 119/119, browser XSS 10/10.

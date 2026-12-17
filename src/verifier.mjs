@@ -47,17 +47,60 @@ function bigintFromBytes(b) {
   return b.length ? BigInt(bytesToHex(b)) : 0n;
 }
 
+
+/** Classify proof failure: exhausted/incomplete (nodes ran out before a
+ *  hash mismatch) is UNAVAILABLE => UNVERIFIED, not a lying-provider
+ *  REJECT. A node whose hash does not match its parent/root is INVALID. */
+export function proofIncomplete(reason) {
+  return /empty|pruned|exhausted|incomplete|missing|not fetched|unavailable/i.test(String(reason ?? ''));
+}
+function classifyMpt(root, keyBytes, nodes) {
+  // Walk like Public Demo verifyProofKey to distinguish exhausted vs mismatch.
+  try {
+    const nib = []; keyBytes.forEach((x) => nib.push(x >> 4, x & 15));
+    let expected = hexToBytes(root), idx = 0, ni = 0;
+    while (true) {
+      let node;
+      if (Array.isArray(expected)) node = expected;
+      else {
+        if (ni >= nodes.length) return 'incomplete';
+        const nb = hexToBytes(nodes[ni++]);
+        if (expected.length !== 32 || keccak256(nb) !== bytesToHex(expected)) return 'invalid';
+        node = RLP.decode(nb);
+      }
+      if (!Array.isArray(node)) return 'invalid';
+      if (node.length === 17) {
+        if (idx >= nib.length) return 'complete';
+        expected = node[nib[idx++]];
+        if (expected instanceof Uint8Array && !expected.length) return 'complete';
+        if (Array.isArray(expected)) continue;
+      } else if (node.length === 2) {
+        const path = node[0]; if (!(path instanceof Uint8Array) || !path.length) return 'invalid';
+        const flag = path[0] >> 4; const pn = [];
+        path.forEach((x, i) => { if (i === 0) { if (flag % 2) pn.push(x & 15); } else pn.push(x >> 4, x & 15); });
+        if (pn.some((v, i) => nib[idx + i] !== v)) return 'complete';
+        idx += pn.length;
+        if (flag >= 2) return 'complete';
+        expected = node[1];
+      } else return 'invalid';
+    }
+  } catch { return 'invalid'; }
+}
+
 /** Verify an EIP-1186 account proof against a stateRoot. Pure/local. */
 export async function verifyAccountProof(stateRoot, address, proof) {
   if (!proof || !Array.isArray(proof.accountProof) || proof.accountProof.length === 0) {
-    return { ok: false, reason: 'empty accountProof (pruned node or method unsupported)' };
+    return { ok: false, incomplete: true, reason: 'empty accountProof (pruned node or method unsupported)' };
   }
   let val;
   try {
     val = await verifyMerkleProof(hexToBytes(address), proof.accountProof.map(hexToBytes),
       { root: hexToBytes(stateRoot), useKeyHashing: true });
   } catch (e) {
-    return { ok: false, reason: `MPT verification failed: ${String(e.message ?? e).slice(0, 160)}` };
+    const cls = classifyMpt(stateRoot, hexToBytes(keccak256(hexToBytes(address))), proof.accountProof);
+    return { ok: false, incomplete: cls === 'incomplete',
+      reason: cls === 'incomplete' ? 'proof incomplete (exhausted before reaching account; unavailable, not invalid)'
+        : `MPT verification failed: ${String(e.message ?? e).slice(0, 160)}` };
   }
   // Valid absence proof: account does not exist at this stateRoot => 0.
   // (verifyMerkleProof throws on an INVALID proof; null = proven absence.)
@@ -81,7 +124,7 @@ export async function verifyAccountProof(stateRoot, address, proof) {
 
 /** Verify a storage-slot proof against a proven storageRoot. */
 export async function verifyStorageProof(storageRoot, slot, storageProofEntry) {
-  if (!storageProofEntry?.proof?.length) return { ok: false, reason: 'empty storage proof' };
+  if (!storageProofEntry?.proof?.length) return { ok: false, incomplete: true, reason: 'empty storage proof' };
   try {
     const val = await verifyMerkleProof(hexToBytes(slot), storageProofEntry.proof.map(hexToBytes),
       { root: hexToBytes(storageRoot), useKeyHashing: true });
@@ -93,7 +136,10 @@ export async function verifyStorageProof(storageRoot, slot, storageProofEntry) {
     try { const dec = RLP.decode(val); if (dec instanceof Uint8Array) proven = bytesToHex(dec); } catch { /* keep raw */ }
     return { ok: true, provenValue: proven, provenValueWei: BigInt(proven === '0x' ? '0x0' : proven).toString() };
   } catch (e) {
-    return { ok: false, reason: `storage MPT verification failed: ${String(e.message ?? e).slice(0, 160)}` };
+    const cls = classifyMpt(storageRoot, hexToBytes(keccak256(hexToBytes(slot))), storageProofEntry.proof);
+    return { ok: false, incomplete: cls === 'incomplete',
+      reason: cls === 'incomplete' ? 'storage proof incomplete (exhausted; unavailable, not invalid)'
+        : `storage MPT verification failed: ${String(e.message ?? e).slice(0, 160)}` };
   }
 }
 
@@ -193,6 +239,8 @@ export function judgeIntegrity({ blockHeight, headers, claims, proof, proven, fi
       reasons: [...reasons, `proof unavailable (${proof?.error ?? 'not fetched'}) — agreement is not truth`] };
   }
   if (!proven.ok) {
+    if (proven.incomplete || proofIncomplete(proven.reason)) return { status: Status.UNVERIFIED, tier: 2, blockHeight,
+      reasons: [...reasons, `proof incomplete/unavailable against agreed stateRoot: ${proven.reason} — UNVERIFIED, not a lying-provider accusation`] };
     return { status: Status.REJECTED, tier: 3, blockHeight,
       reasons: [...reasons, `proof INVALID against agreed stateRoot: ${proven.reason}`] };
   }
@@ -471,9 +519,8 @@ export async function verifyBalanceLive({ rpcFn, rpcBatchFn = null, providers, p
   let proven = null;
   const agreedRoot = fin.stateRoot;
   if (proofData) proven = await verifyAccountProof(agreedRoot, address, proofData);
-  if (isQuantity(proofData?.balance) && !claims.some((c) => c.provider === proofProvider.name && c.balanceWei != null)) {
-    claims.push({ provider: proofProvider.name, balanceWei: BigInt(proofData.balance).toString() });
-  }
+  // No synthetic claim from proofData.balance: matching claims must come
+  // from distinct providers (parity with Public Demo).
 
   const verdict = judgeIntegrity({ blockHeight: height, headers, claims, proof, proven, finalizedTuple: fin });
   return { ...verdict, address, finalizedTuple: fin, headers, claims, proof,
@@ -530,10 +577,14 @@ export function judgeTokenIntegrity({ blockHeight, headers, claims, proof, prove
       reasons: [...reasons, `proof unavailable (${proof?.error ?? 'not fetched'}) — agreement is not truth`] };
   }
   if (!provenAccount.ok) {
+    if (provenAccount.incomplete || proofIncomplete(provenAccount.reason)) return { status: Status.UNVERIFIED, tier: 2, blockHeight,
+      reasons: [...reasons, `token account proof incomplete/unavailable: ${provenAccount.reason} — UNVERIFIED`] };
     return { status: Status.REJECTED, tier: 3, blockHeight,
       reasons: [...reasons, `token account proof INVALID against agreed stateRoot: ${provenAccount.reason}`] };
   }
   if (!provenSlot?.ok) {
+    if (!provenSlot || provenSlot.incomplete || proofIncomplete(provenSlot.reason)) return { status: Status.UNVERIFIED, tier: 2, blockHeight,
+      reasons: [...reasons, `balanceOf slot proof incomplete/unavailable: ${provenSlot?.reason ?? 'missing'} — UNVERIFIED`] };
     return { status: Status.REJECTED, tier: 3, blockHeight,
       reasons: [...reasons, `balanceOf slot proof INVALID against proven storageRoot: ${provenSlot?.reason ?? 'missing'}`] };
   }
@@ -580,7 +631,10 @@ export async function verifyTokenBalanceLive({ rpcFn, rpcBatchFn = null, provide
   const agreedRoot = fin.stateRoot;
   if (proofData) {
     provenAccount = await verifyAccountProof(agreedRoot, token, proofData);
-    if (provenAccount.ok) {
+    if (provenAccount.ok && provenAccount.absence) {
+      // Token account proven absent => balanceOf is 0 (parity Public Demo).
+      provenSlot = { ok: true, provenValue: '0x0', provenValueWei: '0', absence: true };
+    } else if (provenAccount.ok) {
       const entry = proofData.storageProof?.find((s) => s.key?.toLowerCase() === slot.toLowerCase());
       provenSlot = await verifyStorageProof(provenAccount.storageRoot, slot, entry);
     }
