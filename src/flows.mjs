@@ -99,8 +99,8 @@ export async function flowTestnetTransfer(valueWei = 10n ** 14n) {
     pair = validateReceiptPair(receipt, cross, { txHash, from: account.address, to: BURN });
   }
   return { flow: 'testnet-transfer', route: 'mixnet',
-    status: !receipt ? 'BROADCAST_NO_RECEIPT_YET' : receipt.status !== '0x1' ? 'FAILED_REVERTED' : pair.ok ? 'CONFIRMED' : 'BROADCAST_UNVERIFIED_RECEIPT',
+    status: !receipt ? 'BROADCAST_NO_RECEIPT_YET' : pair.ok && receipt.status === '0x1' ? 'CONFIRMED' : pair.ok && receipt.status === '0x0' ? 'FAILED_REVERTED' : 'BROADCAST_UNVERIFIED_RECEIPT',
     receiptVerified: pair.ok, receiptReason: pair.ok ? 'two testnet providers agree' : pair.reason,
-    address: account.address, txHash, blockNumber: receipt ? Number(BigInt(receipt.blockNumber)) : null,
+    address: account.address, txHash, blockNumber: pair.ok ? Number(BigInt(receipt.blockNumber)) : null, // malformed => BROADCAST_UNVERIFIED, never throw
     receiptStatus: receipt?.status ?? null, ms: Date.now() - t0 };
 }

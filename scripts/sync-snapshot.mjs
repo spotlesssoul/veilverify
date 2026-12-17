@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildReport, reportMarkdown, median, p95 } from '../src/report.mjs';
+import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -62,6 +63,12 @@ writeFileSync(join(ROOT, 'data/routing-report.json'), JSON.stringify(routing, nu
 writeFileSync(join(ROOT, 'data/routing-report.md'), routingMarkdown);
 writeFileSync(join(ROOT, 'data/snapshot.json'), JSON.stringify(snapshot, null, 2));
 site = site.replace(/^const D=\{.*\};$/m, `const D=${JSON.stringify(snapshot).replace(/</g, '\\u003c')};`);
+// Recompute CSP hashes: snapshot rewrite changes inline script bytes.
+for (const tag of ['script', 'style']) {
+  const body = site.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))[1];
+  const hash = 'sha256-' + createHash('sha256').update(body).digest('base64');
+  site = site.replace(new RegExp(`(${tag}-src ')[^']+(')`), `$1${hash}$2`);
+}
 writeFileSync(sitePath, site);
 
 // README latency table between markers, same numbers.

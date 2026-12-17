@@ -30,15 +30,22 @@ export function p95(xs) {
 
 import { isIP } from 'node:net';
 export function redactIp(ip) {
-  if (!isIP(String(ip ?? ''))) return 'unavailable (invalid echo response)';
-  if (!ip || typeof ip !== 'string') return ip ?? null;
+  if (ip == null || ip === '') return null;
+  // Idempotent: an already-redacted value (loaded from a public copy)
+  // stays redacted, never degrades to 'unavailable' on re-redaction.
+  if (typeof ip === 'string'
+      && /^(\d{1,3}\.\d{1,3}\.xxx\.xxx|[0-9a-fA-F]{1,4}:[0-9a-fA-F]{1,4}:xxxx:xxxx:xxxx:xxxx) \(redacted\)$/.test(ip)) return ip;
+  if (!isIP(String(ip))) return 'unavailable (invalid echo response)';
   const v4 = ip.match(/^(\d{1,3}\.\d{1,3})\.\d{1,3}\.\d{1,3}$/);
   if (v4) return `${v4[1]}.xxx.xxx (redacted)`;
   if (ip.includes(':')) { // IPv6 incl. ::ffff:a.b.c.d mapped form
     const mapped = ip.match(/^(.*:)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
     if (mapped) return `${mapped[1]}xxxx:xxxx (redacted)`;
-    const parts = ip.split(':').filter(Boolean);
-    return `${parts.slice(0, 2).join(':')}:xxxx:xxxx:xxxx:xxxx (redacted)`;
+    const [head, tail] = ip.split('::');
+    const hp = head ? head.split(':').filter(Boolean) : [];
+    const tp = tail ? tail.split(':').filter(Boolean) : [];
+    const parts = [...hp, ...Array(Math.max(0, 8 - hp.length - tp.length)).fill('0'), ...tp];
+    return `${parts[0] ?? '0'}:${parts[1] ?? '0'}:xxxx:xxxx:xxxx:xxxx (redacted)`;
   }
   return ip;
 }
@@ -47,7 +54,7 @@ export function buildReport({ generatedAt, coverTraffic, tunnelSetupMs, ips, byp
   const report = {
     generatedAt, coverTraffic, tunnelSetupMs,
     part1_flows: FLOW_REGISTRY,
-    part2_sourceIp: ips ? { direct: redactIp(ips.direct), mixnetExit: isIP(String(ips.mixnetExit ?? '')) ? ips.mixnetExit : null,
+    part2_sourceIp: ips ? { direct: redactIp(ips.direct), mixnetExit: isIP(String(ips.mixnetExit ?? '')) ? (ips.different === true ? ips.mixnetExit : redactIp(ips.mixnetExit)) : null,
       different: typeof ips.different === 'boolean' ? ips.different : null,
       note: 'Direct IP redacted in public copies. Different is computed before redaction (null = not measured / cannot prove from redacted copy). Redaction does not alter the evidence hash-chain or anchored roots.' }
       : { direct: null, mixnetExit: null, different: null, note: 'not measured this run' },

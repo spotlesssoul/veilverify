@@ -11,7 +11,7 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { raceConfig, candidateEnv, parseCandidateLine, shouldReplace, raceStatus } from './race.mjs';
+import { raceConfig, candidateEnv, parseCandidateLine, shouldReplace, raceStatus, validateProxyRequest, redrawDecision } from './race.mjs';
 
 const PUBLIC_PORT = Number(process.env.PORT ?? 8787);
 if (!Number.isInteger(PUBLIC_PORT) || PUBLIC_PORT < 1 || PUBLIC_PORT > 65535) { console.error('invalid PORT'); process.exit(2); }
@@ -21,6 +21,9 @@ const serverPath = fileURLToPath(new URL('./server.mjs', import.meta.url));
 const state = { round: 0, roundStartedAt: Date.now(), candidates: [], winner: null };
 let nextIndex = 0;
 const roundTimes = [];
+let fastExitTimes = [];
+const allChildren = new Set();
+let staggerTimers = [];
 
 function log(...a) { console.log('[race]', ...a); }
 
@@ -32,13 +35,16 @@ function killCandidate(c, why) {
   setTimeout(() => { try { c.child.kill('SIGKILL'); } catch {} }, 3000).unref?.();
 }
 
-function spawnCandidate() {
+function spawnCandidate(round = state.round) {
+  if (round !== state.round || state.winner) return null;
+  if (state.candidates.filter((c) => !c.dead).length >= cfg.candidates) return null;
   const index = nextIndex++;
   const child = spawn(process.execPath, [serverPath], {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: candidateEnv(process.env, index, cfg, state.round),
   });
-  const c = { index, child, startedAt: Date.now(), phase: 'starting', gateway: null, port: null, ready: false, dead: false };
+  const c = { index, child, round, startedAt: Date.now(), phase: 'starting', gateway: null, port: null, ready: false, dead: false };
+  allChildren.add(child);
   state.candidates.push(c);
   const onLine = (line) => {
     if (!line.trim()) return;
@@ -56,6 +62,7 @@ function spawnCandidate() {
     stream.on('data', (d) => { buf += d; const lines = buf.split(/\r?\n/); buf = lines.pop(); lines.forEach(onLine); });
   }
   child.on('exit', (code) => {
+    allChildren.delete(child);
     const wasWinner = state.winner === c;
     c.dead = true;
     state.candidates = state.candidates.filter((x) => x !== c);
@@ -65,9 +72,13 @@ function spawnCandidate() {
       log(`winner exited code=${code}; starting fresh race round`);
       startRound();
     } else if (!state.winner) {
-      // Candidate died/timed out mid-race: redraw immediately (warm retry).
-      log(`candidate ${index} exited code=${code} phase=${c.phase}; redrawing`);
-      spawnCandidate();
+      // Redraw with backoff/circuit on fast exits: a deterministic crash
+      // must not spawn-exit in a tight loop (friend audit Medium).
+      const d = redrawDecision(fastExitTimes, Date.now(), Date.now() - c.startedAt);
+      fastExitTimes = d.fastExitTimes;
+      if (d.circuitOpen) { console.error('[race] circuit breaker: >20 fast candidate exits/5min, stopping'); process.exit(1); }
+      log(`candidate ${index} exited code=${code} phase=${c.phase}; redrawing in ${d.delayMs}ms`);
+      const rdRound = c.round; setTimeout(() => { if (!state.winner && rdRound === state.round) spawnCandidate(rdRound); }, d.delayMs).unref?.();
     }
   });
   return c;
@@ -93,7 +104,9 @@ function startRound() {
   for (const c of [...state.candidates]) killCandidate(c, 'new round');
   state.candidates = [];
   log(`round ${state.round}: racing ${cfg.candidates} candidates (budget ${cfg.candidateBudgetMs / 1000}s each, stagger ${cfg.staggerMs}ms) — first ready tunnel wins, no clearnet fallback`);
-  for (let i = 0; i < cfg.candidates; i++) setTimeout(spawnCandidate, i * cfg.staggerMs).unref?.();
+  staggerTimers.forEach(clearTimeout); staggerTimers = [];
+  const r = state.round;
+  for (let i = 0; i < cfg.candidates; i++) { const t = setTimeout(() => spawnCandidate(r), i * cfg.staggerMs); t.unref?.(); staggerTimers.push(t); }
 }
 
 // Replace stalled candidates while racing.
@@ -121,15 +134,21 @@ j.candidates.map(c=>'#'+c.index+' '+c.phase+(c.gateway?' ('+c.gateway+')':'')).j
 </script>`;
 
 const proxy = http.createServer((req, res) => {
+  // Validate ORIGINAL Host/Origin before any rewrite (DNS-rebinding HIGH).
+  const gate = validateProxyRequest(req.headers, PUBLIC_PORT);
+  if (!gate.ok) {
+    res.writeHead(gate.status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ error: gate.error }));
+  }
   const url = new URL(req.url, 'http://127.0.0.1');
   if (url.pathname === '/api/race-status') {
-    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify(raceStatus(state)));
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(JSON.stringify(raceStatus(state, Date.now(), cfg)));
   }
   const winner = state.winner;
   if (!winner?.port) {
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" });
       return res.end(progressHtml);
     }
     res.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -158,7 +177,7 @@ proxy.listen(PUBLIC_PORT, '127.0.0.1', () => {
 
 for (const sig of process.platform === 'win32' ? ['SIGINT', 'SIGBREAK'] : ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
-    for (const c of state.candidates) { try { c.child.kill(sig === 'SIGBREAK' ? 'SIGTERM' : sig); } catch {} }
+    for (const child of allChildren) { try { child.kill(sig === 'SIGBREAK' ? 'SIGTERM' : sig); } catch {} }
     setTimeout(() => process.exit(0), 500);
   });
 }

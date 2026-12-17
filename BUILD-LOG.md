@@ -588,3 +588,22 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   availability the network does not have. Retest on operator Windows
   (fresh draw) required.
 - Tests: 153/153.
+
+## Friend audit 82c5600 fix round (2026-12-18)
+- HIGH closed: supervisor proxy validates original Host (loopback +
+  public port) and Origin/Referer (same-origin http loopback) BEFORE
+  rewriting to winner origin; DNS-rebinding regression tests.
+- Mediums closed: finalized same-height dissent observed (incl. grace
+  window) => REJECTED local + Public Demo, never ignored on later
+  timeout; candidate redraw fast-exit backoff + circuit; redactIp
+  idempotent (no double-redaction loss in routing report); corrupt
+  anchor-state stays blocked until explicit confirmed reset (no silent
+  fresh start on second call); malformed receipt blockNumber =>
+  BROADCAST_UNVERIFIED_RECEIPT, never post-broadcast throw; docs synced
+  (164 tests, browser 15/15, receipt two-provider trust model, JUDGE
+  baseline pinned 82c5600, npm ci); public website CSP meta (script/
+  style hashes, connect-src pinned to 4 RPC hosts, no inline handlers)
+  + XSS harness now covers public site; dashboard snapshot cards derive
+  PROTECTED (measured)/ACTIVE (measured) with declared child-process
+  boundary instead of CHECK SNAPSHOT/UNKNOWN underclaim.
+- Tests: 164/164, browser XSS/CSP 15/15.

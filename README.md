@@ -36,8 +36,8 @@ agents and wallets:
 ## Quick start
 
 ```bash
-npm ci   # Node >=20 required
-npm test            # 153 tests: guard bypass + signature regression, local-server
+npm ci   # Node >=22 required
+npm test            # 164 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)
@@ -120,10 +120,12 @@ Node core + local web UI in one process (browser talks only to loopback):
 
 ## Honest limits
 
-- Testnet transfer/anchor receipt status (CONFIRMED/ANCHORED) is read from a
-  single testnet provider (hash computed locally and receipt hash/from/to
-  verified; value 0 / gas-capped). It is a declared residual, not a
-  multi-provider quorum claim.
+- Testnet transfer/anchor receipt status (CONFIRMED/ANCHORED) requires
+  two distinct testnet endpoints to agree on the receipt identity fields
+  (hash computed locally; hash/from/to/contractAddress verified; value 0 /
+  gas-capped). Single-provider or malformed receipt is
+  BROADCAST_UNVERIFIED_RECEIPT, never a silent confirmation. Residual:
+  both endpoints could share an upstream.
 
 - The RPC provider still sees the queried address, balances, transaction
   contents, and arrival timing. Nym reduces direct linkability between the
@@ -162,7 +164,7 @@ Node core + local web UI in one process (browser talks only to loopback):
   median 6.8s over 3 runs vs 24.3s serial), USDT `balanceOf` storage-slot
   proof VERIFIED via mixnet, tunnel-death recovery drill PASS
   (fail-closed during outage, recycle recovery 24.1s), 36/36 tests at
-  that milestone (suite since grown to 131/131 after four audit rounds).
+  that milestone (suite since grown to 164/164 after repeated audit rounds).
   See `BUILD-LOG.md`.
 
 See `BUILD-LOG.md` for milestone evidence and remaining work.

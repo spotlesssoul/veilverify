@@ -2,7 +2,7 @@
 
 Status per 2026-12-17 dini hari WIB: repo publik dan website sudah live
 (https://github.com/spotlesssoul/veilverify, https://veilverify.vercel.app/,
-commit final-hardening (lihat BUILD-LOG), test 131/131). X thread, video, dan submission
+audited baseline 82c5600 + friend-audit fix round (lihat BUILD-LOG), test 164/164, browser XSS/CSP 15/15). X thread, video, dan submission
 HackQuest BELUM diterbitkan — menunggu persetujuan eksplisit operator per item.
 Menunggu audit ulang teman operator sebelum video.
 Identitas: spotlesssoul. Track: Nym — Network Privacy for Wallets, Apps and
@@ -35,8 +35,8 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
   memutus path evidence); repo publik nanti `spotlesssoul/veilverify`.
 - Logo: `assets/veilverify-logo.png` (perisai teal + centang, sama dengan website/console).
 - Galeri HackQuest 1280x720: `assets/veilverify-gallery-1..4.png (SVG juga di repo; PNG untuk upload HackQuest)`.
-- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 131/131
-  setelah perbaikan dua P0 audit teman + audit lanjutan 12 temuan).
+- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 164/164
+  setelah perbaikan audit teman berulang, termasuk proxy DNS-rebinding HIGH).
 
 ## 3. Empat link wajib
 
@@ -67,7 +67,7 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 - **Wallet:** connect oleh operator sendiri (klaim hadiah) — jangan dilewati.
 - **Deployment Details:** Ecosystem BNB Smart Chain, Testnet,
   Contract 0xd38eed8dc13ef330405cc69b676ba86f535aebcd (EvidenceAnchor)
-- **Progress During Hackathon:** "Built VeilVerify end-to-end during the hackathon: Nym mixnet transport with fail-closed egress guard, tiered response-integrity verifier (multi-provider, header agreement, eth_getProof vs stateRoot, BEP-20 storage-slot proofs), Attack Simulation, hash-chained evidence anchored on BSC testnet, 4-part routing report from real runs, 131 automated tests."
+- **Progress During Hackathon:** "Built VeilVerify end-to-end during the hackathon: Nym mixnet transport with fail-closed egress guard, tiered response-integrity verifier (multi-provider, header agreement, eth_getProof vs stateRoot, BEP-20 storage-slot proofs), Attack Simulation, hash-chained evidence anchored on BSC testnet, 4-part routing report from real runs, 164 automated tests."
 - **Fundraising Status:** "No fundraising. Independent hackathon project."
 - **Prize Track:** Nym — Network Privacy for Wallets, Apps and Agents
 

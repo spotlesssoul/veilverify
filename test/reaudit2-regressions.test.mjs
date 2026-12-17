@@ -134,7 +134,7 @@ test('wording: submission §4 qualified, receipt residual declared, corrupt UI p
   assert.match(sub, /Route privacy \(Local Console\)/);
   assert.match(sub, /Public\s+Demo is explicitly NOT mixnet/);
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  assert.match(readme, /single testnet provider/);
+  assert.match(readme, /two distinct testnet endpoints/);
   const pub = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(pub, /Recovered from corrupt local state/);
   const anchor = readFileSync(new URL('../src/anchor.mjs', import.meta.url), 'utf8');

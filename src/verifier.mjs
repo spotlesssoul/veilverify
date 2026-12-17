@@ -296,7 +296,7 @@ async function rpcTimed(rpcFn, url, method, params, timeoutMs, label) {
  * one finalized block apart get one short retry round to converge;
  * disagreement after that is UNVERIFIED, not a coin flip.
  */
-export async function fetchFinalizedQuorum(rpcFn, providers, timeoutMs) {
+export async function fetchFinalizedQuorum(rpcFn, providers, timeoutMs, graceMs = 1500) {
   const distinct = [...new Map((providers ?? []).map((p) => [p.name, p])).values()];
   if (distinct.length < 2) return null;
   for (let round = 0; round < 2; round++) {
@@ -313,6 +313,7 @@ export async function fetchFinalizedQuorum(rpcFn, providers, timeoutMs) {
         }, () => {})
         .finally(() => { done++; });
     });
+    let quorumAt = null;
     while (done < distinct.length) {
       const byTuple = new Map();
       for (const x of settled) {
@@ -320,9 +321,23 @@ export async function fetchFinalizedQuorum(rpcFn, providers, timeoutMs) {
         if (!byTuple.has(key)) byTuple.set(key, []);
         byTuple.get(key).push(x);
       }
-      for (const group of byTuple.values()) {
-        if (new Set(group.map((x) => x.provider)).size >= 2) {
-          const g = group[0];
+      const groups = [...byTuple.values()].filter((g) => new Set(g.map((x) => x.provider)).size >= 2)
+        .sort((a, b) => (BigInt(b[0].height) > BigInt(a[0].height) ? 1 : -1)); // freshest finalized tuple wins
+      // Observed same-height dissent is never ignored (friend audit
+      // Medium): a 2-2 finalized split must not become VERIFIED merely
+      // because the dissenters later time out at fixed height.
+      for (const g of groups) {
+        const dissent = settled.filter((x) => x.height === g[0].height
+          && (x.hash !== g[0].hash || x.stateRoot !== g[0].stateRoot));
+        if (dissent.length) return { dissent: dissent.map((x) => x.provider),
+          height: g[0].height, providers: [...new Set(g.map((x) => x.provider))] };
+      }
+      if (groups.length) {
+        if (quorumAt === null) quorumAt = Date.now();
+        // Short grace window so a dissenting finalized header arriving
+        // just after quorum is observed, not raced past.
+        if (Date.now() - quorumAt >= graceMs) {
+          const group = groups[0]; const g = group[0];
           return { height: g.height, hash: g.hash, stateRoot: g.stateRoot,
             providers: [...new Set(group.map((x) => x.provider))],
             provider: [...new Set(group.map((x) => x.provider))].join('+'),
@@ -341,6 +356,10 @@ export async function fetchFinalizedQuorum(rpcFn, providers, timeoutMs) {
     }
     for (const group of byTuple.values()) {
       if (new Set(group.map((x) => x.provider)).size >= 2) {
+        const dissent = settled.filter((x) => x.height === group[0].height
+          && (x.hash !== group[0].hash || x.stateRoot !== group[0].stateRoot));
+        if (dissent.length) return { dissent: dissent.map((x) => x.provider),
+          height: group[0].height, providers: [...new Set(group.map((x) => x.provider))] };
         const g = group[0];
         return { height: g.height, hash: g.hash, stateRoot: g.stateRoot,
           providers: [...new Set(group.map((x) => x.provider))],
@@ -495,6 +514,7 @@ export async function verifyBalanceLive({ rpcFn, rpcBatchFn = null, providers, p
   proofTimeoutMs = PROOF_TIMEOUT_MS, proofRetries = PROOF_RETRIES }) {
   const t0 = Date.now();
   const fin = await fetchFinalizedQuorum(rpcFn, providers, headerTimeoutMs);
+  if (fin?.dissent) return { status: Status.REJECTED, tier: 2, blockHeight: fin.height, reasons: [`finalized header DISAGREEMENT at height ${fin.height}: ${fin.dissent.join(', ')} reported a different hash/stateRoot than quorum ${fin.providers.join('+')} — fork or lying provider, observed dissent is never ignored`], ms: Date.now() - t0 };
   if (!fin) return { status: Status.UNVERIFIED, tier: 0, reasons: ['finalized quorum not reached: >=2 distinct providers must agree on finalized number+hash+stateRoot — UNVERIFIED, no single-provider fallback'], ms: Date.now() - t0 };
   const height = fin.height;
   const tHeight = Date.now();
@@ -630,6 +650,7 @@ export async function verifyTokenBalanceLive({ rpcFn, rpcBatchFn = null, provide
   const slot = deriveMappingSlot(holder, slotIndex); // validates holder+slot pre-network
   encodeBalanceOf(holder); // validate encoder pre-network (result recomputed below)
   const fin = await fetchFinalizedQuorum(rpcFn, providers, headerTimeoutMs);
+  if (fin?.dissent) return { status: Status.REJECTED, tier: 2, token, holder, slot, blockHeight: fin.height, reasons: [`finalized header DISAGREEMENT at height ${fin.height}: ${fin.dissent.join(', ')} reported a different hash/stateRoot than quorum ${fin.providers.join('+')} — fork or lying provider, observed dissent is never ignored`], ms: Date.now() - t0 };
   if (!fin) return { status: Status.UNVERIFIED, tier: 0, token, holder, slot, reasons: ['finalized quorum not reached: >=2 distinct providers must agree on finalized number+hash+stateRoot — UNVERIFIED, no single-provider fallback'], ms: Date.now() - t0 };
   const height = fin.height;
   const tHeight = Date.now();

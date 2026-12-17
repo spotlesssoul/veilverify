@@ -55,7 +55,7 @@ async function handle(req, res) {
       if (url.pathname === '/api/attack') return send(res, 200, await app.runAttackSimulation(body.address));
       if (url.pathname.startsWith('/api/attack/')) return send(res, 200, await app.runAttackVariant(url.pathname.split('/')[3], body.address));
       if (url.pathname === '/api/transfer' || url.pathname === '/api/anchor') { if (spendBusy) return send(res, 409, { error: 'spend action already in progress' }); spendBusy = true; try { return send(res, 200, url.pathname === '/api/transfer' ? await app.runTransfer() : await app.anchorEvidence()); } finally { spendBusy = false; } }
-      if (url.pathname === '/api/anchor/reset') { if (body.confirm !== 'RESET_ANCHOR_STATE') return send(res, 400, { error: 'explicit confirm required' }); return send(res, 200, app.resetAnchorState()); }
+      if (url.pathname === '/api/anchor/reset') { if (body.confirm !== 'RESET_ANCHOR_STATE') return send(res, 400, { error: 'explicit confirm required' }); if (spendBusy) return send(res, 409, { error: 'spend action already in progress' }); spendBusy = true; try { return send(res, 200, app.resetAnchorState()); } finally { spendBusy = false; } }
       if (url.pathname === '/api/ips') return send(res, 200, await app.measureIps());
       if (url.pathname === '/api/recycle') { send(res, 200, { recycling: true }); setTimeout(() => process.exit(75), 100); return; }
       // Recovery drill (loopback only): kill tunnel, prove fail-closed, recycle.

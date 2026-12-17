@@ -52,7 +52,8 @@
   "part2_sourceIp": {
     "direct": "104.29.xxx.xxx (redacted)",
     "mixnetExit": "185.254.197.118",
-    "note": "Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots."
+    "note": "Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots.",
+    "different": true
   },
   "part3_bypass": {
     "generatedAt": "2026-12-16T19:26:56.896Z",

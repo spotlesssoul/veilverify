@@ -86,10 +86,12 @@ export async function anchorRoot(rootHex, count) {
   if (balance === 0n) return { status: 'BLOCKED_FUNDING', address: account.address,
     blocker: `send >=0.01 tBNB to ${account.address}` };
   const state = anchorState();
-  if (state.corrupt) { // never overwrite corrupt state / lose old anchor list silently
-    const q = quarantineCorruptState();
-    return { status: 'BLOCKED_CORRUPT_STATE', recoveredFromCorrupt: q ? q.split(/[\\/]/).pop() : null,
-      blocker: 'anchor-state.json was corrupt and quarantined; restore it or explicitly start fresh before anchoring' };
+  if (state.corrupt) { // never overwrite/quarantine here: a second call
+    // must stay blocked until the operator explicitly resets (friend
+    // audit Medium — quarantining on first call made the next call
+    // silently start fresh and deploy a new contract).
+    return { status: 'BLOCKED_CORRUPT_STATE', recoveredFromCorrupt: null,
+      blocker: 'anchor-state.json is corrupt; restore it or explicitly reset via the confirmed reset action before anchoring' };
   }
   if (!state.deployed) {
     const dep = await sendTx(account, { data: artifact.bytecode, gas: 600000n });
@@ -104,8 +106,8 @@ export async function anchorRoot(rootHex, count) {
   const root = rootHex.startsWith('0x') ? rootHex : '0x' + rootHex;
   const data = encodeFunctionData({ abi: artifact.abi, functionName: 'anchor', args: [root, BigInt(count)] });
   const sent = await sendTx(account, { to: state.deployed.address, data, gas: 120000n });
-  const status = !sent.receipt ? 'BROADCAST_NO_RECEIPT_YET' : sent.receipt.status !== '0x1' ? 'FAILED_REVERTED' : sent.receiptVerified ? 'ANCHORED' : 'BROADCAST_UNVERIFIED_RECEIPT';
-  const entry = { root, count, anchorer: account.address, txHash: sent.hash, blockNumber: sent.receipt ? Number(BigInt(sent.receipt.blockNumber)) : null,
+  const status = !sent.receipt ? 'BROADCAST_NO_RECEIPT_YET' : sent.receiptVerified && sent.receipt.status === '0x1' ? 'ANCHORED' : sent.receiptVerified && sent.receipt.status === '0x0' ? 'FAILED_REVERTED' : 'BROADCAST_UNVERIFIED_RECEIPT';
+  const entry = { root, count, anchorer: account.address, txHash: sent.hash, blockNumber: sent.receiptVerified ? Number(BigInt(sent.receipt.blockNumber)) : null, // malformed receipt => null + BROADCAST_UNVERIFIED, never throw post-broadcast
     contract: state.deployed.address, ts: new Date().toISOString(), status };
   if (status === 'ANCHORED') state.anchors.push(entry);
   saveState(state);

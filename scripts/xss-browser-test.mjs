@@ -96,6 +96,7 @@ const NONCE = makeCspNonce();
 const indexHtml = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   .replace('__VEILVERIFY_SESSION_TOKEN__', TOKEN)
   .replaceAll('__VEILVERIFY_CSP_NONCE__', NONCE);
+const siteHtml = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const app = http.createServer((req, res) => {
   const send = (code, body, type = 'application/json') => {
     res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store',
@@ -105,6 +106,11 @@ const app = http.createServer((req, res) => {
   };
   const d = mockData(mode === 'evil');
   if (req.url === '/') return send(200, indexHtml, 'text/html; charset=utf-8');
+  if (req.url === '/site') { // public website: its own CSP meta, no header CSP
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
+    return res.end(siteHtml);
+  }
   if (req.url === '/logo.svg') return send(200, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'image/svg+xml');
   if (req.url === '/api/status') return send(200, d.status);
   if (req.url === '/api/evidence') return send(200, d.evidence);
@@ -178,6 +184,22 @@ mode = 'clean';
 const cleanText = await runPass('clean fixture');
 check('clean fixture: valid verdict renders', /VERIFIED/.test(cleanText));
 check('clean fixture: dashboard renders status cards', /Routing Status/.test(cleanText));
+
+// Public website pass (friend audit Medium: harness covered only the
+// Local Console). Site CSP is a meta policy with script/style hashes.
+externalHits = 0;
+await call('Page.navigate', { url: BASE + '/site' });
+await new Promise((r) => setTimeout(r, 2000));
+const siteText = await evaluate('document.body.innerText.slice(0,6000)');
+check('public site: dashboard renders under CSP meta', /Routing Status/.test(siteText) && /PROTECTED \(measured\)/.test(siteText));
+check('public site: CSP meta present, no unsafe-inline script', await evaluate(
+  `(()=>{const m=document.querySelector('meta[http-equiv="Content-Security-Policy"]');return !!m&&!/script-src[^;]*unsafe-inline/.test(m.content)})()`));
+await evaluate(`document.querySelector('[data-attack="fake"][data-out="dashOut"]').click()`);
+await new Promise((r) => setTimeout(r, 800));
+check('public site: delegated attack button works, REJECTED', /REJECTED/.test(
+  await evaluate(`document.getElementById('dashOut').innerText`)));
+check('public site: no payload executed JS', (await evaluate('window.__xssExecuted')) === false);
+check('public site: zero external requests', externalHits === 0, `hits=${externalHits}`);
 
 ws.close(); proc.kill(); app.close(); ext.close();
 const failed = checks.filter(([, ok]) => !ok);

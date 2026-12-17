@@ -1,6 +1,6 @@
 # VeilVerify — Judge Testing Package
 
-Frozen commit: `current main` · Website: https://veilverify.vercel.app/ · Repo: https://github.com/spotlesssoul/veilverify
+Audited baseline: `82c5600` (friend-audit fix round on top; verify `git rev-parse HEAD` against repo main) · Website: https://veilverify.vercel.app/ · Repo: https://github.com/spotlesssoul/veilverify
 
 VeilVerify is a privacy-preserving RPC security layer for BNB Chain. The public website is the demonstration layer (measured-evidence snapshot + Public Demo live direct-RPC verification + browser proof simulation). The local Node console is the operational path (live Nym mixnet transport, egress guard, live RPC verification). Public Demo accepts a wallet address (direct browser RPC, NOT mixnet); Local Console accepts the same input live via mixnet. No account or login.
 
@@ -14,9 +14,9 @@ VeilVerify is a privacy-preserving RPC security layer for BNB Chain. The public 
 ## B. Repository tests (independent, ~5 minutes)
 ```bash
 git clone https://github.com/spotlesssoul/veilverify && cd veilverify
-npm install
-npm test            # 131/131 expected
-npm run test:browser # 10/10 XSS/CSP expected
+npm ci
+npm test            # 164/164 expected
+npm run test:browser # 15/15 XSS/CSP expected (Local Console + public website)
 npm run verify-evidence
 ```
 Inspect `src/guard.mjs` (egress guard), `src/verifier.mjs` (finalized quorum, proof validation), `src/server-security.mjs` (local API), and `test/` regression suites including guard signatures, finalized quorum FQ-A–E, and browser XSS.
