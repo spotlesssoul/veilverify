@@ -110,6 +110,21 @@ button:disabled{opacity:.45;cursor:wait}
 .stale-note{border:1px solid #b45309;background:#2a1503;color:#fde68a;border-radius:10px;padding:10px 14px;margin:0 0 12px;line-height:1.5}
 button:disabled{cursor:not-allowed}button[aria-busy="true"]{cursor:wait}
 @media(max-width:760px){.top{gap:10px}.live{order:3;width:100%}.export{flex:1 1 150px;padding:10px 12px}.testnet{white-space:normal}.head h2{font-size:28px}.pill{white-space:normal}.card .val,.card .sub,.card .snap{margin-left:0}.integrity-body,.brandbanner{flex-wrap:wrap}.evgrid{grid-template-columns:1fr}.meta{margin-left:0;border-left:0;padding-left:0}.merkle{min-width:0}.brandbanner img{margin-left:0}.modal{padding:12px}.modal .box{max-height:calc(100dvh - 24px);padding:20px}.nav button{font-size:16px;padding:10px 12px}.guestmenu{width:min(300px,calc(100vw - 32px))}}
+
+/* visual re-audit 2458d15: sidebar children must never flex-shrink/clip;
+   the sidebar scrolls instead. Empty verdict bars never render. */
+.side>*{flex:0 0 auto}
+.atkout:empty{display:none!important}
+pre:empty{display:none!important}
+@media(max-height:920px) and (min-width:761px){
+ .side{padding-top:16px}
+ .brand{padding-bottom:14px}.brand img{width:44px;height:44px}
+ .nav button{padding:9px 16px;font-size:17px}
+ .net{margin-top:14px;padding-top:12px;gap:12px}
+ .protected{margin-top:14px;padding:16px}
+ .ver{margin-top:10px;padding-top:10px}
+}
+@media(max-width:760px){.guestmenu{position:fixed;left:16px;right:16px;top:76px;width:auto;max-width:none}}
 </style></head><body>
 <div class="app">
 <aside class="side">
@@ -194,7 +209,7 @@ const gm=$('#guestMenu'),gb=$('#guestBtn');
 gb.onclick=e=>{e.stopPropagation();const open=gm.classList.toggle('hidden');gb.setAttribute('aria-expanded',String(!open))};
 document.addEventListener('click',e=>{if(!gm.contains(e.target)){gm.classList.add('hidden');gb.setAttribute('aria-expanded','false')}});
 $('#gmExport').onclick=()=>{gm.classList.add('hidden');exportReport()};
-$('#gmClear').onclick=()=>{try{localStorage.clear();sessionStorage.clear()}catch(e){}walletAddr='';tokenAddr='';integrityVerdict=null;attackVerdict=null;lastAttackKind=null;drillOutput=null;dashOutput=null;panelOutputs={};['walletInput','tokenInput','walletInputAtk'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});const d=document.getElementById('dashOut');if(d){d.innerHTML='';d.className='atkout'}['integrityOut','attackOut','flowsOut','anchorOut'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='';el.hidden=true}});const vp=document.getElementById('verdictPanel');if(vp)vp.innerHTML='<p class="note">Session cleared — inputs and this-session verdict removed.</p>';const ap=document.getElementById('attackPanel');if(ap)ap.innerHTML='<p class="note">NOT RUN — no simulation run yet this session.</p>';gm.classList.add('hidden');gb.setAttribute('aria-expanded','false');if(status&&report)renderAll(true);toast('✓ Session cleared — inputs and this-session verdicts removed (recorded evidence unchanged)')};
+$('#gmClear').onclick=()=>{try{localStorage.clear();sessionStorage.clear()}catch(e){}walletAddr='';tokenAddr='';integrityVerdict=null;attackVerdict=null;lastAttackKind=null;drillOutput=null;dashOutput=null;panelOutputs={};['walletInput','tokenInput','walletInputAtk'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});const d=document.getElementById('dashOut');if(d){d.innerHTML='';d.className='atkout';d.style.display='none'}['integrityOut','attackOut','flowsOut','anchorOut'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='';el.hidden=true}});const vp=document.getElementById('verdictPanel');if(vp)vp.innerHTML='<p class="note">Session cleared — inputs and this-session verdict removed.</p>';const ap=document.getElementById('attackPanel');if(ap)ap.innerHTML='<p class="note">NOT RUN — no simulation run yet this session.</p>';gm.classList.add('hidden');gb.setAttribute('aria-expanded','false');if(status&&report)renderAll(true);toast('✓ Session cleared — inputs and this-session verdicts removed (recorded evidence unchanged)')};
 let lastFocus=null;
 function openPrivacy(){lastFocus=gb;gm.classList.add('hidden');gb.setAttribute('aria-expanded','false');$('#privacyModal').classList.remove('hidden');$('#privacyClose').focus()}
 function closePrivacy(){const m=$('#privacyModal');if(m.classList.contains('hidden'))return;m.classList.add('hidden');if(lastFocus&&lastFocus.focus)lastFocus.focus()}

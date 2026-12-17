@@ -37,7 +37,7 @@ agents and wallets:
 
 ```bash
 npm ci   # Node >=20 required
-npm test            # 134 tests: guard bypass + signature regression, local-server
+npm test            # 142 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)

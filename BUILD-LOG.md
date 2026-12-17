@@ -512,3 +512,18 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   no timeout (gateway hang = starting forever) -> TUNNEL_SETUP_TIMEOUT_MS
   default 180s, supervisor recycle on timeout.
 - Tests: 134/134, browser XSS 10/10.
+
+## Visual re-audit fix round (2458d15 defects, 2026-12-17)
+- Sidebar Protected card clipped at 1910x877 with no scroll (site + local):
+  flex-column children shrank below content (`.protected` overflow:hidden
+  zeroes its flex min-height) instead of the sidebar scrolling. Fix:
+  `.side>*{flex:0 0 auto}` + compact sidebar spacing at max-height 920px;
+  sidebar scrolls when content still exceeds the viewport.
+- Empty amber verdict bars after Clear session, persisting on reload:
+  clear emptied innerHTML but left inline `display:block` on `.atkout`.
+  Fix: clear sets `display:none`; `.atkout:empty`/`pre:empty` never render.
+- Deep visual audit (Chromium harness `scripts/visual-regression.mjs`,
+  84/84): 7 viewport sizes incl. 125%/150% zoom equivalents, all 5 pages,
+  modal/menu/Escape, clear+reload both interfaces. Extra defect found and
+  fixed same round: guest menu off-screen at mobile width -> fixed sheet.
+- Tests: 142/142, browser XSS 10/10, visual regression 84/84.

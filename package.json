@@ -14,7 +14,8 @@
     "compile": "node scripts/compile.mjs",
     "drill": "node scripts/recovery-drill.mjs",
     "find-token-slot": "node scripts/find-token-slot.mjs",
-    "test:browser": "node scripts/xss-browser-test.mjs"
+    "test:browser": "node scripts/xss-browser-test.mjs",
+    "test:visual": "node scripts/visual-regression.mjs"
   },
   "dependencies": {
     "@ethereumjs/mpt": "^10.1.3",
