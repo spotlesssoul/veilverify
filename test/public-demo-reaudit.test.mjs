@@ -9,7 +9,7 @@ import { keccak256 } from 'viem';
 const HEADER = { number: '0x10', hash: '0x' + 'ab'.repeat(32), stateRoot: '0x' + 'cd'.repeat(32) };
 const FORK = { number: '0x10', hash: '0x' + 'ef'.repeat(32), stateRoot: '0x' + '12'.repeat(32) };
 
-function harness({ forkNames = [], absent = false, claim = '0x0' } = {}) {
+function harness({ forkNames = [], absent = false, absentSlot = false, claim = '0x0' } = {}) {
   const site = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   const code = site.slice(site.indexOf('const PUB_PROVIDERS='), site.indexOf('\nshow(viewOf['));
   const elements = {};
@@ -22,7 +22,7 @@ function harness({ forkNames = [], absent = false, claim = '0x0' } = {}) {
       result = req.params[0] === 'finalized' ? HEADER : (isFork ? FORK : HEADER);
     } else if (req.method === 'eth_call') result = '0x' + BigInt(claim).toString(16).padStart(64,'0');
     else if (req.method === 'eth_getBalance') result = claim;
-    else if (req.method === 'eth_getProof') result = { address: req.params[0], balance: '0x0', nonce: '0x0', codeHash: '0x'+'11'.repeat(32), storageHash: '0x'+'22'.repeat(32), accountProof: ['0x00'], storageProof: [{ key: req.params[1]?.[0], proof: ['0x00'], value: '0x0' }] };
+    else if (req.method === 'eth_getProof') result = { address: req.params[0], balance: '0x0', nonce: '0x0', codeHash: '0x97a48aa4c129657440dafdacd4c836389734d28cc4a0ca7403e68da660a74a59', storageHash: '0x'+'22'.repeat(32), accountProof: ['0x00'], storageProof: [{ key: req.params[1]?.[0], proof: ['0x00'], value: '0x0' }] };
     else throw new Error(req.method);
     return { ok: true, headers: { get: () => null }, text: async () => JSON.stringify({ jsonrpc: '2.0', id: 1, result }) };
   };
@@ -34,8 +34,8 @@ function harness({ forkNames = [], absent = false, claim = '0x0' } = {}) {
     hb: (h) => { h = h.replace(/^0x/, ''); const a = []; for (let i = 0; i < h.length; i += 2) a.push(parseInt(h.substr(i, 2), 16)); return a; },
     keccak: (bytes) => Buffer.from(keccak256(Uint8Array.from(bytes)).slice(2), 'hex'),
     verifyProof: () => absent ? { ok: true, absent: true, value: [] } : { ok: true, value: 'acct' },
-    verifyProofKey: () => absent ? { ok: true, absent: true, value: [] } : { ok: true, value: 'slot' },
-    rlp: (b) => [[[], [0], Buffer.alloc(32, 7), Buffer.alloc(32, 9)], b.length],
+    verifyProofKey: () => (absent || absentSlot) ? { ok: true, absent: true, value: [] } : { ok: true, value: 'slot' },
+    rlp: (b) => [[[], [], Array(32).fill(0x22), [...Buffer.from('97a48aa4c129657440dafdacd4c836389734d28cc4a0ca7403e68da660a74a59','hex')]], 4],
   });
   vm.runInContext(code + '\n;globalThis.__run = runPublicVerify;', ctx);
   return { run: ctx.__run, el };
@@ -59,7 +59,7 @@ test('public demo: absence proof native => VERIFIED proven 0', async () => {
   assert.match(h.el('pubOut').innerHTML, /absence proof/);
 });
 test('public demo: absence proof token slot => VERIFIED proven 0, no liar claim', async () => {
-  const h = harness({ absent: true, claim: '0x0' });
+  const h = harness({ absentSlot: true, claim: '0x0' });
   h.el('pubWallet').value = '0x52908400098527886E0F7030069857D2E4169EE7';
   await h.run('token');
   assert.match(h.el('pubOut').innerHTML, /VERIFIED tier 3/);

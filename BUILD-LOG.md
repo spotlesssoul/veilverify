@@ -465,3 +465,30 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   unverified (registry 403 in build env; operator npm install reported
   2 high — details pending).
 - Tests: 119/119, browser XSS 10/10.
+
+## BEP-20 token-path fix round (live defect at d94b254, 2026-12-17)
+- Root causes: Public Demo PUB_SLOTS WBNB key hand-lowercased with a typo
+  (…baebb2… vs …baebf2…) so WBNB in any case was "unknown slot"; and
+  eth_getProof slot derivation padded the 0x-prefixed holder to 66 chars
+  then sliced 2, leaving an 'x' nibble -> NaN byte -> BigInt(NaN) throw
+  on every token run incl. default USDT. Old harness masked NaN via
+  Uint8Array.from stub keccak; regression harness now uses real site
+  keccak/hb/hexOf.
+- Fix: slot-map keys derived from checksummed constants (both
+  interfaces), single pubMappingSlot derivation reused for request /
+  context / verification, hb/hexOf reject non-hex/non-byte input.
+- Deep token audit both interfaces, Mediums fixed same round: token
+  account absence => UNVERIFIED (slot absence still proves 0), pinned
+  USDT/WBNB codeHash (mismatch => UNVERIFIED, not liar accusation),
+  proof metadata bound to proven account/storage values, duplicate
+  storage entries rejected, canonical height, stale run does not
+  disclose wallet/token in claim/proof requests, failed claims
+  disclosed, base-units wording, named proof provider; local:
+  malformed header types no longer crash quorum collection, stale
+  verdict cleared on error, verdict panel shows token/holder/slot,
+  unknown-token verdict shape + evidence parity, non-string address /
+  non-object body rejected, deriveMappingSlot input validation.
+- Residuals: no eth_chainId binding (hardcoded BSC endpoints trusted),
+  claim counting includes non-quorum providers (disclosed in verdict),
+  extra unconsumed proof nodes ignored, single free proof provider.
+- Tests: 131/131, browser XSS 10/10.

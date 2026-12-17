@@ -38,6 +38,7 @@ async function handle(req, res) {
     const pre = validateRequest({ method: req.method, pathname: url.pathname, headers: req.headers, body: { confirm: true }, token: SESSION_TOKEN });
     if (!pre.ok) return send(res, pre.status, { error: pre.error });
     const body = req.method === 'POST' ? await readBody(req) : {};
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'JSON body must be an object' });
     const verdict = validateRequest({ method: req.method, pathname: url.pathname, headers: req.headers, body, token: SESSION_TOKEN });
     if (!verdict.ok) return send(res, verdict.status, { error: verdict.error });
     if (url.pathname === '/') return send(res, 200, indexHtml, 'text/html; charset=utf-8');

@@ -55,3 +55,11 @@ export const PROOF_RETRIES = Number(process.env.PROOF_RETRIES ?? 1);
 // claim-vs-proven only when claims agree with each other — re-run the
 // finder script if a token upgrades.
 export const TOKEN_BALANCE_SLOT = { [USDT.toLowerCase()]: 1, [WBNB.toLowerCase()]: 3 };
+// Pinned code identity for the known-slot assumption (fixture-captured
+// 2026-12-17). Mismatch (upgrade/layout change) => UNVERIFIED, never a
+// lying-provider accusation against honest eth_call claims.
+export const TOKEN_CODE_HASH = {
+  [USDT.toLowerCase()]: '0x97a48aa4c129657440dafdacd4c836389734d28cc4a0ca7403e68da660a74a59',
+  [WBNB.toLowerCase()]: '0xb7d84205eaaf83ce7b3940c6beaad6d22790255e34a9a2b486aa8cdfff118fe6',
+};
+export const EMPTY_CODE_HASH = '0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470';

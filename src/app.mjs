@@ -13,7 +13,7 @@ import { flowMainnetRead, flowPancakeQuote, flowTestnetTransfer, testnetWalletSt
 import { buildReport, reportMarkdown, median, p95, redactIp } from './report.mjs';
 import { anchorRoot, anchorState, resetCorruptAnchorState } from './anchor.mjs';
 import { DEFAULT_POLICY, checkTransfer } from './policy.mjs';
-import { PROVIDERS, PROOF_PROVIDER, WBNB, USDT, BURN, TOKEN_BALANCE_SLOT, IP_ECHO, DATA_DIR } from './config.mjs';
+import { PROVIDERS, PROOF_PROVIDER, WBNB, USDT, BURN, TOKEN_BALANCE_SLOT, TOKEN_CODE_HASH, IP_ECHO, DATA_DIR } from './config.mjs';
 import { parseAddress } from './address.mjs';
 
 export const evidence = new EvidenceChain();
@@ -115,9 +115,15 @@ export async function runTokenIntegrity(tokenInput, holderInput, manipulate = nu
   const token = parseAddress(tokenInput, USDT, 'token contract address');
   const holder = parseAddress(holderInput, BURN, 'wallet address');
   const slotIndex = TOKEN_BALANCE_SLOT[token.toLowerCase()];
-  if (slotIndex == null) return { status: 'UNVERIFIED', reasons: [`balanceOf slot index unknown for ${token}; run scripts/find-token-slot.mjs`] };
+  if (slotIndex == null) {
+    const v = { status: 'UNVERIFIED', tier: 0, token, holder, ms: 0,
+      reasons: [`balanceOf slot index unknown for ${token} (known: USDT, WBNB); no network request sent`] };
+    const rec = logEvidence('token-integrity-verify', 'eth_getProof+eth_call', v,
+      { status: v.status, tier: v.tier, reasons: v.reasons, token, slotIndex: null });
+    return { ...v, evidenceSeq: rec.seq, evidenceHash: rec.hash };
+  }
   const v = await verifyTokenBalanceLive({ rpcFn, rpcBatchFn, providers: PROVIDERS, proofProvider: PROOF_PROVIDER,
-    token, holder, slotIndex, manipulate,
+    token, holder, slotIndex, manipulate, expectedCodeHash: TOKEN_CODE_HASH[token.toLowerCase()],
     encodeBalanceOf: (h) => encodeFunctionData({ abi: ERC20_ABI, functionName: 'balanceOf', args: [h] }),
     decodeBalanceOf: (data) => decodeFunctionResult({ abi: ERC20_ABI, functionName: 'balanceOf', data }) });
   pushSample('token-integrity-verify', v.ms);

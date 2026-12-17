@@ -371,8 +371,12 @@ export function validateProofContext(data, { address, storageKeys = [], height }
   }
   if (!Array.isArray(data.storageProof)) return { ok: false, reason: 'storageProof missing' };
   for (const key of storageKeys) {
-    const entry = data.storageProof.find((e) => typeof e?.key === 'string' && e.key.toLowerCase() === key.toLowerCase());
-    if (!entry) return { ok: false, reason: 'storageProof missing requested slot' };
+    const norm = (k) => typeof k === 'string' && /^0x[0-9a-fA-F]{1,64}$/.test(k)
+      ? '0x' + k.slice(2).toLowerCase().padStart(64, '0') : null;
+    const entries = data.storageProof.filter((e) => norm(e?.key) === norm(key));
+    if (!entries.length) return { ok: false, reason: 'storageProof missing requested slot' };
+    if (entries.length > 1) return { ok: false, reason: 'duplicate storageProof entries for requested slot' };
+    const entry = entries[0];
     if (!isQuantity(entry.value) || !Array.isArray(entry.proof) || !entry.proof.every(isHexData)) {
       return { ok: false, reason: 'storageProof entry malformed' };
     }
@@ -467,9 +471,9 @@ async function collectWithQuorum(pairPromises, providers, proofPromise, { maxWai
   let quorumAt = null;
   while (Date.now() - start < maxWaitMs) {
     const pairs = settled.filter(Boolean);
-    const goodHeaders = pairs.map((x) => x.header).filter((h) => h.hash && h.stateRoot
+    const goodHeaders = pairs.map((x) => x.header).filter((h) => isHex64(h.hash) && isHex64(h.stateRoot)
       && (!finalizedTuple || (isQuantity(h.number) && normQ(h.number) === normQ(finalizedTuple.height)
-        && h.hash.toLowerCase() === finalizedTuple.hash && h.stateRoot.toLowerCase() === finalizedTuple.stateRoot)));
+        && h.hash.toLowerCase() === finalizedTuple.hash.toLowerCase() && h.stateRoot.toLowerCase() === finalizedTuple.stateRoot.toLowerCase())));
     const roots = new Set(goodHeaders.map((h) => h.stateRoot.toLowerCase()));
     const goodClaims = pairs.map((x) => x.claim).filter((c) => c.balanceWei != null);
     const quorum = proofFetch && goodHeaders.length >= 2 && goodClaims.length >= 2;
@@ -532,9 +536,12 @@ export async function verifyBalanceLive({ rpcFn, rpcBatchFn = null, providers, p
 
 /** balanceOf mapping slot: keccak256(abi.encode(holder, slotIndex)). */
 export function deriveMappingSlot(holder, slotIndex) {
+  if (!isAddress(holder)) throw new Error('deriveMappingSlot: holder must be a 20-byte address');
+  const idx = typeof slotIndex === 'bigint' ? slotIndex : (Number.isSafeInteger(slotIndex) ? BigInt(slotIndex) : null);
+  if (idx === null || idx < 0n || idx >= 2n ** 256n) throw new Error('deriveMappingSlot: slotIndex must be an integer in [0, 2^256)');
   const enc = new Uint8Array(64);
   enc.set(hexToBytes(holder), 12);
-  let v = BigInt(slotIndex);
+  let v = idx;
   for (let i = 63; i >= 32 && v > 0n; i--) { enc[i] = Number(v & 0xffn); v >>= 8n; }
   return keccak256(enc);
 }
@@ -544,7 +551,7 @@ export function deriveMappingSlot(holder, slotIndex) {
  * plus: token account proof vs agreed stateRoot yields the proven
  * storageRoot; the balanceOf slot proof must verify against THAT root.
  */
-export function judgeTokenIntegrity({ blockHeight, headers, claims, proof, provenAccount, provenSlot, finalizedTuple = null }) {
+export function judgeTokenIntegrity({ blockHeight, headers, claims, proof, provenAccount, provenSlot, finalizedTuple = null, expectedCodeHash = null }) {
   if (!isQuantity(blockHeight)) return { status: Status.UNVERIFIED, tier: 0,
     reasons: ['invalid block height (not a JSON-RPC quantity) — refusing to judge'] };
   if (finalizedTuple != null && !isFinalizedTuple(finalizedTuple)) {
@@ -582,13 +589,19 @@ export function judgeTokenIntegrity({ blockHeight, headers, claims, proof, prove
     return { status: Status.REJECTED, tier: 3, blockHeight,
       reasons: [...reasons, `token account proof INVALID against agreed stateRoot: ${provenAccount.reason}`] };
   }
+  if (provenAccount.absence) return { status: Status.UNVERIFIED, tier: 2, blockHeight,
+    reasons: [...reasons, 'token contract account absent at agreed stateRoot — balanceOf cannot be proven 0 for a nonexistent contract'] };
+  if (expectedCodeHash && provenAccount.codeHash?.toLowerCase() !== expectedCodeHash.toLowerCase()) {
+    return { status: Status.UNVERIFIED, tier: 2, blockHeight,
+      reasons: [...reasons, `token codeHash ${provenAccount.codeHash} != pinned known-token code identity — known-slot assumption unsafe (possible upgrade)`] };
+  }
   if (!provenSlot?.ok) {
     if (!provenSlot || provenSlot.incomplete || proofIncomplete(provenSlot.reason)) return { status: Status.UNVERIFIED, tier: 2, blockHeight,
       reasons: [...reasons, `balanceOf slot proof incomplete/unavailable: ${provenSlot?.reason ?? 'missing'} — UNVERIFIED`] };
     return { status: Status.REJECTED, tier: 3, blockHeight,
       reasons: [...reasons, `balanceOf slot proof INVALID against proven storageRoot: ${provenSlot?.reason ?? 'missing'}`] };
   }
-  reasons.push('T3 account+storage proofs verified locally (stateRoot -> storageRoot -> balanceOf slot)');
+  reasons.push(provenSlot.absence ? 'T3 account proof (pinned codeHash) + valid slot absence proof verified locally -> balanceOf 0' : 'T3 account+storage proofs verified locally (stateRoot -> storageRoot -> balanceOf slot; known-slot + pinned codeHash)');
   const liars = goodClaims.filter((c) => BigInt(c.balanceWei).toString() !== provenSlot.provenValueWei);
   if (liars.length) {
     return { status: Status.REJECTED, tier: 3, blockHeight, provenBalanceWei: provenSlot.provenValueWei,
@@ -609,11 +622,13 @@ export function judgeTokenIntegrity({ blockHeight, headers, claims, proof, prove
  * free of ABI dependencies (app passes viem helpers).
  */
 export async function verifyTokenBalanceLive({ rpcFn, rpcBatchFn = null, providers, proofProvider, token, holder, slotIndex,
-  encodeBalanceOf, decodeBalanceOf, manipulate = null,
+  encodeBalanceOf, decodeBalanceOf, manipulate = null, expectedCodeHash = null,
   headerTimeoutMs = HEADER_TIMEOUT_MS, claimTimeoutMs = CLAIM_TIMEOUT_MS,
   proofTimeoutMs = PROOF_TIMEOUT_MS, proofRetries = PROOF_RETRIES }) {
   const t0 = Date.now();
-  const slot = deriveMappingSlot(holder, slotIndex);
+  if (!isAddress(token)) throw new Error('verifyTokenBalanceLive: token must be a 20-byte address');
+  const slot = deriveMappingSlot(holder, slotIndex); // validates holder+slot pre-network
+  encodeBalanceOf(holder); // validate encoder pre-network (result recomputed below)
   const fin = await fetchFinalizedQuorum(rpcFn, providers, headerTimeoutMs);
   if (!fin) return { status: Status.UNVERIFIED, tier: 0, token, holder, slot, reasons: ['finalized quorum not reached: >=2 distinct providers must agree on finalized number+hash+stateRoot — UNVERIFIED, no single-provider fallback'], ms: Date.now() - t0 };
   const height = fin.height;
@@ -631,15 +646,25 @@ export async function verifyTokenBalanceLive({ rpcFn, rpcBatchFn = null, provide
   const agreedRoot = fin.stateRoot;
   if (proofData) {
     provenAccount = await verifyAccountProof(agreedRoot, token, proofData);
-    if (provenAccount.ok && provenAccount.absence) {
-      // Token account proven absent => balanceOf is 0 (parity Public Demo).
-      provenSlot = { ok: true, provenValue: '0x0', provenValueWei: '0', absence: true };
-    } else if (provenAccount.ok) {
-      const entry = proofData.storageProof?.find((s) => s.key?.toLowerCase() === slot.toLowerCase());
+    if (provenAccount.ok && !provenAccount.absence) {
+      // Bind untrusted proof metadata to proven account fields.
+      const metaOk = BigInt(proofData.nonce) === BigInt(provenAccount.nonce)
+        && BigInt(proofData.balance) === BigInt(provenAccount.balanceWei)
+        && proofData.storageHash.toLowerCase() === provenAccount.storageRoot.toLowerCase()
+        && proofData.codeHash.toLowerCase() === provenAccount.codeHash.toLowerCase();
+      if (!metaOk) provenAccount = { ok: false, incomplete: true, reason: 'proof metadata inconsistent with proven account fields' };
+    }
+    if (provenAccount.ok && !provenAccount.absence) {
+      const norm = (k) => typeof k === 'string' && /^0x[0-9a-fA-F]{1,64}$/.test(k)
+        ? '0x' + k.slice(2).toLowerCase().padStart(64, '0') : null;
+      const entry = proofData.storageProof?.find((s) => norm(s.key) === norm(slot));
       provenSlot = await verifyStorageProof(provenAccount.storageRoot, slot, entry);
+      if (provenSlot?.ok && entry && BigInt(entry.value) !== BigInt(provenSlot.provenValueWei)) {
+        provenSlot = { ok: false, incomplete: true, reason: 'storageProof value metadata inconsistent with proven slot value' };
+      }
     }
   }
-  const verdict = judgeTokenIntegrity({ blockHeight: height, headers, claims, proof, provenAccount, provenSlot, finalizedTuple: fin });
+  const verdict = judgeTokenIntegrity({ blockHeight: height, headers, claims, proof, provenAccount, provenSlot, finalizedTuple: fin, expectedCodeHash });
   return { ...verdict, token, holder, slot, slotIndex, finalizedTuple: fin, headers, claims, proof,
     providerRoles: { finalizedHeight: fin.provider, headers: headers.filter((h) => h.hash).map((h) => h.provider),
       claims: claims.filter((c) => c.balanceWei != null).map((c) => c.provider), proof: proofProvider.name },

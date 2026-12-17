@@ -203,7 +203,7 @@ async function post(path,outId,panelId,extra){
  try{
   const j=await (await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify(CONFIRM_PATHS.has(path)?{confirm:true,...(extra||{})}:(extra||{}))})).json();
   const outText=JSON.stringify(j,null,2);
-  if(j.status&&j.reasons)lastVerdict=j;
+  if(panelId){lastVerdict=(j.status&&j.reasons)?j:{status:'UNVERIFIED',tier:0,ms:0,reasons:['run failed: '+(j.error||'unexpected response')+' — previous verdict cleared, not a current result']};}
   await loadData();renderAll();
   const out2=outId?document.getElementById(outId):null; if(out2){out2.hidden=false;out2.textContent=outText;}
   return j;
@@ -217,7 +217,8 @@ function verdictHtml(j){
  <table><tr><th>Block hash</th><td class="mono">${esc(headers[0]?.hash??'not fetched')}</td></tr>
  <tr><th>State root</th><td class="mono">${esc(headers[0]?.stateRoot??'not fetched')}</td></tr>
  <tr><th>Providers</th><td>${headers.length} headers · ${claims.filter(c=>c.balanceWei!=null).length} claims${j.proof?` · proof ${j.proof.error?'unavailable':(num(j.proof.nodes)+' nodes')}`:''}</td></tr>
- <tr><th>Proven balance</th><td class="mono">${j.provenBalanceWei?esc(j.provenBalanceWei)+' wei':'—'}</td></tr></table>
+ ${j.token?`<tr><th>Token / holder</th><td class="mono">${esc(j.token)} · holder ${esc(j.holder??'—')} · slot ${esc(j.slotIndex??'unknown')}</td></tr>`:j.address?`<tr><th>Address</th><td class="mono">${esc(j.address)}</td></tr>`:''}
+ <tr><th>Proven balance</th><td class="mono">${j.provenBalanceWei!=null?esc(j.provenBalanceWei)+(j.token?' raw token units':' wei'):'—'}</td></tr></table>
  <ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(j.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
 }
 function lastIntegrityRecord(){const recs=(evidence?.records||[]).filter(r=>r.integrity?.status);return recs.length?recs[recs.length-1]:null}

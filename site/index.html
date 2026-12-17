@@ -299,7 +299,7 @@ $('#view-attack').innerHTML=`<h2>Attack Simulation</h2><p class="sub">● Simula
 <button onclick="runAttack('fork','atkOut')">Forked Header</button>
 <button onclick="runAttack('tunnel','atkOut')">Tunnel Failure</button></div>
 <div class="atkout" id="atkOut"></div>
-<p class="note">Falsify us: feed your own manipulated provider, flip a proof byte, or present a fork header. If the verifier still accepts, our claim fails. Tamper cases ship in the repo test suite with real proof fixtures (119 tests).</p></div>`;
+<p class="note">Falsify us: feed your own manipulated provider, flip a proof byte, or present a fork header. If the verifier still accepts, our claim fails. Tamper cases ship in the repo test suite with real proof fixtures (131 tests).</p></div>`;
 
 /* keccak-256 + RLP + MPT verify (same logic as repo verifier) */
 const RC=[0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
@@ -315,8 +315,8 @@ for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y+5*((2*x+3*y)%5)]=rot(st[x+5*y],RR[x]
 for(let x=0;x<5;x++)for(let y=0;y<5;y++)st[x+5*y]=B[x+5*y]^((~B[(x+1)%5+5*y])&B[(x+2)%5+5*y])&M64;
 st[0]^=RC[rnd];}}
 const out=[];for(let i=0;i<32;i++)out.push(Number((st[(i/8)|0]>>BigInt(8*(i%8)))&255n));return out}
-const hexOf=b=>b.map(x=>x.toString(16).padStart(2,'0')).join('');
-const hb=h=>{h=h.replace(/^0x/,'');const a=[];for(let i=0;i<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return a};
+const hexOf=b=>b.map(x=>{if(!Number.isInteger(x)||x<0||x>255)throw new Error('invalid byte in hex encoding');return x.toString(16).padStart(2,'0')}).join('');
+const hb=h=>{h=String(h).replace(/^0x/,'');if(h.length%2||/[^0-9a-fA-F]/.test(h))throw new Error('invalid hex bytes');const a=[];for(let i=0;i<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return a};
 function rlp(b,p=0){if(p>=b.length)throw new Error('rlp out of bounds');const c=b[p];
 if(c<0x80)return[b.slice(p,p+1),p+1];
 const lenOf=(ll,off)=>{if(off+ll>b.length)throw new Error('rlp length out of bounds');if(b[off]===0)throw new Error('rlp non-canonical length');const l=parseInt(hexOf(b.slice(off,off+ll)),16);if(l<56)throw new Error('rlp long form for short payload');return l};
@@ -365,7 +365,13 @@ function runAttack(kind,outId){const out=document.getElementById(outId);out.styl
 /* Public Demo live verification: direct browser RPC, NOT mixnet.
    Quorum/proof rules aligned with repo verifier (finalized-tuple bound); no fixture substitution. */
 const PUB_PROVIDERS=[['dataseed','https://bsc-dataseed.bnbchain.org'],['publicnode','https://bsc-rpc.publicnode.com'],['blastapi','https://bsc-mainnet.public.blastapi.io'],['48club','https://rpc-bsc.48.club']];
-const PUB_SLOTS={'0x55d398326f99059ff775485246999027b3197955':1,'0xbb4cdb9cbd36b01bd1cbaebb2de08d9173bc095c':3};
+const PUB_USDT='0x55d398326f99059fF775485246999027B3197955',PUB_WBNB='0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',PUB_BURN='0x000000000000000000000000000000000000dEaD';
+const PUB_SLOTS={[PUB_USDT.toLowerCase()]:1,[PUB_WBNB.toLowerCase()]:3}; // keys derived, never hand-lowercased (typo regression)
+const PUB_PROOF_PROVIDER=PUB_PROVIDERS.find(([n])=>n==='blastapi');
+const PUB_CODEHASH={[PUB_USDT.toLowerCase()]:'0x97a48aa4c129657440dafdacd4c836389734d28cc4a0ca7403e68da660a74a59',[PUB_WBNB.toLowerCase()]:'0xb7d84205eaaf83ce7b3940c6beaad6d22790255e34a9a2b486aa8cdfff118fe6'};
+const PUB_EMPTY_CODEHASH='0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470',PUB_EMPTY_TRIE='0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421';
+const pubNormKey=k=>typeof k==='string'&&/^0x[0-9a-fA-F]{1,64}$/.test(k)?'0x'+k.slice(2).toLowerCase().padStart(64,'0'):null;
+function pubMappingSlot(address,slot){return keccak([...hb(address.slice(2).toLowerCase().padStart(64,'0')),...hb(BigInt(slot).toString(16).padStart(64,'0'))])}
 function parsePubAddress(input,fallback,label){
  const raw=(!input||!input.trim())?fallback:input.trim();
  if(!/^0x[0-9a-fA-F]{40}$/.test(raw))throw new Error('invalid '+label+': expected 0x + 40 hex characters');
@@ -393,8 +399,10 @@ function pubProofContext(proof,address,slotKey){ // parity with local validatePr
  if(!/^0x[0-9a-fA-F]{64}$/.test(proof.codeHash||'')||!/^0x[0-9a-fA-F]{64}$/.test(proof.storageHash||''))return 'proof codeHash/storageHash malformed';
  if(!Array.isArray(proof.accountProof)||!proof.accountProof.every(x=>typeof x==='string'&&/^0x([0-9a-fA-F]{2})*$/.test(x)))return 'accountProof is not an array of hex nodes';
  if(!Array.isArray(proof.storageProof))return 'storageProof missing';
- if(slotKey){const e=proof.storageProof.find(x=>x&&typeof x.key==='string'&&x.key.toLowerCase()===slotKey);
-  if(!e)return 'storageProof missing requested slot';
+ if(slotKey){const es=proof.storageProof.filter(x=>x&&pubNormKey(x.key)===slotKey);
+  if(!es.length)return 'storageProof missing requested slot';
+  if(es.length>1)return 'duplicate storageProof entries for requested slot';
+  const e=es[0];
   if(!QTY.test(e.value||'')||!Array.isArray(e.proof)||!e.proof.every(x=>typeof x==='string'&&/^0x([0-9a-fA-F]{2})*$/.test(x)))return 'storageProof entry malformed';}
  return null;}
 async function runPublicVerify(kind){
@@ -405,9 +413,9 @@ async function runPublicVerify(kind){
  const t0=performance.now();
  try{
   const wEl=document.getElementById(kind==='fake'?'pubWalletAtk':'pubWallet');
-  const address=parsePubAddress(wEl?wEl.value:'',kind==='token'?'0x000000000000000000000000000000000000dEaD':'0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c','wallet address');
-  const token=kind==='token'?parsePubAddress((document.getElementById('pubToken')||{}).value,'0x55d398326f99059fF775485246999027B3197955','token contract address'):null;
-  if(kind==='token'&&PUB_SLOTS[token.toLowerCase()]==null){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — balanceOf slot index unknown for token '+esc(token)+' (known: USDT, WBNB). No fixture substitution, no network request sent.';return}
+  const address=parsePubAddress(wEl?wEl.value:'',kind==='token'?PUB_BURN:PUB_WBNB,'wallet address');
+  const token=kind==='token'?parsePubAddress((document.getElementById('pubToken')||{}).value,PUB_USDT,'token contract address'):null;
+  if(kind==='token'&&PUB_SLOTS[token.toLowerCase()]==null){out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — balanceOf slot index unknown for token '+esc(token)+' (supported: USDT '+PUB_USDT+', WBNB '+PUB_WBNB+'). No fixture substitution, no network request sent.';return}
   out.className='atkout unverified';out.innerHTML='● Public Demo (direct browser RPC, NOT mixnet) — querying providers for '+esc(address)+'…';
   const validTuple=h=>h&&QTY.test(h.number||'')&&/^0x[0-9a-fA-F]{64}$/.test(h.hash||'')&&/^0x[0-9a-fA-F]{64}$/.test(h.stateRoot||'');
   let finQuorum=null;
@@ -429,32 +437,44 @@ async function runPublicVerify(kind){
   if(dissent.length){if(stale())return;out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — header disagreement at fixed height '+esc(fixedHeight)+': '+dissent.map(d=>esc(d.name)).join(', ')+' reported a different hash/stateRoot than the agreed finalized tuple ('+finQuorum.map(q=>esc(q.name)).join('+')+') — fork or lying provider. Fixed-height quorum is bound to the finalized tuple; disagreement → REJECT, same rule as Local Console.';return}
   if(!quorum||quorum.length<2){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — fewer than two fixed-height headers match the agreed finalized tuple, no single-provider fallback, no fixture substitution.';return}
   const qk=finKey;
-  const head=quorum[0].h,height=head.number,stateRoot=head.stateRoot;
+  const head=quorum[0].h,height=fixedHeight,stateRoot=head.stateRoot;
+  if(stale())return; // superseded run must not disclose wallet/token in claim/proof requests
   let proven,claims=[],proofNote='',slot=null;
   if(kind==='token'){
    slot=PUB_SLOTS[token.toLowerCase()];
    if(slot==null){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — balanceOf slot index unknown for token '+esc(token)+' (known: USDT, WBNB). No fixture substitution.';return}
    const data='0x70a08231'+address.slice(2).toLowerCase().padStart(64,'0');
    claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:claimWord(await pubRpc(url,'eth_call',[{to:token,data},height]))})));
-   const proof=await pubRpc(PUB_PROVIDERS[2][1],'eth_getProof',[token,['0x'+hexOf(keccak([...hb(address.toLowerCase().padStart(66,'0').slice(2)),...hb(BigInt(slot).toString(16).padStart(64,'0'))]))],height]).catch(e=>null);
-   if(!proof||!proof.accountProof||!proof.accountProof.length){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider (60s browser timeout; timeout ≠ proof wrong); never silent trust, no fixture substitution.';return}
-   const ctxErr=pubProofContext(proof,token,'0x'+hexOf(keccak([...hb(address.slice(2).toLowerCase().padStart(64,'0')),...hb(BigInt(slot).toString(16).padStart(64,'0'))])));
+   const slotKeyBytes=pubMappingSlot(address,slot),slotKeyHex='0x'+hexOf(slotKeyBytes);
+   if(stale())return;let proofErr=null;const proof=await pubRpc(PUB_PROOF_PROVIDER[1],'eth_getProof',[token,[slotKeyHex],height]).catch(e=>{proofErr=e;return null});
+   if(!proof||!proof.accountProof||!proof.accountProof.length){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider '+PUB_PROOF_PROVIDER[0]+(proofErr?': '+esc(String(proofErr.message||proofErr).slice(0,120)):' (empty accountProof)')+' (60s browser timeout; timeout ≠ proof wrong); never silent trust, no fixture substitution.';return}
+   const ctxErr=pubProofContext(proof,token,null);
    if(ctxErr){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed proof context: '+esc(ctxErr)+' (not a lying-provider accusation).';return}
    const acctR=verifyProof(stateRoot,token,proof.accountProof);
    if(!acctR.ok){if(stale())return;out.className='atkout '+(acctR.reason==='proof exhausted'?'unverified':'rejected');out.innerHTML='<b>'+(acctR.reason==='proof exhausted'?'UNVERIFIED':'REJECTED')+'</b> — token account proof '+(acctR.reason==='proof exhausted'?'incomplete':'INVALID')+' vs agreed stateRoot: '+esc(acctR.reason);return}
-   if(acctR.absent){proven=0n;proofNote='valid absence proof: token account does not exist at agreed stateRoot → balanceOf 0';}
-   else{const acct=rlp(acctR.value)[0];if(!Array.isArray(acct)||acct.length!==4||acct[0].length>32||acct[1].length>32||acct[2].length!==32||acct[3].length!==32){if(stale())return;out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — malformed token account proof fields.';return}const storageRoot='0x'+hexOf(acct[2]);
-   const slotKey0=keccak([...hb(address.slice(2).toLowerCase().padStart(64,'0')),...hb(BigInt(slot).toString(16).padStart(64,'0'))]);
-   const sp=(proof.storageProof||[]).find(e=>e&&e.key&&e.key.toLowerCase()==='0x'+hexOf(slotKey0));
-   if(!sp||!sp.proof||!sp.proof.length){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — storage proof unavailable (60s browser timeout; timeout ≠ proof wrong); never silent trust.';return}
-   const slotKey=keccak([...hb(address.slice(2).toLowerCase().padStart(64,'0')),...hb(BigInt(slot).toString(16).padStart(64,'0'))]);
-   if(!sp.key||sp.key.toLowerCase()!=='0x'+hexOf(slotKey)){if(stale())return;out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — storage proof key mismatch (wrong slot).';return}
-   const sr=verifyProofKey(storageRoot,slotKey,sp.proof);
+   if(acctR.absent){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — token contract account absent at agreed stateRoot; balanceOf cannot be proven 0 for a nonexistent contract.';return}
+   else{const acct=rlp(acctR.value)[0];if(rlp(acctR.value)[1]!==acctR.value.length||!Array.isArray(acct)||acct.length!==4||acct.some(f=>!Array.isArray(f))||acct[0].length>32||acct[1].length>32||acct[2].length!==32||acct[3].length!==32){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed token account proof fields (not a lying-provider accusation).';return}const storageRoot='0x'+hexOf(acct[2]),codeHash='0x'+hexOf(acct[3]);
+   const metaOk=BigInt(proof.nonce)===(acct[0].length?BigInt('0x'+hexOf(acct[0])):0n)&&BigInt(proof.balance)===(acct[1].length?BigInt('0x'+hexOf(acct[1])):0n)&&proof.storageHash.toLowerCase()===storageRoot&&proof.codeHash.toLowerCase()===codeHash;
+   if(!metaOk){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof metadata inconsistent with proven account fields.';return}
+   if(codeHash===PUB_EMPTY_CODEHASH||codeHash!==PUB_CODEHASH[token.toLowerCase()]){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — token codeHash '+esc(codeHash)+' does not match pinned known-token code identity (layout assumption unsafe; possible upgrade).';return}
+   const slotCtxErr=pubProofContext(proof,token,slotKeyHex);
+   if(slotCtxErr){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed proof context: '+esc(slotCtxErr)+'.';return}
+   const sp=(proof.storageProof||[]).find(e=>e&&pubNormKey(e.key)===slotKeyHex);
+   if(!sp){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — storage proof entry missing for requested slot.';return}
+   if(!sp.proof||!sp.proof.length){
+    if(storageRoot===PUB_EMPTY_TRIE&&BigInt(sp.value)===0n){proven=0n;proofNote='empty storage trie at proven storageRoot → balanceOf slot 0 (known-slot + pinned codeHash)';}
+    else{if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — storage proof unavailable (60s browser timeout; timeout ≠ proof wrong); never silent trust.';return}
+   }else{
+   const sr=verifyProofKey(storageRoot,slotKeyBytes,sp.proof);
    if(!sr.ok){if(stale())return;out.className='atkout '+(sr.reason==='proof exhausted'?'unverified':'rejected');out.innerHTML='<b>'+(sr.reason==='proof exhausted'?'UNVERIFIED':'REJECTED')+'</b> — storage proof '+(sr.reason==='proof exhausted'?'incomplete':'INVALID')+': '+esc(sr.reason);return}
-   proven=sr.absent?0n:BigInt('0x'+(hexOf(rlp(sr.value)[0])||'0'));proofNote=sr.absent?'valid absence proof: balanceOf slot empty at agreed stateRoot → 0':'account+storage proof vs stateRoot → storageRoot → balanceOf slot';}
+   const dec=sr.absent?null:rlp(sr.value);
+   if(dec&&(!Array.isArray(dec[0])||dec[0].some(x=>!Number.isInteger(x))||dec[0].length>32||dec[1]!==sr.value.length)){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed storage value encoding (not a lying-provider accusation).';return}
+   proven=sr.absent?0n:BigInt('0x'+(hexOf(dec[0])||'0'));
+   if(BigInt(sp.value)!==proven){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — storageProof value metadata inconsistent with proven slot value.';return}
+   proofNote=sr.absent?'valid absence proof: balanceOf slot empty at agreed stateRoot → 0 (known-slot + pinned codeHash)':'account+storage proof vs stateRoot → storageRoot → balanceOf slot (known-slot + pinned codeHash)';}}
   }else{
    claims=await Promise.allSettled(PUB_PROVIDERS.map(async([name,url])=>({name,v:claimQty(await pubRpc(url,'eth_getBalance',[address,height]))})));
-   const proof=await pubRpc(PUB_PROVIDERS[2][1],'eth_getProof',[address,[],height]).catch(e=>null);
+   if(stale())return;const proof=await pubRpc(PUB_PROOF_PROVIDER[1],'eth_getProof',[address,[],height]).catch(e=>null);
    if(!proof||!proof.accountProof||!proof.accountProof.length){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — proof unavailable from proof provider (60s browser timeout; timeout ≠ proof wrong); never silent trust, no fixture substitution.';return}
    const ctxErr=pubProofContext(proof,address,null);
    if(ctxErr){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — malformed proof context: '+esc(ctxErr)+' (not a lying-provider accusation).';return}
@@ -468,9 +488,11 @@ async function runPublicVerify(kind){
   if(stale())return;
   const matching=okClaims.filter(c=>c.v===proven),lying=okClaims.filter(c=>c.v!==proven);
   const ms=Math.round(performance.now()-t0);
-  if(lying.length){if(stale())return;out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — provider claim ≠ proven balance.<br>Proven: <span class="mono">'+proven+' wei</span><br>'+lying.map(c=>esc(c.name)+' claimed <span class="mono">'+c.v+' wei</span>').join('<br>')+'<br><small>● Public Demo live · block '+esc(height)+' · quorum '+quorum.map(q=>esc(q.name)).join('+')+' · '+proofNote+' · '+ms+' ms · NOT mixnet</small>';return}
+  const unit=kind==='token'?' raw token base units':' wei',subject=kind==='token'?esc(token===PUB_USDT?'USDT':token===PUB_WBNB?'WBNB':'token')+' '+esc(token)+' holder '+esc(address)+' slot '+slot:'address '+esc(address);
+  const failedClaims=claims.filter(c=>c.status!=='fulfilled').length;
+  if(lying.length){if(stale())return;out.className='atkout rejected';out.innerHTML='<b>REJECTED</b> — provider claim ≠ proven balance for '+subject+'.<br>Proven: <span class="mono">'+proven+unit+'</span><br>'+lying.map(c=>esc(c.name)+' claimed <span class="mono">'+c.v+unit+'</span>').join('<br>')+'<br><small>● Public Demo live · block '+BigInt(height).toString()+' · quorum '+quorum.map(q=>esc(q.name)).join('+')+' · proof '+PUB_PROOF_PROVIDER[0]+' · '+proofNote+' · '+ms+' ms · NOT mixnet</small>';return}
   if(matching.length<2){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — fewer than two provider claims match the proven balance.';return}
-  out.className='atkout verified';out.innerHTML='<b>VERIFIED tier 3</b> — '+(kind==='token'?'BEP-20 balanceOf':'native BNB balance')+' for <span class="mono">'+esc(address)+'</span><br>Proven balance: <span class="mono">'+proven+' wei</span><br><small>● Public Demo live · block '+esc(height)+' · finalized quorum '+finQuorum.map(q=>esc(q.name)).join('+')+' · fixed-height matching '+quorum.map(q=>esc(q.name)).join('+')+' · tuple '+esc(finH.hash.slice(0,10))+'/'+esc(finH.stateRoot.slice(0,10))+' · matching claims '+matching.map(c=>esc(c.name)).join('+')+(kind==='token'?' · token '+esc(token)+' slot '+slot:'')+' · block '+BigInt(height).toString()+' · '+proofNote+' · '+ms+' ms · NOT mixnet, provider saw your IP</small>';
+  out.className='atkout verified';out.innerHTML='<b>VERIFIED tier 3</b> — '+(kind==='token'?'BEP-20 balanceOf':'native BNB balance')+' for <span class="mono">'+esc(address)+'</span>'+(kind==='token'?' · '+subject:'')+'<br>Proven balance: <span class="mono">'+proven+unit+'</span><br><small>● Public Demo live · finalized quorum '+finQuorum.map(q=>esc(q.name)).join('+')+' · fixed-height matching '+quorum.map(q=>esc(q.name)).join('+')+' · tuple '+esc(finH.hash.slice(0,10))+'/'+esc(finH.stateRoot.slice(0,10))+' · matching claims '+matching.map(c=>esc(c.name)).join('+')+(failedClaims?' · '+failedClaims+' claim(s) failed/malformed (disclosed, not counted)':'')+' · proof '+PUB_PROOF_PROVIDER[0]+' · block '+BigInt(height).toString()+' · '+proofNote+' · '+ms+' ms · NOT mixnet, provider saw your IP</small>';
  }catch(e){if(stale())return;out.className='atkout unverified';out.innerHTML='<b>UNVERIFIED</b> — '+esc(e.message||e)+' (validated before network where applicable; no fixture substitution)'}
 }
 
