@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-16T18:22:15.621Z",
   "declaredClearnet": true,
-  "directIp": "104.29.194.55",
+  "directIp": "104.29.xxx.xxx (redacted)",
   "latency": {
     "mainnet-read": [
       470,
@@ -39,5 +39,6 @@
       186,
       115
     ]
-  }
+  },
+  "directIpNote": "Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots."
 }

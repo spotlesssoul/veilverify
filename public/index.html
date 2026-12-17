@@ -25,7 +25,7 @@ a{color:#38d6f5;text-decoration:none}button{font:inherit;cursor:pointer}
 /* main */
 .main{flex:1;padding:16px 28px 20px;min-width:0}
 .top{display:flex;align-items:center;gap:18px;margin-bottom:16px}
-.testnet{border:1px solid #1f9d55;color:#3ee07f;background:#06281a;border-radius:9px;padding:8px 18px;font-weight:700;letter-spacing:.6px}
+.testnet{border:1px solid #1f9d55;color:#3ee07f;background:#06281a;border-radius:9px;padding:8px 18px;font-weight:700;letter-spacing:.6px}.testnet.snapshot{border-color:#64748b;color:#cbd5e1;background:#111c2b}
 .top .sp{flex:1}.live{color:#c7d6e8;font-size:17px}.live i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2ee66b;margin-right:9px;box-shadow:0 0 9px #2ee66b}
 .export{background:#0a1c30;border:1px solid #1d4568;color:#e8f1fb;border-radius:10px;padding:11px 20px;font-size:16px}
 .avatar{width:44px;height:44px;border-radius:50%;border:1px solid #1d4568;background:#0a1c30;display:grid;place-items:center;font-size:20px;color:#9db4cc}
@@ -65,7 +65,7 @@ a{color:#38d6f5;text-decoration:none}button{font:inherit;cursor:pointer}
 .atkbtns button,.runbtn{background:#0a1c30;border:1px solid #2a4a6b;color:#dbeafe;border-radius:10px;padding:11px 20px;font-size:16px}
 .atkbtns button:hover,.runbtn:hover{border-color:#7c5cff}
 .runbtn{margin-left:auto;border-color:#7c5cff;color:#c4b5fd}
-.atkout{margin-top:16px;border:1px solid #92600a;background:#1c1002;color:#fde68a;border-radius:10px;padding:14px 18px;display:none;line-height:1.55}
+.atkout{margin-top:16px;border:1px solid #92600a;background:#1c1002;color:#fde68a;border-radius:10px;padding:14px 18px;display:none;line-height:1.55}.atkout.verified{border-color:#1f9d55;background:#052416;color:#bbf7d0}.atkout.rejected{border-color:#b91c1c;background:#2a0a0a;color:#fecaca}.atkout.unverified{border-color:#b45309;background:#2a1503;color:#fde68a}
 .brandbanner{display:flex;gap:22px;align-items:center;background:radial-gradient(400px 180px at 85% 50%,#063b3b,transparent),linear-gradient(160deg,#081a2e,#04101f);overflow:hidden}
 .brandbanner .bigcheck{width:88px;height:88px;font-size:44px}.brandbanner h3{font-size:31px}.brandbanner p{color:#c7d6e8;margin-top:5px}
 .brandbanner img{margin-left:auto;width:120px;height:120px;border-radius:24px;opacity:.95}
@@ -117,7 +117,7 @@ button:disabled{opacity:.45;cursor:wait}
  <div class="ver" id="ver">v0.1.0-beta · local console (loopback)</div>
 </aside>
 <main class="main">
- <div class="top"><span class="testnet">✓ TESTNET</span><span class="sp"></span>
+ <div class="top"><span class="testnet" id="pageBadge">● LIVE LOCAL CONSOLE</span><span class="sp"></span>
  <span class="live">UTC clock · <span id="clock"></span></span>
  <button class="export" id="exportBtn">⇩ Export Report</button>
  <button class="export" id="exportMdBtn">⇩ Routing Report (.md)</button>
@@ -153,7 +153,10 @@ const navItems=[['dashboard','⌂','Dashboard'],['routing','◎','Private Routin
 $('#nav').innerHTML=navItems.map(([id,ic,t])=>`<button data-v="${id}" class="${id==='dashboard'?'on':''}"><span class="ic">${ic}</span>${t}</button>`).join('');
 const hashOf={dashboard:'dashboard',routing:'private-routing',integrity:'response-integrity',evidence:'evidence-center',attack:'attack-simulation'};
 const viewOf=Object.fromEntries(Object.entries(hashOf).map(([k,v])=>[v,k]));
-function show(v){view=v;navItems.forEach(([id])=>$('#view-'+id).classList.toggle('hidden',id!==v));
+function show(v){view=v;const badge=$('#pageBadge');if(badge){
+ badge.textContent=(v==='integrity'||v==='attack')?'● LIVE LOCAL · MAINNET READ · NYM MIXNET':(v==='evidence'?'◐ RECORDED EVIDENCE · TESTNET ANCHOR':'● LIVE LOCAL CONSOLE');
+ badge.className='testnet'+(v==='evidence'?' snapshot':'');}
+ navItems.forEach(([id])=>$('#view-'+id).classList.toggle('hidden',id!==v));
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
 function go(v){if(location.hash.slice(1)===hashOf[v])show(v);else location.hash=hashOf[v]}
 window.addEventListener('hashchange',()=>show(viewOf[location.hash.slice(1)]||'dashboard'));
@@ -232,7 +235,7 @@ function renderAll(){
  const integrityCard=lastVerdict?[lastVerdict.status,verdictClass(lastVerdict.status),`tier ${esc(lastVerdict.tier)} · block ${esc(lastVerdict.blockHeight??'—')}`,'live']
   :lr?[lr.integrity.status,verdictClass(lr.integrity.status),`last evidence record #${num(lr.seq)} · ${esc(lr.flow)}`,'rec']
   :['NOT RUN','amber','run a verification','rec'];
- const evCard=lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)}`,'rec']
+ const evCard=lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)} · ${Math.max(0,status.evidence.count-lastA.count)} unanchored`,'rec']
   :['NOT ANCHORED','amber','no anchor recorded','rec'];
  const pol=status.policy;
  const polCard=pol?['ACTIVE','green',`chains ${(pol.allowedChainIds||[]).map(num).join('/')} · max ${num(Number(pol.maxTransferWei)/1e18)} BNB/tx · ${num(pol.methods)} methods · ${num(pol.hosts)} hosts`,'live']
@@ -260,7 +263,7 @@ function renderAll(){
  <div class="grid2">
   <div class="panel"><h3><span class="ic">◎</span>Private Routing<button class="view" data-go="routing">View Details →</button></h3>
    <div class="routing-body">
-    <div class="kv"><small style="margin:0">IP Comparison (recorded)</small><small>Direct IP</small><b>${esc(ip.direct??'not measured')}</b>
+    <div class="kv"><small style="margin:0">IP Comparison (recorded)</small><small>Direct IP (recorded, redacted)</small><b>${esc(ip.direct??'not measured')}</b>
     <small>Mixnet Exit</small><b>${esc(ip.mixnetExit??'not measured')}</b><div class="ok">${ip.direct&&ip.mixnetExit?(ip.direct!==ip.mixnetExit?'✓ In the recorded run, the RPC provider saw the mixnet exit IP, not the direct IP':'✗ Same IP recorded — not hidden'):'NOT RUN — measure the mixnet exit IP in Private Routing'}</div></div>
     <div>${worldMap()}</div>
     <div class="lat"><small>Latency (mainnet read, mixnet, recorded)</small><br><b>${mr?num((mr.mixnetMedian/1000).toFixed(2))+'s':'NOT RUN'}</b>${mr?`<br><br><b style="font-size:19px;color:#fbbf24">observed p95 ${num((mr.mixnetP95/1000).toFixed(2))}s</b> <small>· median above · n=${mr.mixnetSamples.length} samples (small sample — tail estimate, not a stable benchmark)</small>`:''}
@@ -318,7 +321,7 @@ function renderRouting(t,ip,lat,flows){
   <tr><th>Guard</th><td>${t.guard.armed?'armed':'not armed'} · blocked attempts ${num(t.guard.blockedCount)}</td></tr>
   <tr><th>Allowlist</th><td class="mono">${(t.guard.allowHosts||[]).map(esc).join(', ')||'—'}</td></tr>
   <tr><th>Requests</th><td>${num(t.requests?.ok)} ok · ${num(t.requests?.failed)} failed</td></tr>
-  <tr><th>IP comparison (recorded)</th><td>direct ${esc(ip.direct??'not measured')} vs mixnet exit ${esc(ip.mixnetExit??'not measured')}</td></tr></table>
+  <tr><th>IP comparison (recorded)</th><td>direct ${esc(ip.direct??'not measured')} (recorded, redacted) vs mixnet exit ${esc(ip.mixnetExit??'not measured')}</td></tr></table>
   <p class="note">Declared boundary: child processes/native code are outside the in-process guard.</p>
   <div class="actrow"><button class="runbtn actBtn" id="ipsBtn" style="margin:0" ${ready?'':'disabled'}>Measure mixnet exit IP now</button>
   <button class="runbtn actBtn" id="flowsBtn" style="margin:0" ${ready?'':'disabled'}>Run mainnet read + quote</button>
@@ -342,7 +345,7 @@ function renderIntegrity(lr){
   <input class="addrinput" id="walletInput" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false">
   <label class="addrlabel">BEP-20 token contract — balanceOf storage proof (empty = USDT; known slots: USDT, WBNB)</label>
   <input class="addrinput" id="tokenInput" placeholder="0x… token contract address" value="${esc(tokenAddr)}" spellcheck="false">
-  <p class="note">Address stays on this machine; only the evidence root is anchored onchain, never your address. Format + EIP-55 checksum validated before any network request.</p>
+  <p class="note">Address is used by this local process and sent to RPC providers via the mixnet; only the evidence root is anchored onchain and your address is not included in the anchor. Format + EIP-55 checksum validated before any network request.</p>
   <div class="actrow"><button class="runbtn actBtn" id="integrityBtn" style="margin:0" ${ready?'':'disabled'}>Verify native BNB balance</button>
   <button class="runbtn actBtn" id="tokenBtn" style="margin:0" ${ready?'':'disabled'}>Verify BEP-20 balanceOf (storage proof)</button></div>
   <div id="verdictPanel" style="margin-top:16px">${lastVerdict?verdictHtml(lastVerdict):lr?`<div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p style="color:#c7d6e8;margin-top:6px">● Recorded verdict — evidence #${num(lr.seq)} · ${esc(lr.flow)} · ${esc(String(lr.ts).replace('T',' ').slice(0,19))} UTC. Run a fresh verification above for live provider headers, claims, and proof.</p><ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(lr.integrity.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="note">NOT RUN — no verdict yet. Run a verification above.</p>'}</div>
@@ -351,15 +354,15 @@ function renderIntegrity(lr){
 function renderEvidence(anchors,evRecs){
  const evRows=[...evRecs].reverse().slice(0,15).map(e=>`<tr><td>${num(e.seq)}</td><td>${esc(String(e.ts).replace('T',' ').slice(0,19))}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short(e.hash,8)}</td></tr>`).join('');
  const anchorRows=anchors.map(a=>`<tr><td>${num(a.count)}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${esc(a.txHash)}">${short(a.txHash,10)}</a></td><td>${num(a.blockNumber)}</td><td>${esc(String(a.ts||'').replace('T',' ').slice(0,19))}</td></tr>`).join('');
- const dep=status.anchor?.deployed;
- $('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Recorded local hash-chained evidence log; only the root goes onchain — never addresses or payloads. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then check <span class="mono">isAnchored(root)</span> onchain.</p>
+ const dep=status.anchor?.deployed;const lastA=anchors[anchors.length-1];const unanchored=lastA?Math.max(0,status.evidence.count-lastA.count):status.evidence.count;
+ $('#view-evidence').innerHTML=`<h2>Evidence Center</h2><p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then check <span class="mono">isAnchored(root)</span> onchain.</p>
  <div class="stack"><div class="panel"><h3>Anchors on BSC testnet</h3>
  ${dep?`<p style="margin-top:10px">EvidenceAnchor contract <a class="mono" href="https://testnet.bscscan.com/address/${esc(dep.address)}">${esc(dep.address)}</a> · BSC Testnet (chain ${num(dep.chainId)})</p>`:'<p class="note">Anchor contract not deployed in this environment.</p>'}
- <p style="margin-top:10px">Current chain: ${num(status.evidence.count)} records · root <span class="mono">${esc(status.evidence.root)}</span></p>
+ <p style="margin-top:10px">Current chain: ${num(status.evidence.count)} records · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored · root <span class="mono">${esc(status.evidence.root)}</span></p>
  ${anchorRows?`<table><tr><th>Records</th><th>Root</th><th>Anchor tx</th><th>Block</th><th>Time UTC</th></tr>${anchorRows}</table>`:'<p class="note">NOT ANCHORED — no anchor recorded yet.</p>'}
  <div class="actrow"><button class="runbtn actBtn" id="anchorBtn" style="margin:0" ${ready?'':'disabled'}>Anchor current root on BSC testnet (confirm)</button></div>
  <pre id="anchorOut" hidden></pre></div>
- <div class="panel"><h3>Recent evidence records (${num(status.evidence.count)} total)</h3>${evRows?`<table><tr><th>Seq</th><th>Time UTC</th><th>Flow</th><th>Status</th><th>Hash</th></tr>${evRows}</table>`:'<p class="note">NOT RUN — no evidence records yet.</p>'}</div></div>`;
+ <div class="panel"><h3>Recent evidence records (${num(status.evidence.count)} total · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored)</h3><p class="note">${num(unanchored)} newest records are not yet covered by the latest anchor${lastA?` (${num(lastA.count)} records)`:''}.</p>${evRows?`<table><tr><th>Seq</th><th>Time UTC</th><th>Flow</th><th>Status</th><th>Hash</th></tr>${evRows}</table>`:'<p class="note">NOT RUN — no evidence records yet.</p>'}</div></div>`;
 }
 function renderAttack(){
  $('#view-attack').innerHTML=`<h2>Attack Simulation</h2><p class="sub">● Simulated manipulation, ● Live verifier: Fake Balance / Invalid Proof / Forked Header run against live providers through the mixnet with a declared local manipulation; Tunnel Failure kills the real tunnel and must fail closed. A correct system <b class="red">REJECTS</b> manipulated answers.</p>

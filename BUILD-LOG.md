@@ -25,7 +25,7 @@ Verified by actually running (2026-12-17 WIB):
   fabricated root, pruned proof, manipulated claim, header disagreement,
   proof-unavailable → UNVERIFIED), evidence chain tamper/reorder,
   policy, EvidenceAnchor contract on local EVM.
-- `npm run bench` (declared clearnet): direct IP 104.29.194.56;
+- `npm run bench` (declared clearnet): direct IP 104.29.xxx.xxx (redacted);
   latency medians mainnet-read 164ms, quote 121ms, testnet-read 466ms.
 - `npm run demo` (cover traffic ON): tunnel ready 51.6s (other runs
   58.8s, 72.3s, 87.7s); mixnet exit IP 195.35.9.142 ≠ direct;
@@ -411,7 +411,8 @@ Proven critical bug under feature freeze; pushed with operator's approval.
 - CSP nonce, escaping, session token and confirm gates preserved; no verifier/guard/transport logic changed. Tests 87/87, browser XSS 10/10.
 
 ## Wallet address input + cleanup (2026-12-17, limited freeze opening)
-- Local Console and public website share wallet/token input UI. Local = Live via Nym mixnet; public = Public Demo direct browser RPC, explicitly NOT mixnet/Private Routing, provider sees visitor IP. Address format+EIP-55 checksum validated pre-network; chosen address used for native BNB, BEP-20 balanceOf (known slots USDT/WBNB), and Attack Simulation; no silent fixture substitution; no valid proof => UNVERIFIED; address never anchored/logged publicly. No verifier/quorum/proof/evidence-schema change.
+- Local Console and public website share wallet/token input UI. Local = Live via Nym mixnet; public = Public Demo direct browser RPC, explicitly NOT mixnet/Private Routing, provider sees visitor IP. Address format+EIP-55 checksum validated pre-network; chosen address used for native BNB, BEP-20 balanceOf (known slots USDT/WBNB), and Attack Simulation; no silent fixture substitution; no valid proof => UNVERIFIED; address not anchored by the demo; RPC providers receive it and may log it under their own policies. No verifier/quorum/proof/evidence-schema change.
 - Default timeouts raised from operator laptop live test: header/claim 20s->60s, proof 45s->90s.
 - Personal-name scrub in current files (operator/spotlesssoul only).
-- Suite 92/92, browser XSS 10/10.
+- Suite 94/94, browser XSS 10/10.
+- Audit-fix round (browser audit): direct IP redacted in public snapshot/routing report/repo copies with evidence-integrity note; page-specific header badges (Public Demo mainnet/not-mixnet vs measured snapshot vs local live); snapshot dots amber; Protected wording past-tense measured run on public; explicit unanchored evidence count; softened address-logging wording; VERIFIED result green success styling.

@@ -18,9 +18,10 @@ Generated: 2026-12-16T18:59:38.611Z · Cover traffic: ON · Tunnel setup: 31122 
 
 ## 2. Source-IP check
 
-- Direct (clearnet benchmark process): 104.29.194.55
+- Direct (clearnet benchmark process, redacted in public copies): 104.29.xxx.xxx (redacted)
 - Mixnet exit (as seen by echo service): 185.254.197.118
 - Different: **true**
+- Redaction note: Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots.
 
 ## 3. Bypass prevention / detection
 

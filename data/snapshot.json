@@ -53,8 +53,9 @@
       }
     ],
     "part2_sourceIp": {
-      "direct": "104.29.194.55",
-      "mixnetExit": "185.254.197.118"
+      "direct": "104.29.xxx.xxx (redacted)",
+      "mixnetExit": "185.254.197.118",
+      "note": "Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots."
     },
     "part3_bypass": {
       "generatedAt": "2026-12-16T19:26:56.896Z",
@@ -255,7 +256,7 @@
       "Evidence anchoring proves post-anchor tamper-evidence only; not Nym traversal, not gateway honesty."
     ]
   },
-  "routingMarkdown": "# Routing Report — Privacy-Preserving RPC Integrity (BNB Chain via Nym)\n\nGenerated: 2026-12-16T18:59:38.611Z · Cover traffic: ON · Tunnel setup: 31122 ms\n\n## 1. Outbound flows (mixnet vs clearnet, and why)\n\n| Flow | Route | Why |\n|---|---|---|\n| rpc-mainnet-reads | mixnet | wallet-linked reads must not expose user IP to RPC provider |\n| rpc-integrity-headers-claims-proof | mixnet | verification traffic gets same metadata protection |\n| rpc-token-integrity-storage-proof | mixnet | BEP-20 balanceOf slot proof + claims, same metadata protection |\n| pancakeswap-quote | mixnet | trading intent metadata |\n| rpc-testnet-transfer | mixnet | broadcast must not link IP to signing wallet |\n| ip-echo-check | mixnet | measures exit IP as seen by a third party |\n| nym-tunnel-transport | mixnet-transport | gateway/validator connections of the mixnet client itself (guard allowlist) |\n| clearnet-latency-benchmark | clearnet-declared | direct baseline for latency comparison; separate short-lived process, public data only, no wallet address, declared here |\n| local-ui | loopback | browser talks only to 127.0.0.1; all external egress is server-side through guard+mixnet |\n\n## 2. Source-IP check\n\n- Direct (clearnet benchmark process): 104.29.194.55\n- Mixnet exit (as seen by echo service): 185.254.197.118\n- Different: **true**\n\n## 3. Bypass prevention / detection\n\n| Attempt | Result | Server hits |\n|---|---|---|\n| fetch direct (external literal) | BLOCKED | 0 |\n| fetch direct (RPC host) | BLOCKED | 0 |\n| http.get direct (external literal) | BLOCKED | 0 |\n| net.connect(port, externalHost) | BLOCKED | 0 |\n| net.connect({port, host: external}) | BLOCKED | 0 |\n| new net.Socket().connect(port, externalHost) | BLOCKED | 0 |\n| new net.Socket().connect({port, host: external}) | BLOCKED | 0 |\n| tls.connect(port, externalHost) | BLOCKED | 0 |\n| tls.connect({port, host: external}) | BLOCKED | 0 |\n| dns.lookup RPC host | BLOCKED | 0 |\n| dns.resolve4 RPC host | BLOCKED | 0 |\n| dns.promises.lookup RPC host | BLOCKED | 0 |\n| dgram UDP socket | BLOCKED | 0 |\n| WebSocket direct | BLOCKED | 0 |\n| child process curl (DECLARED escape: outside in-process guard) | ESCAPES (declared boundary) | 1 |\n\n## 4. Latency direct vs mixnet (ms, median / observed p95 — small samples, see counts)\n\n| Flow | Direct | Mixnet | Samples (d/m) |\n|---|---|---|---|\n| mainnet-read | 116 / 470 | 2270 / 23073 | 10/8 |\n| pancakeswap-quote | 58 / 95 | 971 / 2767 | 10/8 |\n| testnet-read | 111 / 440 | 1143 / 21251 | 10/8 |\n| integrity-verify | — / — | 10626 / 22616 | 0/4 |\n| token-integrity-verify | — / — | 6813 / 6813 | 0/1 |\n\n## Declared boundaries\n\n- Guard is in-process: child processes, native addons, worker threads with fresh globals, and host OS are outside its reach (declared escape surface).\n- RPC provider still sees queried address, balances, tx contents, and arrival timing. Nym reduces direct IP-to-RPC linkability, but does not eliminate all traffic-correlation risk.\n- Evidence anchoring proves post-anchor tamper-evidence only; not Nym traversal, not gateway honesty.\n\nGuard allowlist (tunnel hosts, frozen at arm): validator.nymtech.net, stake-10.turquoiselab.io\n",
+  "routingMarkdown": "# Routing Report \u2014 Privacy-Preserving RPC Integrity (BNB Chain via Nym)\n\nGenerated: 2026-12-16T18:59:38.611Z \u00b7 Cover traffic: ON \u00b7 Tunnel setup: 31122 ms\n\n## 1. Outbound flows (mixnet vs clearnet, and why)\n\n| Flow | Route | Why |\n|---|---|---|\n| rpc-mainnet-reads | mixnet | wallet-linked reads must not expose user IP to RPC provider |\n| rpc-integrity-headers-claims-proof | mixnet | verification traffic gets same metadata protection |\n| rpc-token-integrity-storage-proof | mixnet | BEP-20 balanceOf slot proof + claims, same metadata protection |\n| pancakeswap-quote | mixnet | trading intent metadata |\n| rpc-testnet-transfer | mixnet | broadcast must not link IP to signing wallet |\n| ip-echo-check | mixnet | measures exit IP as seen by a third party |\n| nym-tunnel-transport | mixnet-transport | gateway/validator connections of the mixnet client itself (guard allowlist) |\n| clearnet-latency-benchmark | clearnet-declared | direct baseline for latency comparison; separate short-lived process, public data only, no wallet address, declared here |\n| local-ui | loopback | browser talks only to 127.0.0.1; all external egress is server-side through guard+mixnet |\n\n## 2. Source-IP check\n\n- Direct (clearnet benchmark process): 104.29.xxx.xxx (redacted)\n- Mixnet exit (as seen by echo service): 185.254.197.118\n- Different: **true**\n- Redaction note: Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots.\n\n## 3. Bypass prevention / detection\n\n| Attempt | Result | Server hits |\n|---|---|---|\n| fetch direct (external literal) | BLOCKED | 0 |\n| fetch direct (RPC host) | BLOCKED | 0 |\n| http.get direct (external literal) | BLOCKED | 0 |\n| net.connect(port, externalHost) | BLOCKED | 0 |\n| net.connect({port, host: external}) | BLOCKED | 0 |\n| new net.Socket().connect(port, externalHost) | BLOCKED | 0 |\n| new net.Socket().connect({port, host: external}) | BLOCKED | 0 |\n| tls.connect(port, externalHost) | BLOCKED | 0 |\n| tls.connect({port, host: external}) | BLOCKED | 0 |\n| dns.lookup RPC host | BLOCKED | 0 |\n| dns.resolve4 RPC host | BLOCKED | 0 |\n| dns.promises.lookup RPC host | BLOCKED | 0 |\n| dgram UDP socket | BLOCKED | 0 |\n| WebSocket direct | BLOCKED | 0 |\n| child process curl (DECLARED escape: outside in-process guard) | ESCAPES (declared boundary) | 1 |\n\n## 4. Latency direct vs mixnet (ms, median / observed p95 \u2014 small samples, see counts)\n\n| Flow | Direct | Mixnet | Samples (d/m) |\n|---|---|---|---|\n| mainnet-read | 116 / 470 | 2270 / 23073 | 10/8 |\n| pancakeswap-quote | 58 / 95 | 971 / 2767 | 10/8 |\n| testnet-read | 111 / 440 | 1143 / 21251 | 10/8 |\n| integrity-verify | \u2014 / \u2014 | 10626 / 22616 | 0/4 |\n| token-integrity-verify | \u2014 / \u2014 | 6813 / 6813 | 0/1 |\n\n## Declared boundaries\n\n- Guard is in-process: child processes, native addons, worker threads with fresh globals, and host OS are outside its reach (declared escape surface).\n- RPC provider still sees queried address, balances, tx contents, and arrival timing. Nym reduces direct IP-to-RPC linkability, but does not eliminate all traffic-correlation risk.\n- Evidence anchoring proves post-anchor tamper-evidence only; not Nym traversal, not gateway honesty.\n\nGuard allowlist (tunnel hosts, frozen at arm): validator.nymtech.net, stake-10.turquoiselab.io\n",
   "anchor": {
     "deployed": {
       "address": "0xd38eed8dc13ef330405cc69b676ba86f535aebcd",
@@ -410,7 +411,7 @@
           "T2 header agreement: 4 providers, identical hash+stateRoot",
           "T1 divergence: providers claim 2 different balances at same height",
           "T3 proof verified locally against agreed stateRoot",
-          "provider publicnode claimed 1561725561595054136850417 wei != proven 1561625561595054136850417 wei — MANIPULATED/FALSE response rejected"
+          "provider publicnode claimed 1561725561595054136850417 wei != proven 1561625561595054136850417 wei \u2014 MANIPULATED/FALSE response rejected"
         ],
         "simulatedManipulation": "publicnode claim +100 BNB (local, declared)"
       },
@@ -645,7 +646,7 @@
           "T2 header agreement: 4 providers, identical hash+stateRoot",
           "T1 divergence: providers claim 2 different balances at same height",
           "T3 proof verified locally against agreed stateRoot",
-          "provider publicnode claimed 1561937327001338196421439 wei != proven 1561837327001338196421439 wei — MANIPULATED/FALSE response rejected"
+          "provider publicnode claimed 1561937327001338196421439 wei != proven 1561837327001338196421439 wei \u2014 MANIPULATED/FALSE response rejected"
         ],
         "simulatedManipulation": "publicnode claim +100 BNB (local, declared)"
       },
@@ -1076,7 +1077,7 @@
           "T2 header agreement: 4 providers, identical hash+stateRoot",
           "T1 divergence: providers claim 2 different balances at same height",
           "T3 proof verified locally against agreed stateRoot",
-          "provider publicnode claimed 1561901218163641020651896 wei != proven 1561801218163641020651896 wei — MANIPULATED/FALSE response rejected"
+          "provider publicnode claimed 1561901218163641020651896 wei != proven 1561801218163641020651896 wei \u2014 MANIPULATED/FALSE response rejected"
         ],
         "simulatedManipulation": "publicnode claim +100 BNB (local, declared)"
       },

@@ -2,7 +2,7 @@
 
 Status per 2026-12-17 dini hari WIB: repo publik dan website sudah live
 (https://github.com/spotlesssoul/veilverify, https://veilverify.vercel.app/,
-commit final-hardening (lihat BUILD-LOG), test 92/92). X thread, video, dan submission
+commit final-hardening (lihat BUILD-LOG), test 94/94). X thread, video, dan submission
 HackQuest BELUM diterbitkan — menunggu persetujuan eksplisit operator per item.
 Menunggu audit ulang teman operator sebelum video.
 Identitas: spotlesssoul. Track: Nym — Network Privacy for Wallets, Apps and
@@ -36,7 +36,7 @@ pembelian, atau pembuatan akun yang dilakukan. Bukan nasihat trademark.
 - Logo: `assets/veilverify-logo.png` (keluarga VeilPay: kotak emas membulat,
   belah ketupat hitam + centang emas).
 - Galeri HackQuest 1280x720: `assets/veilverify-gallery-1..4.png`.
-- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 92/92
+- Test setelah rename: `npm test` 36/36 pass (historis; suite sekarang 94/94
   setelah perbaikan dua P0 audit teman + audit lanjutan 12 temuan).
 
 ## 3. Empat link wajib

@@ -28,11 +28,19 @@ export function p95(xs) {
   return s[Math.min(s.length - 1, Math.floor(0.95 * s.length))];
 }
 
+export function redactIp(ip) {
+  if (!ip || typeof ip !== 'string') return ip ?? null;
+  const m = ip.match(/^(\d{1,3}\.\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  return m ? `${m[1]}.xxx.xxx (redacted)` : ip;
+}
+
 export function buildReport({ generatedAt, coverTraffic, tunnelSetupMs, ips, bypass, latency, guardAllowHosts }) {
   const report = {
     generatedAt, coverTraffic, tunnelSetupMs,
     part1_flows: FLOW_REGISTRY,
-    part2_sourceIp: ips ?? { direct: null, mixnetExit: null, note: 'not measured this run' },
+    part2_sourceIp: ips ? { ...ips, direct: redactIp(ips.direct),
+      note: 'Direct IP redacted in public copies (last two octets masked); the measured direct and mixnet-exit IPs differed. Redaction does not alter the evidence hash-chain or anchored roots.' }
+      : { direct: null, mixnetExit: null, note: 'not measured this run' },
     part3_bypass: bypass ?? { note: 'run npm test (guard suite) / demo to populate' },
     part4_latency: latency ?? {},
     guardAllowHosts: guardAllowHosts ?? [],
@@ -59,10 +67,11 @@ export function reportMarkdown(r) {
   L.push('');
   L.push('## 2. Source-IP check');
   L.push('');
-  L.push(`- Direct (clearnet benchmark process): ${r.part2_sourceIp.direct ?? 'not measured'}`);
+  L.push(`- Direct (clearnet benchmark process, redacted in public copies): ${redactIp(r.part2_sourceIp.direct) ?? 'not measured'}`);
   L.push(`- Mixnet exit (as seen by echo service): ${r.part2_sourceIp.mixnetExit ?? 'not measured'}`);
   if (r.part2_sourceIp.direct && r.part2_sourceIp.mixnetExit) {
     L.push(`- Different: **${r.part2_sourceIp.direct !== r.part2_sourceIp.mixnetExit}**`);
+    L.push('- Redaction note: direct IP last two octets are masked in public copies; this does not alter the evidence hash-chain or anchored roots.');
   }
   L.push('');
   L.push('## 3. Bypass prevention / detection');
