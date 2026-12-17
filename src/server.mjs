@@ -11,7 +11,7 @@ import { reportMarkdown } from './report.mjs';
 import { makeSessionToken, validateRequest, makeCspNonce, cspHeader } from './server-security.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
-if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) { console.error('invalid PORT'); process.exit(2); }
+if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) { console.error('invalid PORT'); process.exit(2); }
 const SESSION_TOKEN = makeSessionToken();
 const CSP_NONCE = makeCspNonce();
 const indexHtml = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
@@ -78,8 +78,8 @@ async function handle(req, res) {
 const server = http.createServer(handle);
 server.on('error', (e) => { console.error('server error:', e.code === 'EADDRINUSE' ? `port ${PORT} already in use` : e.message); process.exit(2); });
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`demo UI http://127.0.0.1:${PORT} (loopback only)`);
-  console.log('starting Nym tunnel (warm) — setup can take 30-120s…');
+  console.log(`demo UI http://127.0.0.1:${server.address().port} (loopback only)`);
+  console.log('starting Nym tunnel (warm, parallel race candidate)…');
   transport.start()
     .then((s) => console.log(`tunnel ready in ${s.setupMs}ms, coverTraffic=${s.coverTraffic}, guard armed`))
     .catch((e) => { console.error('tunnel failed:', e.message); process.exit(75); });

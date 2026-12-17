@@ -72,6 +72,8 @@ class Transport extends EventEmitter {
         preferredIprConfigured: Boolean(NYM_PREFERRED_IPR),
         preferredGatewayConfigured: Boolean(NYM_PREFERRED_GATEWAY),
         recycleCount: Number(process.env.VV_RECYCLE_COUNT ?? 0) || 0,
+        raceCandidate: process.env.VV_CANDIDATE ?? null,
+        raceRound: Number(process.env.VV_RACE_ROUND ?? 0) || 0,
         clientId: NYM_CLIENT_ID,
         phase: this.phase ?? null,
       },

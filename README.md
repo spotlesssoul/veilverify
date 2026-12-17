@@ -37,7 +37,7 @@ agents and wallets:
 
 ```bash
 npm ci   # Node >=20 required
-npm test            # 148 tests: guard bypass + signature regression, local-server
+npm test            # 153 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)
@@ -50,22 +50,23 @@ npm run drill       # tunnel-death recovery drill: fail-closed during
 npm start           # local demo UI at http://127.0.0.1:8787 (loopback only)
 ```
 
-Tunnel setup typically takes 20–105s with cover traffic ON (the
-default). Gateway/IPR availability varies: a bad gateway can stall
-silently after registration, so the overall `TUNNEL_SETUP_TIMEOUT_MS`
-budget (default 150s) bounds each attempt and the supervisor recycles
-with a fresh gateway and a unique per-process client id
-(`NYM_CLIENT_ID` overrides; smolmix's shared default id is never used).
-Each IPR candidate is bounded (`NYM_IPR_ATTEMPT_TIMEOUT_MS`, default
-15s, up to `NYM_IPR_MAX_ATTEMPTS` 8) inside that budget. `NYM_DEBUG=1`
-enables smolmix phase logging. The UI
-shows elapsed time, attempt bounds, and recycle count; the supervisor
-recycles the process with growing backoff for tunnel recovery
-(`setupMixTunnel` is once-per-process). There is no clearnet fallback.
+Tunnel startup races 3 candidate processes in parallel
+(`TUNNEL_RACE_CANDIDATES`, default 3): each draws its own gateway/IPR/
+identity, the first ready tunnel becomes the console, losers are
+killed, and a candidate stalled before IPR discovery is redrawn at
+40s (`TUNNEL_PHASE_DEADLINE_MS`; per-candidate budget 75s). The
+console URL answers immediately with an honest progress page; actions
+unlock only on the winning tunnel — no clearnet fallback, cover
+traffic ON. Measured single-attempt setups were 16-52s when gateway
+registration completed; gateway/IPR availability is an external
+network dependency and registration can stall network-wide, in which
+case the race keeps redrawing and the progress page says so instead
+of pretending. Unique per-candidate client ids are used (smolmix's
+shared default never is). `NYM_DEBUG=1` enables phase logging.
 Optional operator pinning: `NYM_PREFERRED_IPR` / `NYM_PREFERRED_GATEWAY`
-(empty = auto-discovery; pinning is a trust/availability choice, never set
-silently). `COVER_TRAFFIC=off` is a diagnostic comparison mode only and is
-recorded in evidence/report; it weakens timing protection.
+(empty = auto-discovery; pinning is a trust/availability choice, never
+set silently). `COVER_TRAFFIC=off` is a diagnostic comparison mode
+only and is recorded in evidence/report; it weakens timing protection.
 
 Testnet transfer/anchoring need a funded BSC testnet key in `data/.env.local`
 (`PK=0x…`, mode 600). Without it those steps report `BLOCKED_*` honestly.
@@ -115,7 +116,7 @@ Node core + local web UI in one process (browser talks only to loopback):
   method/host allowlist — generic RPC cannot send raw transactions;
   chain/value/destination/calldata limits at the signing boundary),
   decisions logged to evidence.
-- `src/supervisor.mjs` — process recycle on tunnel death (exit 75).
+- `src/supervisor.mjs` — parallel tunnel race + loopback proxy; fresh race on winner death.
 
 ## Honest limits
 

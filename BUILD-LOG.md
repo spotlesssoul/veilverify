@@ -570,3 +570,21 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   Cover ON and fail-closed unchanged.
 - VM verification: product transport READY 16s, RPC via mixnet OK.
   Tests: 148/148.
+
+## Parallel tunnel race (2026-12-17, judge UX)
+- Operator verdict: multi-minute tunnel setup fails judging. Redesign:
+  supervisor races 3 candidate server processes (ephemeral ports,
+  unique client ids, cover ON, guard armed), first ready tunnel wins
+  and serves via loopback proxy on 8787, losers killed; candidate
+  stalled pre-IPR-discovery redrawn at 40s phase deadline, 75s budget;
+  progress page answers immediately with phase/elapsed, actions locked
+  until winner ready, no clearnet fallback.
+- VM measurement honesty: race runs this evening produced NO winner
+  in 105-125s — every gateway websocket opened but registration never
+  finished (also single-candidate), while earlier same-day single
+  setups were READY 16s/31s/36s/52s. Suspected gateway-registration
+  degradation or per-IP throttling after many attempts; validator API
+  reachable. Race bounds the tail when gateways work; it cannot create
+  availability the network does not have. Retest on operator Windows
+  (fresh draw) required.
+- Tests: 153/153.
