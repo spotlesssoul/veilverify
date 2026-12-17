@@ -6,7 +6,7 @@
 a{color:#38d6f5;text-decoration:none}button{font:inherit;cursor:pointer}
 .app{display:flex;min-height:100vh;background:radial-gradient(900px 500px at 75% -10%,#0b2a44 0,transparent 60%),linear-gradient(160deg,#06101f,#040912 60%)}
 /* sidebar */
-.side{width:302px;flex:0 0 302px;border-right:1px solid #12314d;padding:26px 18px 18px;display:flex;flex-direction:column;background:rgba(6,16,30,.75)}
+.side{width:302px;flex:0 0 302px;border-right:1px solid #12314d;padding:26px 18px 18px;display:flex;flex-direction:column;background:rgba(6,16,30,.75);position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;scrollbar-width:thin}
 .brand{display:flex;gap:14px;align-items:center;padding:0 8px 26px}.brand img{width:52px;height:52px;border-radius:14px}
 .brand h1{font-size:27px;white-space:nowrap;font-weight:650;letter-spacing:.2px}.brand p{color:#9db4cc;font-size:13px;white-space:nowrap;margin-top:3px}
 .nav{display:flex;flex-direction:column;gap:6px}
@@ -74,7 +74,7 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px}th,td
 .hidden{display:none}.detail h2{font-size:33px}.detail .sub{color:#9db4cc;margin:8px 0 20px;font-size:17px;line-height:1.55}
 .stack{display:flex;flex-direction:column;gap:18px}
 @media(max-width:1100px){.side{width:230px;flex-basis:230px}.cards{grid-template-columns:repeat(2,1fr)}.grid2,.bottom{grid-template-columns:1fr}}
-@media(max-width:760px){.app{flex-direction:column}.side{width:auto;flex:none}.nav{flex-direction:row;flex-wrap:wrap}.cards{grid-template-columns:1fr}.routing-body{grid-template-columns:1fr}.head{flex-direction:column}.pill{margin:0}.main{padding:16px}}
+@media(max-width:760px){.app{flex-direction:column}.side{width:auto;flex:none;position:static;height:auto;overflow:visible}.nav{flex-direction:row;flex-wrap:wrap}.cards{grid-template-columns:1fr}.routing-body{grid-template-columns:1fr}.head{flex-direction:column}.pill{margin:0}.main{padding:16px}}
 
 .snapshot-banner{border:1px solid #b45309;background:linear-gradient(90deg,#2a1503,#1c1002);color:#fde68a;border-radius:12px;padding:14px 18px;font-size:16.5px;line-height:1.55;margin-top:14px}
 .snapshot-banner b{color:#fbbf24}
@@ -84,13 +84,14 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px}th,td
 .guestmenu h4{font-size:18px}.guestmenu .gsub{color:#9db4cc;font-size:14px;margin:3px 0 12px}
 .guestmenu button,.guestmenu a{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #12314d;color:#e8f1fb;padding:13px 4px;font-size:16px}
 .guestmenu button:hover,.guestmenu a:hover{color:#54dcf7}
-.toast{position:fixed;right:24px;bottom:24px;background:#052416;border:1px solid #1f9d55;color:#7ee2a3;border-radius:12px;padding:14px 18px;font-size:15.5px;z-index:80;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:90vw}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#052416;border:1px solid #1f9d55;color:#7ee2a3;border-radius:12px;padding:14px 18px;font-size:15.5px;z-index:90;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:min(92vw,560px);text-align:center;pointer-events:none}
 .modal{position:fixed;inset:0;background:rgba(2,6,14,.78);display:grid;place-items:center;z-index:70;padding:20px}
 .modal .box{background:#081a2e;border:1px solid #1d4568;border-radius:16px;max-width:640px;width:100%;padding:26px;line-height:1.65}
 .modal h3{font-size:24px;margin-bottom:12px}.modal p{color:#c7d6e8;margin-bottom:12px}
 .modal .close{background:#0a1c30;border:1px solid #38d6f5;color:#54dcf7;border-radius:10px;padding:10px 20px}
 .modal.hidden,.guestmenu.hidden,.toast.hidden{display:none!important}
 .measured{color:#fbbf24;font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+.cmd{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;background:#050a14;border:1px solid #16405f;border-radius:8px;padding:2px 8px}code,pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}pre{max-width:100%}
 
 pre{background:#050a14;border:1px solid #16405f;border-radius:12px;padding:13px;overflow:auto;font-size:12.5px;line-height:1.55;max-height:360px;white-space:pre-wrap;word-break:break-word;margin-top:14px}
 button:disabled{opacity:.45;cursor:wait}
@@ -103,6 +104,12 @@ button:disabled{opacity:.45;cursor:wait}
 .addrinput{background:#0a1c30;border:1px solid #2a4a6b;color:#dbeafe;border-radius:10px;padding:11px 14px;font-size:14px;font-family:ui-monospace,monospace;flex:1;min-width:320px}
 .addrinput:focus{outline:none;border-color:#7c5cff}
 .addrlabel{color:#9db4cc;font-size:13px;display:block;margin:14px 0 6px}
+.top{flex-wrap:wrap}.top .sp{min-width:0}.addrinput{min-width:0;width:100%}.actrow>*{min-width:0;max-width:100%}
+.panel{overflow-x:auto}.panel table{min-width:560px}.modal .box{max-height:calc(100dvh - 40px);overflow:auto}
+.guestmenu{max-width:calc(100vw - 32px)}.tag.unv{background:#2a1503;color:#fbbf24;border:1px solid #b45309}
+.stale-note{border:1px solid #b45309;background:#2a1503;color:#fde68a;border-radius:10px;padding:10px 14px;margin:0 0 12px;line-height:1.5}
+button:disabled{cursor:not-allowed}button[aria-busy="true"]{cursor:wait}
+@media(max-width:760px){.top{gap:10px}.live{order:3;width:100%}.export{flex:1 1 150px;padding:10px 12px}.testnet{white-space:normal}.head h2{font-size:28px}.pill{white-space:normal}.card .val,.card .sub,.card .snap{margin-left:0}.integrity-body,.brandbanner{flex-wrap:wrap}.evgrid{grid-template-columns:1fr}.meta{margin-left:0;border-left:0;padding-left:0}.merkle{min-width:0}.brandbanner img{margin-left:0}.modal{padding:12px}.modal .box{max-height:calc(100dvh - 24px);padding:20px}.nav button{font-size:16px;padding:10px 12px}.guestmenu{width:min(300px,calc(100vw - 32px))}}
 </style></head><body>
 <div class="app">
 <aside class="side">
@@ -119,23 +126,23 @@ button:disabled{opacity:.45;cursor:wait}
 <main class="main">
  <div class="top"><span class="testnet" id="pageBadge">● LIVE LOCAL CONSOLE</span><span class="sp"></span>
  <span class="live">UTC clock · <span id="clock"></span></span>
- <button class="export" id="exportBtn">⇩ Export Report</button>
- <button class="export" id="exportMdBtn">⇩ Routing Report (.md)</button>
- <span class="guestwrap"><button class="avatar" id="guestBtn" aria-haspopup="menu" aria-expanded="false" title="Guest session">◎</button>
- <span class="guestmenu hidden" id="guestMenu" role="menu">
+ <button class="export" id="exportBtn" disabled>⇩ Export Report</button>
+ <button class="export" id="exportMdBtn" disabled>⇩ Routing Report (.md)</button>
+ <span class="guestwrap"><button class="avatar" id="guestBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="guestMenu" aria-label="Guest session menu" title="Guest session">◎</button>
+ <span class="guestmenu hidden" id="guestMenu" role="menu" aria-label="Guest session">
   <h4>Guest User</h4><div class="gsub">Local session · No account</div>
-  <button id="gmExport">⇩ Session Settings — Export report</button>
-  <button id="gmClear">✕ Session Settings — Clear browser session data</button>
-  <button id="gmPrivacy">◎ Security &amp; Privacy</button>
-  <a href="https://github.com/spotlesssoul/veilverify">▤ GitHub — spotlesssoul</a>
+  <button id="gmExport" role="menuitem" disabled>⇩ Export report</button>
+  <button id="gmClear" role="menuitem">✕ Clear session (inputs &amp; verdicts)</button>
+  <button id="gmPrivacy" role="menuitem">◎ Security &amp; Privacy</button>
+  <a role="menuitem" href="https://github.com/spotlesssoul/veilverify">▤ GitHub — spotlesssoul</a>
  </span></span></div>
- <div class="modal hidden" id="privacyModal"><div class="box"><h3>Security &amp; Privacy</h3>
+ <div class="modal hidden" id="privacyModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="privacyTitle"><h3 id="privacyTitle">Security &amp; Privacy</h3>
  <p><b>No account.</b> VeilVerify has no sign-up or login. This is the local operator console on loopback (127.0.0.1); state-changing actions need the per-process session token (anti-CSRF; anyone with loopback access to this machine is effectively the operator) and explicit confirmation for value operations.</p>
  <p><b>Live vs recorded.</b> Tunnel, guard, policy and this-session verdicts are live from this process. IPs, latency samples, bypass results and evidence records are recorded local measurements, labeled with their dates. Nothing here is copied from the public website snapshot.</p>
  <p><b>Honest limits.</b> Nym reduces direct linkability between the user network IP and RPC activity, but does not eliminate all traffic-correlation risks. RPC providers can still observe wallet addresses and request contents they receive. The egress guard is in-process; anchoring proves post-anchor tamper-evidence only.</p>
  <button class="close" id="privacyClose">Close</button></div></div>
- <div class="toast hidden" id="toast" role="status"></div>
- <div id="staleBanner" hidden style="background:#451a03;color:#fbbf24;padding:10px 14px;border-radius:8px;margin:12px 0"></div>
+ <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+ <div id="staleBanner" role="alert" aria-live="assertive" hidden style="background:#451a03;color:#fbbf24;padding:10px 14px;border-radius:8px;margin:12px 0"></div>
  <section id="view-dashboard"></section>
  <section id="view-routing" class="hidden detail"></section>
  <section id="view-integrity" class="hidden detail"></section>
@@ -149,39 +156,63 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const short=(h,n=6)=>h?esc(String(h).slice(0,n))+'…'+esc(String(h).slice(-4)):'—';
 const num=v=>Number.isFinite(Number(v))&&v!=null&&v!==''?String(Number(v)):'—';
 const SESSION_TOKEN=document.querySelector('meta[name="veilverify-session"]').content;
-let status=null,report=null,evidence=null,lastVerdict=null,ready=false,view='dashboard';
+let status=null,report=null,evidence=null,ready=false,view='dashboard';
+let integrityVerdict=null,attackVerdict=null,lastAttackKind=null,drillOutput=null,dashOutput=null,panelOutputs={};
+let inFlight=false,staleStatus=false,exporting=false,pendingRender=false,lastEvidenceCount=null;
+const txHref=h=>/^0x[0-9a-fA-F]{64}$/.test(String(h||''))?'https://testnet.bscscan.com/tx/'+String(h):'#';
+const addrHref=a=>/^0x[0-9a-fA-F]{40}$/.test(String(a||''))?'https://testnet.bscscan.com/address/'+String(a):'#';
+const timeLabel=iso=>iso?esc(String(iso).replace('T',' ').slice(0,19))+' UTC':'time not recorded';
+function actionDisabled(){return !ready||inFlight||staleStatus}
+function syncExportButtons(){const dis=exporting||inFlight||staleStatus||!status||!report||!evidence;['exportBtn','exportMdBtn','gmExport'].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=dis;b.setAttribute('aria-busy',String(exporting))}})}
+function syncActionButtons(){document.querySelectorAll('.actBtn').forEach(b=>{let dis=actionDisabled();if(b.id==='anchorResetBtn')dis=inFlight||staleStatus;if(b.id==='anchorBtn'&&status?.anchor?.corrupt)dis=true;b.disabled=dis;b.setAttribute('aria-busy',String(inFlight))});syncExportButtons()}
+function setInFlight(v){inFlight=v;syncActionButtons()}
+function setPanelOutput(id,text){if(id)panelOutputs[id]={text:String(text??'')}}
+function preOut(id){const o=panelOutputs[id];return `<pre id="${id}" aria-live="polite" ${o?'':'hidden'}>${esc(o?.text||'')}</pre>`}
+function verdictStaleHtml(j){return j?._stale?`<div class="stale-note" role="status">⚠ STALE — inputs changed since this verdict ran for ${esc(j._address||'the recorded address')}${j._token?' · token '+esc(j._token):''} at ${timeLabel(j._at)}. Re-run before relying on it.</div>`:''}
 const navItems=[['dashboard','⌂','Dashboard'],['routing','◎','Private Routing'],['integrity','✓','Response Integrity'],['evidence','▤','Evidence Center'],['attack','⚠','Attack Simulation']];
-$('#nav').innerHTML=navItems.map(([id,ic,t])=>`<button data-v="${id}" class="${id==='dashboard'?'on':''}"><span class="ic">${ic}</span>${t}</button>`).join('');
+$('#nav').innerHTML=navItems.map(([id,ic,t])=>`<button data-v="${esc(id)}" class="${id==='dashboard'?'on':''}" ${id==='dashboard'?'aria-current="page"':''}><span class="ic" aria-hidden="true">${esc(ic)}</span>${esc(t)}</button>`).join('');
 const hashOf={dashboard:'dashboard',routing:'private-routing',integrity:'response-integrity',evidence:'evidence-center',attack:'attack-simulation'};
 const viewOf=Object.fromEntries(Object.entries(hashOf).map(([k,v])=>[v,k]));
 function show(v){view=v;const badge=$('#pageBadge');if(badge){
  badge.textContent=(v==='integrity'||v==='attack')?'● LIVE LOCAL · MAINNET READ · NYM MIXNET':(v==='evidence'?'◐ RECORDED EVIDENCE · TESTNET ANCHOR':'● LIVE LOCAL CONSOLE');
  badge.className='testnet'+(v==='evidence'?' snapshot':'');}
  navItems.forEach(([id])=>$('#view-'+id).classList.toggle('hidden',id!==v));
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
+ document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo(0,0)}
 function go(v){if(location.hash.slice(1)===hashOf[v])show(v);else location.hash=hashOf[v]}
-window.addEventListener('hashchange',()=>show(viewOf[location.hash.slice(1)]||'dashboard'));
+window.addEventListener('hashchange',()=>routeFromHash());
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),4500)}
 setInterval(()=>{$('#clock').textContent=new Date().toISOString().slice(11,19)},1000);$('#clock').textContent=new Date().toISOString().slice(11,19);
-function exportReport(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),source:'live local console',status,routing:report,evidence,evidenceNote:'evidence.records contains only the latest 50 records (server cap); count/root cover the full chain'},null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veilverify-routing-evidence-report.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('✓ Exported veilverify-routing-evidence-report.json')}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function exportReport(){if(exporting||inFlight||staleStatus||!status||!report||!evidence){toast('Export unavailable — live status/report/evidence not loaded or stale.');return}
+ exporting=true;syncExportButtons();try{downloadBlob(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),source:'live local console',status,routing:report,evidence,evidenceNote:'evidence.records contains only the latest 50 records (server cap); count/root cover the full chain'},null,2)],{type:'application/json'}),'veilverify-routing-evidence-report.json');toast('✓ Exported veilverify-routing-evidence-report.json')}catch(e){toast('Export failed: '+e.message)}finally{exporting=false;syncExportButtons()}}
 $('#exportBtn').onclick=exportReport;
-$('#exportMdBtn').onclick=()=>{const a=document.createElement('a');a.href='/api/report.md';a.download='veilverify-routing-report.md';a.click();toast('✓ Exported veilverify-routing-report.md')};
+$('#exportMdBtn').onclick=async()=>{if(exporting||inFlight||staleStatus){toast('Export unavailable while an action is running or status is stale.');return}
+ exporting=true;syncExportButtons();try{const r=await fetch('/api/report.md',{signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error('HTTP '+r.status);downloadBlob(await r.blob(),'veilverify-routing-report.md');toast('✓ Exported veilverify-routing-report.md')}catch(e){toast('Routing report export failed: '+e.message)}finally{exporting=false;syncExportButtons()}};
 const gm=$('#guestMenu'),gb=$('#guestBtn');
 gb.onclick=e=>{e.stopPropagation();const open=gm.classList.toggle('hidden');gb.setAttribute('aria-expanded',String(!open))};
 document.addEventListener('click',e=>{if(!gm.contains(e.target)){gm.classList.add('hidden');gb.setAttribute('aria-expanded','false')}});
 $('#gmExport').onclick=()=>{gm.classList.add('hidden');exportReport()};
-$('#gmClear').onclick=()=>{try{localStorage.clear();sessionStorage.clear()}catch(e){}gm.classList.add('hidden');toast('✓ Browser session data cleared (no account data existed)')};
-$('#gmPrivacy').onclick=()=>{gm.classList.add('hidden');$('#privacyModal').classList.remove('hidden')};
-$('#privacyClose').onclick=()=>$('#privacyModal').classList.add('hidden');
-$('#privacyModal').addEventListener('click',e=>{if(e.target.id==='privacyModal')e.target.classList.add('hidden')});
-function spark(samples,color){if(!samples||samples.length<2)return'';
- const v=samples.map(x=>Math.log10(Number(x)+1)),mn=Math.min(...v),mx=Math.max(...v);
+$('#gmClear').onclick=()=>{try{localStorage.clear();sessionStorage.clear()}catch(e){}walletAddr='';tokenAddr='';integrityVerdict=null;attackVerdict=null;lastAttackKind=null;drillOutput=null;dashOutput=null;panelOutputs={};['walletInput','tokenInput','walletInputAtk'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});const d=document.getElementById('dashOut');if(d){d.innerHTML='';d.className='atkout'}['integrityOut','attackOut','flowsOut','anchorOut'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='';el.hidden=true}});const vp=document.getElementById('verdictPanel');if(vp)vp.innerHTML='<p class="note">Session cleared — inputs and this-session verdict removed.</p>';const ap=document.getElementById('attackPanel');if(ap)ap.innerHTML='<p class="note">NOT RUN — no simulation run yet this session.</p>';gm.classList.add('hidden');gb.setAttribute('aria-expanded','false');if(status&&report)renderAll(true);toast('✓ Session cleared — inputs and this-session verdicts removed (recorded evidence unchanged)')};
+let lastFocus=null;
+function openPrivacy(){lastFocus=gb;gm.classList.add('hidden');gb.setAttribute('aria-expanded','false');$('#privacyModal').classList.remove('hidden');$('#privacyClose').focus()}
+function closePrivacy(){const m=$('#privacyModal');if(m.classList.contains('hidden'))return;m.classList.add('hidden');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('#gmPrivacy').onclick=openPrivacy;
+$('#privacyClose').onclick=closePrivacy;
+$('#privacyModal').addEventListener('click',e=>{if(e.target.id==='privacyModal')closePrivacy()});
+/* minor UX: Escape closes modal/menu, invalid hash -> dashboard + notice, Enter submits, evidence show-all */
+let evShowAll=false;
+function routeFromHash(){const h=location.hash.slice(1);if(!h){show('dashboard');return}const v=viewOf[h];if(v){show(v);return}show('dashboard');try{history.replaceState(null,'','#dashboard')}catch(e){location.hash='dashboard'}toast('Unknown page "#'+h+'" — showing the Dashboard instead.')}
+function toggleEvidence(btn){const more=document.getElementById('evRowsMore');if(!more)return;evShowAll=more.hidden;more.hidden=!evShowAll;btn.textContent=evShowAll?'Show fewer records':(btn.dataset.allLabel||'Show all records');btn.setAttribute('aria-expanded',String(evShowAll))}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#evToggleBtn');if(b)toggleEvidence(b)});
+document.addEventListener('keydown',e=>{const modal=$('#privacyModal');if(e.key==='Tab'&&modal&&!modal.classList.contains('hidden')){const f=[...modal.querySelectorAll('button,a[href],input,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}return}if(e.key==='Escape'){const m=$('#privacyModal');if(m&&!m.classList.contains('hidden')){closePrivacy();return}if(!gm.classList.contains('hidden')){gm.classList.add('hidden');gb.setAttribute('aria-expanded','false');gb.focus()}return}if(e.key!=='Enter')return;const id=e.target&&e.target.id;const clickBtn=bid=>{const b=document.getElementById(bid);if(b&&!b.disabled)b.click()};if(id==='walletInput'){e.preventDefault();syncWalletInputs(id,e.target.value);clickBtn('integrityBtn')}else if(id==='tokenInput'){e.preventDefault();tokenAddr=e.target.value.trim();markVerdictsStale();const w=document.getElementById('walletInput');if(w)syncWalletInputs('walletInput',w.value);clickBtn('tokenBtn')}else if(id==='walletInputAtk'){e.preventDefault();syncWalletInputs(id,e.target.value);const b=document.querySelector('#view-attack [data-attack="fake-balance"]');if(b&&!b.disabled)b.click()}});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender&&!(document.activeElement&&document.activeElement.classList.contains('addrinput')))renderAll(true)},0)});
+routeFromHash();
+function spark(samples,color){const clean=(samples||[]).map(Number).filter(Number.isFinite);if(clean.length<2)return'';
+ const v=clean.map(x=>Math.log10(Math.max(0,x)+1)),mn=Math.min(...v),mx=Math.max(...v);
  const pts=v.map((y,i)=>`${(i/(v.length-1))*100},${40-((y-mn)/((mx-mn)||1))*34}`).join(' ');
- return `<svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`}
+ return `<svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${esc(color)}" stroke-width="1.6"/></svg>`}
 function worldMap(){const polys=[[[5,18],[28,12],[38,22],[34,38],[24,44],[14,36],[6,28]],[[24,46],[34,46],[36,60],[30,78],[25,66],[22,54]],
  [[46,16],[62,10],[78,14],[86,26],[76,34],[64,30],[54,36],[46,28]],[[48,38],[62,38],[66,52],[58,70],[50,58],[46,48]],
  [[72,36],[86,34],[92,46],[84,56],[74,50]],[[82,62],[94,60],[96,72],[86,76]]];
@@ -195,35 +226,69 @@ function worldMap(){const polys=[[[5,18],[28,12],[38,22],[34,38],[24,44],[14,36]
 const CONFIRM_PATHS=new Set(['/api/transfer','/api/anchor','/api/recycle','/api/drill-kill']);
 let walletAddr='',tokenAddr='';
 function addrBody(){return {address:walletAddr||undefined,token:tokenAddr||undefined}}
+function syncWalletInputs(sourceId,value){walletAddr=String(value??'').trim();['walletInput','walletInputAtk'].forEach(id=>{const el=document.getElementById(id);if(el&&id!==sourceId)el.value=walletAddr});markVerdictsStale()}
+function markVerdictsStale(){let changed=false;
+ if(integrityVerdict){const stale=walletAddr!==(integrityVerdict._inputAddress||'')||tokenAddr!==(integrityVerdict._inputToken||'');if(stale!==!!integrityVerdict._stale){integrityVerdict._stale=stale;changed=true}}
+ if(attackVerdict){const stale=walletAddr!==(attackVerdict._inputAddress||'');if(stale!==!!attackVerdict._stale){attackVerdict._stale=stale;changed=true}}
+ if(changed){const vp=document.getElementById('verdictPanel');if(vp&&integrityVerdict)vp.innerHTML=verdictHtml(integrityVerdict);
+  const ap=document.getElementById('attackPanel');if(ap&&attackVerdict&&lastAttackKind==='verdict')ap.innerHTML=verdictHtml(attackVerdict);
+  pendingRender=true;if(status&&report)renderAll()}}
+function confirmMessage(path){
+ if(path==='/api/transfer')return 'Send 0.0001 tBNB (100000000000000 wei) to 0x000000000000000000000000000000000000dEaD on BSC Testnet (chain 97)?\n\nThis broadcasts a real testnet transaction through the Nym mixnet from the local operator wallet. The recipient is the burn address; the amount cannot be recovered.';
+ if(path==='/api/anchor'){if(!status?.evidence)return null;const dep=status.anchor?.deployed;return 'Anchor evidence root '+status.evidence.root+' covering '+status.evidence.count+' records on BSC Testnet (chain 97)?\n\nContract: '+(dep?.address||'not deployed yet — this first sends a contract-deployment transaction, then the anchor transaction')+'\nValue sent: 0 tBNB (gas only). Only root + count go onchain.'}
+ if(path==='/api/recycle')return 'Recycle the local VeilVerify process now? The tunnel will re-warm for roughly 30–120s and actions will be unavailable until ready.';
+ if(path==='/api/drill-kill')return 'Kill the live Nym tunnel for the fail-closed drill? A flow will be probed during the outage, then the supervisor recycles the process (~30–120s to warm again).';
+ return 'Confirm '+path+'?'}
+async function fetchJson(path,body,timeoutMs=180000){
+ let r;try{r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify(body||{}),signal:AbortSignal.timeout(timeoutMs)})}
+ catch(e){throw Object.assign(new Error(e?.name==='TimeoutError'||e?.name==='AbortError'?'request timed out after '+Math.round(timeoutMs/1000)+'s':'network error: '+(e?.message||e)),{code:e?.name||'NETWORK_ERROR'})}
+ const text=await r.text();let j=null;try{j=text?JSON.parse(text):null}catch{throw Object.assign(new Error('server returned non-JSON response (HTTP '+r.status+')'),{status:r.status,code:'BAD_RESPONSE'})}
+ if(!r.ok)throw Object.assign(new Error(j?.error||('HTTP '+r.status)),{status:r.status,code:j?.code||null,response:j});
+ return j}
+function annotateVerdict(j,extra,simulated){return {...j,_at:new Date().toISOString(),_inputAddress:extra?.address||'',_inputToken:extra?.token||'',_address:j.address||j.holder||extra?.address||'(default example)',_token:j.token||extra?.token||'',_simulated:!!(simulated||j.simulatedManipulation),_stale:false}}
 async function post(path,outId,panelId,extra){
- if(CONFIRM_PATHS.has(path)&&!confirm('Confirm '+path+'? This sends a testnet transaction / recycles the process.'))return null;
- const out=outId?document.getElementById(outId):null;
- if(out){out.hidden=false;out.textContent='running through mixnet…';}
- if(panelId&&document.getElementById(panelId))document.getElementById(panelId).innerHTML='<p>Running through the mixnet…</p>';
+ if(inFlight){toast('Another action is already running — wait for it to finish.');return null}
+ if(staleStatus){toast('Status is stale — actions are disabled until the local server responds again.');return null}
+ if(CONFIRM_PATHS.has(path)){const msg=confirmMessage(path);if(!msg){toast('Cannot confirm: current evidence state is unavailable.');return null}if(!confirm(msg))return null}
+ setInFlight(true);
+ const kind=panelId==='attackPanel'?'attack':panelId==='verdictPanel'?'integrity':null;
+ if(outId)setPanelOutput(outId,'running through mixnet…');
+ const out=outId?document.getElementById(outId):null;if(out){out.hidden=false;out.textContent='running through mixnet…'}
+ if(panelId&&document.getElementById(panelId))document.getElementById(panelId).innerHTML='<p aria-live="polite">Running through the mixnet…</p>';
  try{
-  const j=await (await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify(CONFIRM_PATHS.has(path)?{confirm:true,...(extra||{})}:(extra||{}))})).json();
-  const outText=JSON.stringify(j,null,2);
-  if(panelId){lastVerdict=(j.status&&j.reasons)?j:{status:'UNVERIFIED',tier:0,ms:0,reasons:['run failed: '+(j.error||'unexpected response')+' — previous verdict cleared, not a current result']};}
+  const j=await fetchJson(path,CONFIRM_PATHS.has(path)?{confirm:true,...(extra||{})}:(extra||{}));
+  if(j&&j.error&&!j.status)throw Object.assign(new Error(j.error),{code:j.code||null,response:j});
+  const outText=JSON.stringify(j,null,2);setPanelOutput(outId,outText);
+  if(kind){const verdict=(j.status&&j.reasons)?annotateVerdict(j,extra,kind==='attack'):annotateVerdict({status:'UNVERIFIED',tier:0,ms:0,reasons:['run failed: unexpected response — previous verdict cleared, not a current result']},extra,kind==='attack');
+   if(kind==='attack'){attackVerdict=verdict;lastAttackKind='verdict'}else integrityVerdict=verdict}
+  const panelEl=panelId?document.getElementById(panelId):null;if(panelEl&&kind)panelEl.innerHTML=verdictHtml(kind==='attack'?attackVerdict:integrityVerdict);
   await loadData();renderAll();
-  const out2=outId?document.getElementById(outId):null; if(out2){out2.hidden=false;out2.textContent=outText;}
   return j;
- }catch(e){if(out)out.textContent='error: '+e.message;return null}
+ }catch(e){
+  const structured={error:e.message,code:e.code||null,httpStatus:e.status||null,path};setPanelOutput(outId,JSON.stringify(structured,null,2));
+  if(kind){const verdict=annotateVerdict({status:'UNVERIFIED',tier:0,ms:0,reasons:['run failed: '+e.message+' — previous verdict cleared, not a current result']},extra,kind==='attack');
+   if(kind==='attack'){attackVerdict=verdict;lastAttackKind='verdict'}else integrityVerdict=verdict}
+  const panelEl=panelId?document.getElementById(panelId):null;if(panelEl&&kind)panelEl.innerHTML=verdictHtml(kind==='attack'?attackVerdict:integrityVerdict);
+  renderAll();toast('Action failed: '+e.message);return null;
+ }finally{setInFlight(false)}
 }
 function verdictClass(s){return s==='VERIFIED'?'green':s==='REJECTED'?'red':'amber'}
 function verdictHtml(j){
  const headers=(j.headers||[]).filter(h=>h.hash),claims=j.claims||[];
  return `<div class="val ${verdictClass(j.status)}" style="font-size:33px;font-weight:750">${esc(j.status)}</div>
- <p style="color:#c7d6e8;margin-top:6px;line-height:1.55">tier ${esc(j.tier)} · block ${esc(j.blockHeight??'—')} · ${num(j.ms)} ms${j.simulatedManipulation?` · simulated: ${esc(j.simulatedManipulation)}`:''}</p>
+ ${verdictStaleHtml(j)}<p style="color:#c7d6e8;margin-top:6px;line-height:1.55">tier ${esc(j.tier)} · block ${esc(j.blockHeight??'—')} · ${num(j.ms)} ms${j.simulatedManipulation?` · ● Simulated: ${esc(j.simulatedManipulation)}`:(j._simulated?' · ● Simulated manipulation':' · not simulated')}${j._at?` · ran ${timeLabel(j._at)} for <span class="mono">${esc(j._address||j.address||j.holder||'recorded address')}</span>${j._token?' · token <span class="mono">'+esc(j._token)+'</span>':''}`:''}</p>
  <table><tr><th>Block hash</th><td class="mono">${esc(headers[0]?.hash??'not fetched')}</td></tr>
  <tr><th>State root</th><td class="mono">${esc(headers[0]?.stateRoot??'not fetched')}</td></tr>
- <tr><th>Providers</th><td>${headers.length} headers · ${claims.filter(c=>c.balanceWei!=null).length} claims${j.proof?` · proof ${j.proof.error?'unavailable':(num(j.proof.nodes)+' nodes')}`:''}</td></tr>
+ <tr><th>Providers</th><td>${num(headers.length)} headers · ${num(claims.filter(c=>c.balanceWei!=null).length)} claims${j.proof?` · proof ${j.proof.error?'unavailable':(num(j.proof.nodes)+' nodes')}`:''}</td></tr>
  ${j.token?`<tr><th>Token / holder</th><td class="mono">${esc(j.token)} · holder ${esc(j.holder??'—')} · slot ${esc(j.slotIndex??'unknown')}</td></tr>`:j.address?`<tr><th>Address</th><td class="mono">${esc(j.address)}</td></tr>`:''}
  <tr><th>Proven balance</th><td class="mono">${j.provenBalanceWei!=null?esc(j.provenBalanceWei)+(j.token?' raw token units':' wei'):'—'}</td></tr></table>
  <ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(j.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
 }
-function lastIntegrityRecord(){const recs=(evidence?.records||[]).filter(r=>r.integrity?.status);return recs.length?recs[recs.length-1]:null}
-function renderAll(){
+function lastIntegrityRecord(){const recs=(evidence?.records||[]).filter(r=>r.integrity?.status&&r.flow!=='attack-simulation'&&!r.integrity.simulatedManipulation);return recs.length?recs[recs.length-1]:null}
+function renderAll(force=false){
  if(!status||!report)return;
+ if(!force&&document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('addrinput')){pendingRender=true;syncActionButtons();return}
+ pendingRender=false;
  const t=status.transport;ready=t.state==='ready';
  $('#nymDot').className='dot '+(ready?'':t.state==='dead'?'off':'wait');
  $('#netDot').className='dot '+(ready?'':'wait');
@@ -236,25 +301,26 @@ function renderAll(){
  const routingCard=ready&&t.guard.armed?['PROTECTED','green','via Nym Mixnet · guard armed','live']
   :t.state==='dead'?['TRANSPORT_NOT_READY','red','fail-closed · supervisor recycles','live']
   :['STARTING','amber','tunnel setup in progress — fail-closed','live'];
- const integrityCard=lastVerdict?[lastVerdict.status,verdictClass(lastVerdict.status),`tier ${esc(lastVerdict.tier)} · block ${esc(lastVerdict.blockHeight??'—')}`,'live']
-  :lr?[lr.integrity.status,verdictClass(lr.integrity.status),`last evidence record #${num(lr.seq)} · ${esc(lr.flow)}`,'rec']
+ const integrityCard=integrityVerdict?[(integrityVerdict._stale?'STALE — ':'')+integrityVerdict.status,integrityVerdict._stale?'amber':verdictClass(integrityVerdict.status),`tier ${esc(integrityVerdict.tier)} · block ${esc(integrityVerdict.blockHeight??'—')} · ${short(integrityVerdict._address,8)} · ${timeLabel(integrityVerdict._at)} · ${integrityVerdict._simulated?'● Simulated':'not simulated'}`,'live']
+  :lr?[lr.integrity.status,verdictClass(lr.integrity.status),`recorded evidence #${num(lr.seq)} · ${esc(lr.flow)} · ${timeLabel(lr.ts)} · not simulated`,'rec']
   :['NOT RUN','amber','run a verification','rec'];
- const evCard=(status.anchor?.corrupt||status.evidence?.recoveredFromCorrupt)?['CORRUPT STATE','amber','local state quarantined — see Evidence Center','live']:lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)} · ${Math.max(0,status.evidence.count-lastA.count)} unanchored`,'rec']
+ const evCard=(status.anchor?.corrupt||status.evidence?.recoveredFromCorrupt)?['CORRUPT STATE','amber','local state quarantined — see Evidence Center','live']:lastA?['ANCHORED','green',`root at ${num(lastA.count)} records · chain now ${num(status.evidence.count)} · ${num(Math.max(0,Number(status.evidence.count)-Number(lastA.count)))} unanchored`,'rec']
   :['NOT ANCHORED','amber','no anchor recorded','rec'];
  const pol=status.policy;
  const polCard=pol?['ACTIVE','green',`chains ${(pol.allowedChainIds||[]).map(num).join('/')} · max ${num(Number(pol.maxTransferWei)/1e18)} BNB/tx · ${num(pol.methods)} methods · ${num(pol.hosts)} hosts`,'live']
   :['UNKNOWN','amber','policy state unavailable','live'];
- const card=(ic,icCls,lab,[v,c,sub,kind],samples,color)=>`<div class="card"><div class="lab"><span class="ic ${icCls}">${ic}</span>${lab}</div><div class="val ${c}">${esc(v)}</div><div class="sub">${sub}</div><div class="snap ${kind}">${kind==='live'?'● Live · local console':'● Recorded · local evidence'}</div>${spark(samples,color)}</div>`;
+ const card=(ic,icCls,lab,[v,c,sub,kind],samples,color)=>`<div class="card"><div class="lab"><span class="ic ${esc(icCls)}" aria-hidden="true">${esc(ic)}</span>${esc(lab)}</div><div class="val ${c}">${esc(v)}</div><div class="sub">${sub}</div><div class="snap ${kind}">${kind==='live'?'● Live · local console':'● Recorded · local evidence'}</div>${spark(samples,color)}</div>`;
  const mr=lat['mainnet-read'];
  const events=[...evRecs].reverse().filter(e=>e.integrity?.status).slice(0,3).map(e=>{
-  const st=e.integrity.status,map={'VERIFIED':['✓','State proof verified','PASS','pass','#2ee66b'],'REJECTED':['⚠','Manipulated response detected','REJECTED','rej','#fbbf24'],
+  const st=e.integrity.status,map={'VERIFIED':['✓','State proof verified','PASS','pass','#2ee66b'],'REJECTED':['⚠','Manipulated response detected','REJECTED','rej','#fbbf24'],'UNVERIFIED':['⚠','Response unverified','UNVERIFIED','unv','#fbbf24'],
   'ANCHORED':['✓','Evidence anchored','PASS','pass','#2ee66b'],'CONFIRMED':['✓','Testnet transfer confirmed','PASS','pass','#2ee66b']};
-  const m=map[st]||['•',e.flow,st,'pass','#9db4cc'];
-  return `<div class="event"><span class="ei" style="color:${m[4]}">${m[0]}</span><div><b>${esc(m[1])}</b><small>${esc(e.flow)} · seq ${num(e.seq)} · ${esc(String(e.ts).replace('T',' ').slice(0,19))} UTC</small></div><span class="tag ${m[3]}">${esc(m[2])}</span></div>`}).join('')||'<p class="note">No evidence events yet — NOT RUN.</p>';
- const banner=ready?`<div class="live-banner"><b>● Live local console.</b> Tunnel ready${t.setupMs?` (${num(Math.round(t.setupMs/1000))}s setup)`:''} · cover traffic ${t.coverTraffic?'ON':'OFF'} · guard ${t.guard.armed?'armed':'not armed'} · blocked ${num(t.guard.blockedCount)}. Recorded measurements below are labeled with their source.</div>`
+  const m=map[st]||['•',e.flow,st,'unv','#fbbf24'];
+  const simulated=e.flow==='attack-simulation'||e.integrity.simulatedManipulation;
+  return `<div class="event"><span class="ei" style="color:${m[4]}" aria-hidden="true">${esc(m[0])}</span><div><b>${esc(m[1])}</b><small>${esc(e.flow)} · seq ${num(e.seq)} · ${timeLabel(e.ts)}${simulated?' · ● Simulated manipulation':''}</small></div><span class="tag ${esc(m[3])}">${esc(m[2])}</span></div>`}).join('')||'<p class="note">No evidence events yet — NOT RUN.</p>';
+ const banner=ready?`<div class="live-banner"><b>● Live local console.</b> Tunnel ready${t.setupMs?` (${num(Math.round(t.setupMs/1000))}s setup)`:''} · cover traffic ${t.coverTraffic?'ON':'OFF'} · guard ${t.guard.armed?'armed':'not armed'} · blocked attempts: ${num(t.guard.blockedCount)}. Recorded measurements below are labeled with their source.</div>`
   :`<div class="live-banner warnb"><b>● Live local console — tunnel ${esc(t.state)}.</b> ${t.state==='dead'?'Fail-closed: no clearnet fallback; supervisor recycles the process.':`Setup typically 30–120s${t.elapsedMs?`, ${num(Math.round(t.elapsedMs/1000))}s elapsed`:''}; actions unlock when ready.`}</div>`;
  $('#view-dashboard').innerHTML=`
- <div class="head"><div><h2>Security Overview</h2><p>Live local console: status below reflects actual tunnel/guard state and checks that have actually run; supported balance responses only.</p></div>
+ <div class="head"><div><h2>Security Overview</h2><p>Live local console — status below reflects the actual tunnel and guard state, plus checks that have run this session. Only supported balance responses are verified.</p></div>
  <div class="pill">● Live local console</div></div>
  ${banner}
  <p class="note" style="margin:12px 0"><b>Indicators:</b> <span class="green">● Live</span> = this process, now · <span style="color:#fbbf24">● Recorded</span> = dated local measurements/evidence · <span style="color:#c084fc">● Simulated</span> = declared local manipulation, live verifier · <b>NOT RUN</b> = no data yet, never faked.</p>
@@ -270,17 +336,17 @@ function renderAll(){
     <div class="kv"><small style="margin:0">IP Comparison (recorded)</small><small>Direct IP (recorded, redacted)</small><b>${esc(ip.direct??'not measured')}</b>
     <small>Mixnet Exit</small><b>${esc(ip.mixnetExit??'not measured')}</b><div class="ok">${ip.direct&&ip.mixnetExit?(ip.direct!==ip.mixnetExit?'✓ In the recorded run, the RPC provider saw the mixnet exit IP, not the direct IP':'✗ Same IP recorded — not hidden'):'NOT RUN — measure the mixnet exit IP in Private Routing'}</div></div>
     <div>${worldMap()}</div>
-    <div class="lat"><small>Latency (mainnet read, mixnet, recorded)</small><br><b>${mr?num((mr.mixnetMedian/1000).toFixed(2))+'s':'NOT RUN'}</b>${mr?`<br><br><b style="font-size:19px;color:#fbbf24">observed p95 ${num((mr.mixnetP95/1000).toFixed(2))}s</b> <small>· median above · n=${mr.mixnetSamples.length} samples (small sample — tail estimate, not a stable benchmark)</small>`:''}
-    <div style="margin-top:20px"><small>Coverage</small><br><b style="font-size:29px">◎ ${coverage}%</b>
-    <div class="covbar"><i style="width:${coverage}%"></i></div>
-    <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${walletFlows.length}/${walletLinked.length} wallet-linked registry flows via mixnet; declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
+    <div class="lat"><small>Latency (mainnet read, mixnet, recorded)</small><br><b>${mr?num((mr.mixnetMedian/1000).toFixed(2))+'s':'NOT RUN'}</b>${mr?`<br><br><b style="font-size:19px;color:#fbbf24">observed p95 ${num((mr.mixnetP95/1000).toFixed(2))}s</b> <small>· median above · n=${num(mr.mixnetSamples.length)} samples (small sample — tail estimate, not a stable benchmark)</small>`:''}
+    <div style="margin-top:20px"><small>Coverage</small><br><b style="font-size:29px">◎ ${num(coverage)}%</b>
+    <div class="covbar"><i style="width:${num(coverage)}%"></i></div>
+    <small><b style="color:#fbbf24;font-size:15px">Definition:</b> ${num(walletFlows.length)}/${num(walletLinked.length)} wallet-linked registry flows via mixnet; declared clearnet benchmark + loopback excluded from this percentage</small></div></div>
    </div></div>
   <div class="panel"><h3><span class="ic">✓</span>Response Integrity<button class="view" data-go="integrity">View Details →</button></h3>
-   ${lastVerdict?`<div class="integrity-body"><div class="bigcheck" style="${lastVerdict.status==='VERIFIED'?'':'border-color:#f87171;color:#f87171;box-shadow:0 0 26px #f8717144'}">${lastVerdict.status==='VERIFIED'?'✓':'✕'}</div>
-    <div><div class="val ${verdictClass(lastVerdict.status)}" style="font-size:33px;font-weight:750">${esc(lastVerdict.status)}</div><p>● Live verdict this session</p></div>
-    <div class="meta"><small>Block</small><b>${esc(lastVerdict.blockHeight??'—')}</b><small>Tier</small><b>${esc(lastVerdict.tier)}</b><small>Time</small><b>${num(lastVerdict.ms)} ms</b></div></div>`
+   ${integrityVerdict?`${verdictStaleHtml(integrityVerdict)}<div class="integrity-body"><div class="bigcheck" style="${integrityVerdict.status==='VERIFIED'?'':integrityVerdict.status==='REJECTED'?'border-color:#f87171;color:#f87171;box-shadow:0 0 26px #f8717144':'border-color:#fbbf24;color:#fbbf24;box-shadow:0 0 26px #fbbf2444'}">${integrityVerdict.status==='VERIFIED'?'✓':integrityVerdict.status==='REJECTED'?'✕':'⚠'}</div>
+    <div><div class="val ${verdictClass(integrityVerdict.status)}" style="font-size:33px;font-weight:750">${esc(integrityVerdict.status)}</div><p>● Live integrity verdict this session${integrityVerdict._stale?' — STALE, inputs changed':''}<br><span class="mono">${esc(integrityVerdict._address||'recorded address')}</span><br>${timeLabel(integrityVerdict._at)} · ${integrityVerdict._simulated?'● Simulated':'not simulated'}</p></div>
+    <div class="meta"><small>Block</small><b>${esc(integrityVerdict.blockHeight??'—')}</b><small>Tier</small><b>${esc(integrityVerdict.tier)}</b><small>Duration</small><b>${num(integrityVerdict.ms)} ms</b></div></div>`
    :lr?`<div class="integrity-body"><div class="bigcheck" style="${lr.integrity.status==='VERIFIED'?'':'border-color:#fbbf24;color:#fbbf24;box-shadow:0 0 26px #fbbf2444'}">${lr.integrity.status==='VERIFIED'?'✓':'⚠'}</div>
-    <div><div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p>● Recorded verdict, evidence #${num(lr.seq)}. Run a fresh verification for live provider data.</p></div>
+    <div><div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p>● Recorded integrity verdict, evidence #${num(lr.seq)} · ${timeLabel(lr.ts)} · not simulated. Run a fresh verification for live provider data.</p></div>
     <div class="meta"><small>Flow</small><b>${esc(lr.flow)}</b><small>Time UTC</small><b>${esc(String(lr.ts).replace('T',' ').slice(0,19))}</b></div></div>`
    :`<div class="integrity-body"><div class="bigcheck" style="border-color:#fbbf24;color:#fbbf24">?</div><div><div class="val amber" style="font-size:33px;font-weight:750">NOT RUN</div><p>No integrity verdict recorded yet.</p></div></div>`}
   </div>
@@ -289,11 +355,11 @@ function renderAll(){
   <div class="panel"><h3><span class="ic">▤</span>Evidence Center<button class="view" data-go="evidence">View Details →</button></h3>
    <div class="evgrid"><div class="timeline">
     <div class="trow"><span class="ck">●</span>Chain records<span class="r">${num(status.evidence.count)} · root <span class="mono">${short(status.evidence.root,8)}</span></span></div>
-    <div class="trow"><span class="ck">●</span>Evidence Anchored<span class="r">${lastA?`<small>Tx:</small> <a class="mono" href="https://testnet.bscscan.com/tx/${esc(lastA.txHash)}">${short(lastA.txHash,8)}</a><br><small>${esc(String(lastA.ts||'').replace('T',' ').slice(0,19))} UTC · block ${num(lastA.blockNumber)} · ${num(lastA.count)} records</small>`:'not yet — NOT ANCHORED'}</span></div>
-    <div class="trow"><span class="ck">●</span>Verification<span class="r green">${lastA?'Valid on BSC Testnet':'—'}</span></div>
+    <div class="trow"><span class="ck">●</span>Evidence Anchored<span class="r">${lastA?`<small>Anchor tx:</small> <a class="mono" href="${txHref(lastA.txHash)}">${short(lastA.txHash,8)}</a><br><small>${esc(String(lastA.ts||'').replace('T',' ').slice(0,19))} UTC · block ${num(lastA.blockNumber)} · ${num(lastA.count)} records</small>`:'not yet — NOT ANCHORED'}</span></div>
+    <div class="trow"><span class="ck">●</span>Anchor check<span class="r green">${lastA?'Root anchored on BSC Testnet':'—'}</span></div>
    </div>
    <div class="merkle"><div class="cube">⬡</div><small style="color:#9db4cc">Evidence Root ${lastA?'(anchored)':'(current)'}</small><div class="mono" style="margin:7px 0">${short(lastA?lastA.root:status.evidence.root,8)}</div>
-   ${status.anchor?.deployed?`<a href="https://testnet.bscscan.com/address/${esc(status.anchor.deployed.address)}">Verify on BscScan ↗</a>`:''}</div></div></div>
+   ${status.anchor?.deployed?`<a href="${addrHref(status.anchor.deployed.address)}">EvidenceAnchor contract on BscScan ↗</a>`:''}</div></div></div>
   <div class="panel"><h3><span class="ic">▤</span>Recent Security Events<button class="view" data-go="evidence">View All →</button></h3>${events}</div>
  </div>
  <div class="bottom">
@@ -301,23 +367,23 @@ function renderAll(){
    <button class="runbtn" data-go="attack">Run Simulation →</button></h3>
    <p style="color:#9db4cc;margin-top:8px">● Simulated manipulation, live verifier through the mixnet. Tunnel Failure kills the real tunnel and must fail closed.</p>
    <div class="atkbtns">
-    <button class="actBtn" data-attack="fake-balance" ${ready?'':'disabled'}>Fake Balance</button>
-    <button class="actBtn" data-attack="invalid-proof" ${ready?'':'disabled'}>Invalid Proof</button>
-    <button class="actBtn" data-attack="forked-header" ${ready?'':'disabled'}>Forked Header</button>
-    <button class="actBtn" id="dashDrillBtn" ${ready?'':'disabled'}>Tunnel Failure</button></div>
-   <div class="atkout" id="dashOut"></div></div>
+    <button class="actBtn" data-attack="fake-balance" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Fake Balance</button>
+    <button class="actBtn" data-attack="invalid-proof" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Invalid Proof</button>
+    <button class="actBtn" data-attack="forked-header" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Forked Header</button>
+    <button class="actBtn" id="dashDrillBtn" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Tunnel Failure</button></div>
+   <div class="${esc(dashOutput?.className||'atkout')}" id="dashOut" aria-live="polite" style="display:${dashOutput?'block':'none'}">${dashOutput?.html||''}</div></div>
   <div class="panel brandbanner"><div class="bigcheck">✓</div>
    <div><h3>VeilVerify</h3><p>Protect the route. Verify the response.</p></div>
    <img src="/logo.svg" alt="VeilVerify logo"></div>
  </div>`;
  renderRouting(t,ip,lat,flows);renderIntegrity(lr);renderEvidence(anchors,evRecs);renderAttack();
- bindActions();
+ bindActions();syncActionButtons();
 }
 function renderRouting(t,ip,lat,flows){
  const flowRows=flows.map(f=>`<tr><td class="mono">${esc(f.id)}</td><td>${esc(f.route)}</td><td>${esc(f.why)}</td></tr>`).join('');
  const bp=report.part3_bypass;
  const bypassRows=bp?.results?bp.results.map(b=>`<tr><td>${esc(b.attempt)}</td><td class="${b.result==='BLOCKED'?'green':''}" style="${b.result!=='BLOCKED'?'color:#fbbf24':''}">${esc(b.result)}</td><td>${num(b.serverHits)}</td></tr>`).join(''):'';
- const latRows=Object.entries(lat).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.directMedian)} / ${num(v.directP95)}</td><td>${num(v.mixnetMedian)} / ${num(v.mixnetP95)}</td><td>${v.directSamples.length}/${v.mixnetSamples.length}</td></tr>`).join('');
+ const latRows=Object.entries(lat).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.directMedian)} / ${num(v.directP95)}</td><td>${num(v.mixnetMedian)} / ${num(v.mixnetP95)}</td><td>${num(v.directSamples.length)}/${num(v.mixnetSamples.length)}</td></tr>`).join('');
  $('#view-routing').innerHTML=`<h2>Private Routing</h2><p class="sub">● Live tunnel/guard state from this process; ● Recorded IP, bypass and latency measurements from local runs. The provider still sees the queried address, balances, tx contents and timing.</p>
  <div class="stack">
  <div class="panel"><h3><span class="ic">◎</span>Guard &amp; Tunnel — live</h3>
@@ -327,10 +393,10 @@ function renderRouting(t,ip,lat,flows){
   <tr><th>Requests</th><td>${num(t.requests?.ok)} ok · ${num(t.requests?.failed)} failed</td></tr>
   <tr><th>IP comparison (recorded)</th><td>direct ${esc(ip.direct??'not measured')} (recorded, redacted) vs mixnet exit ${esc(ip.mixnetExit??'not measured')}</td></tr></table>
   <p class="note">Declared boundary: child processes/native code are outside the in-process guard.</p>
-  <div class="actrow"><button class="runbtn actBtn" id="ipsBtn" style="margin:0" ${ready?'':'disabled'}>Measure mixnet exit IP now</button>
-  <button class="runbtn actBtn" id="flowsBtn" style="margin:0" ${ready?'':'disabled'}>Run mainnet read + quote</button>
-  <button class="runbtn actBtn" id="transferBtn" style="margin:0" ${ready?'':'disabled'}>Testnet transfer (confirm)</button></div>
-  <pre id="flowsOut" hidden></pre></div>
+  <div class="actrow"><button class="runbtn actBtn" id="ipsBtn" style="margin:0" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Measure mixnet exit IP now</button>
+  <button class="runbtn actBtn" id="flowsBtn" style="margin:0" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Run mainnet read + quote</button>
+  <button class="runbtn actBtn" id="transferBtn" style="margin:0" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Testnet transfer (confirm)</button></div>
+  ${preOut('flowsOut')}</div>
  <div class="panel"><h3>Outbound flow registry</h3><table><tr><th>Flow</th><th>Route</th><th>Why</th></tr>${flowRows}</table></div>
  <div class="panel"><h3>Bypass prevention check — recorded</h3>${bp?.results?`<table><tr><th>Attempt</th><th>Result</th><th>Server hits</th></tr>${bypassRows}</table>`:'<p class="note">NOT RUN — bypass results not recorded yet; run the guard test suite.</p>'}
  <p class="note">Guard is in-process: child processes / host OS are a declared escape boundary, shown openly above.</p></div>
@@ -345,90 +411,124 @@ function renderIntegrity(lr){
  <tr><td>T2</td><td>At least two distinct providers agree on finalized tuple number+hash+stateRoot</td><td>No quorum → UNVERIFIED · disagreement → REJECT</td></tr>
  <tr><td>T3</td><td>eth_getProof (EIP-1186) Merkle proof verified locally against agreed stateRoot; proven balance vs every claim</td><td>Claim ≠ proven → REJECT · proof unavailable → UNVERIFIED</td></tr></table></div>
  <div class="panel"><h3><span class="ic">✓</span>Live verification</h3>
-  <label class="addrlabel">Wallet address — native BNB balance (empty = WBNB contract example; for BEP-20 empty = BURN holder 0x000…dEaD, same as Public Demo)</label>
-  <input class="addrinput" id="walletInput" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false">
-  <label class="addrlabel">BEP-20 token contract — balanceOf storage proof (empty = USDT; known slots: USDT, WBNB)</label>
-  <input class="addrinput" id="tokenInput" placeholder="0x… token contract address" value="${esc(tokenAddr)}" spellcheck="false">
+  <label class="addrlabel" for="walletInput">Wallet address — native BNB balance (empty = WBNB contract example; for BEP-20 empty = BURN holder 0x000…dEaD, same as Public Demo)</label>
+  <input class="addrinput" id="walletInput" autocomplete="off" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false">
+  <label class="addrlabel" for="tokenInput">BEP-20 token contract — balanceOf storage proof (empty = USDT; known slots: USDT, WBNB)</label>
+  <input class="addrinput" id="tokenInput" autocomplete="off" placeholder="0x… token contract address" value="${esc(tokenAddr)}" spellcheck="false">
   <p class="note">Address is used by this local process and sent to RPC providers via the mixnet; only the evidence root is anchored onchain and your address is not included in the anchor. Format + EIP-55 checksum validated before any network request.</p>
-  <div class="actrow"><button class="runbtn actBtn" id="integrityBtn" style="margin:0" ${ready?'':'disabled'}>Verify native BNB balance</button>
-  <button class="runbtn actBtn" id="tokenBtn" style="margin:0" ${ready?'':'disabled'}>Verify BEP-20 balanceOf (storage proof)</button></div>
-  <div id="verdictPanel" style="margin-top:16px">${lastVerdict?verdictHtml(lastVerdict):lr?`<div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p style="color:#c7d6e8;margin-top:6px">● Recorded verdict — evidence #${num(lr.seq)} · ${esc(lr.flow)} · ${esc(String(lr.ts).replace('T',' ').slice(0,19))} UTC. Run a fresh verification above for live provider headers, claims, and proof.</p><ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(lr.integrity.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="note">NOT RUN — no verdict yet. Run a verification above.</p>'}</div>
-  <pre id="integrityOut" hidden></pre></div></div>`;
+  <div class="actrow"><button class="runbtn actBtn" id="integrityBtn" style="margin:0" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Verify native BNB balance</button>
+  <button class="runbtn actBtn" id="tokenBtn" style="margin:0" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Verify BEP-20 balanceOf (storage proof)</button></div>
+  <div id="verdictPanel" aria-live="polite" style="margin-top:16px">${integrityVerdict?verdictHtml(integrityVerdict):lr?`<div class="val ${verdictClass(lr.integrity.status)}" style="font-size:33px;font-weight:750">${esc(lr.integrity.status)}</div><p style="color:#c7d6e8;margin-top:6px">● Recorded integrity verdict — evidence #${num(lr.seq)} · ${esc(lr.flow)} · ${timeLabel(lr.ts)} · not simulated. Run a fresh verification above for live provider headers, claims, and proof.</p><ul style="margin:12px 0 0 18px;color:#c7d6e8;line-height:1.6">${(lr.integrity.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'<p class="note">NOT RUN — no verdict yet. Run a verification above.</p>'}</div>
+  ${preOut('integrityOut')}</div></div>`;
 }
 function renderEvidence(anchors,evRecs){
- const evRows=[...evRecs].reverse().slice(0,15).map(e=>`<tr><td>${num(e.seq)}</td><td>${esc(String(e.ts).replace('T',' ').slice(0,19))}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short(e.hash,8)}</td></tr>`).join('');
- const anchorRows=anchors.map(a=>`<tr><td>${num(a.count)}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${esc(a.txHash)}">${short(a.txHash,10)}</a></td><td>${num(a.blockNumber)}</td><td>${esc(String(a.ts||'').replace('T',' ').slice(0,19))}</td></tr>`).join('');
+ const evRowHtml=e=>`<tr><td>${num(e.seq)}</td><td>${esc(String(e.ts).replace('T',' ').slice(0,19))}</td><td>${esc(e.flow)}</td><td>${e.integrity?esc(e.integrity.status||'—'):'—'}</td><td class="mono">${short(e.hash,8)}</td></tr>`;const evSorted=[...evRecs].reverse();const evRows=evSorted.slice(0,15).map(evRowHtml).join('');const evRowsMore=evSorted.slice(15).map(evRowHtml).join('');
+ const anchorRows=anchors.map(a=>`<tr><td>${num(a.count)}</td><td class="mono">${short(a.root,10)}</td><td><a class="mono" href="${txHref(a.txHash)}">${short(a.txHash,10)}</a></td><td>${num(a.blockNumber)}</td><td>${esc(String(a.ts||'').replace('T',' ').slice(0,19))}</td></tr>`).join('');
  const dep=status.anchor?.deployed;const lastA=anchors[anchors.length-1];const unanchored=lastA?Math.max(0,status.evidence.count-lastA.count):status.evidence.count;
  const corruptNote=(status.evidence?.recoveredFromCorrupt||status.anchor?.corrupt)?`<div class="banner" style="border-color:#f59e0b"><b>⚠ Recovered from corrupt local state.</b> ${status.evidence?.recoveredFromCorrupt?'Evidence chain was quarantined to '+esc(status.evidence.recoveredFromCorrupt)+' and restarted empty — prior records are in that file, not silently trusted. ':''}${status.anchor?.corrupt?'Anchor state is corrupt; anchoring is blocked until it is restored or explicitly reset, so the old anchor list is not overwritten.':''}</div>`:'';
- $('#view-evidence').innerHTML=`<h2>Evidence Center</h2>${corruptNote}<p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono">npm run verify-evidence</span>, then verify <span class="mono">getAnchor(root)</span> anchorer+count onchain.</p>
+ $('#view-evidence').innerHTML=`<h2>Evidence Center</h2>${corruptNote}<p class="sub">● Recorded local hash-chained evidence log; only the root is anchored by this console; addresses and payloads are not included in the anchor. Anchoring proves the log was not modified after anchoring, not mixnet traversal or gateway honesty. Recompute from the repo: <span class="mono cmd">npm run verify-evidence</span>, then verify <span class="mono">getAnchor(root)</span> anchorer+count onchain.</p>
  <div class="stack"><div class="panel"><h3>Anchors on BSC testnet</h3>
- ${dep?`<p style="margin-top:10px">EvidenceAnchor contract <a class="mono" href="https://testnet.bscscan.com/address/${esc(dep.address)}">${esc(dep.address)}</a> · BSC Testnet (chain ${num(dep.chainId)})</p>`:'<p class="note">Anchor contract not deployed in this environment.</p>'}
+ ${dep?`<p style="margin-top:10px">EvidenceAnchor contract address <a class="mono" href="${addrHref(dep.address)}">${esc(dep.address)}</a> · BSC Testnet (chain ${num(dep.chainId)})</p>`:'<p class="note">Anchor contract not deployed in this environment.</p>'}
  <p style="margin-top:10px">Current chain: ${num(status.evidence.count)} records · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored · root <span class="mono">${esc(status.evidence.root)}</span></p>
  ${anchorRows?`<table><tr><th>Records</th><th>Root</th><th>Anchor tx</th><th>Block</th><th>Time UTC</th></tr>${anchorRows}</table>`:'<p class="note">NOT ANCHORED — no anchor recorded yet.</p>'}
- <div class="actrow"><button class="runbtn actBtn" id="anchorBtn" style="margin:0" ${ready&&!status.anchor?.corrupt?'':'disabled'}>Anchor current root on BSC testnet (confirm)</button></div>
- ${status.anchor?.corrupt?'<div class="actrow"><button class="runbtn" id="anchorResetBtn" style="margin:0">Reset anchor state (quarantine preserved)</button></div>':''}<pre id="anchorOut" hidden></pre></div>
- <div class="panel"><h3>Recent evidence records (${num(status.evidence.count)} total · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored)</h3><p class="note">${num(unanchored)} newest records are not yet covered by the latest anchor${lastA?` (${num(lastA.count)} records)`:''}.</p>${evRows?`<table><tr><th>Seq</th><th>Time UTC</th><th>Flow</th><th>Status</th><th>Hash</th></tr>${evRows}</table>`:'<p class="note">NOT RUN — no evidence records yet.</p>'}</div></div>`;
+ <div class="actrow"><button class="runbtn actBtn" id="anchorBtn" style="margin:0" ${actionDisabled()||status.anchor?.corrupt?'disabled':''} aria-busy="${inFlight}">Anchor current root on BSC testnet (confirm)</button></div>
+ ${status.anchor?.corrupt?`<div class="actrow"><button class="runbtn actBtn" id="anchorResetBtn" style="margin:0" ${inFlight||staleStatus?'disabled':''} aria-busy="${inFlight}">Reset anchor state (quarantine preserved)</button></div>`:''}${preOut('anchorOut')}</div>
+ <div class="panel"><h3>Evidence records (${num(status.evidence.count)} total · ${lastA?num(lastA.count):0} anchored · ${num(unanchored)} unanchored)</h3><p class="note">${num(unanchored)} newest records are not yet covered by the latest anchor${lastA?` (${num(lastA.count)} records)`:''}.</p>${evRows?`<table><tr><th>Seq</th><th>Time UTC</th><th>Flow</th><th>Status</th><th>Hash</th></tr><tbody>${evRows}</tbody>${evRowsMore?`<tbody id="evRowsMore" ${evShowAll?'':'hidden'}>${evRowsMore}</tbody>`:''}</table>${evRowsMore?`<div class="actrow"><button class="runbtn" id="evToggleBtn" style="margin:0" aria-expanded="${evShowAll}" data-all-label="Show all ${num(evRecs.length)} loaded records">${evShowAll?'Show fewer records':'Show all '+num(evRecs.length)+' loaded records'}</button></div>`:''}`:'<p class="note">NOT RUN — no evidence records yet.</p>'}</div></div>`;
 }
 function renderAttack(){
  $('#view-attack').innerHTML=`<h2>Attack Simulation</h2><p class="sub">● Simulated manipulation, ● Live verifier: Fake Balance / Invalid Proof / Forked Header run against live providers through the mixnet with a declared local manipulation; Tunnel Failure kills the real tunnel and must fail closed. A correct system <b class="red">REJECTS</b> manipulated answers.</p>
- <div class="panel"><label class="addrlabel" style="margin-top:0">Wallet address under attack simulation (empty = WBNB contract example; same address as Response Integrity)</label>
- <input class="addrinput" id="walletInputAtk" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false" style="margin-bottom:16px;width:100%">
+ <div class="panel"><label class="addrlabel" for="walletInputAtk" style="margin-top:0">Wallet address under attack simulation (empty = WBNB contract example; same address as Response Integrity)</label>
+ <input class="addrinput" id="walletInputAtk" autocomplete="off" placeholder="0x… your BNB Chain wallet address" value="${esc(walletAddr)}" spellcheck="false" style="margin-bottom:16px;width:100%">
  <div class="atkbtns" style="margin:0">
- <button class="actBtn" data-attack="fake-balance" ${ready?'':'disabled'}>Fake Balance</button>
- <button class="actBtn" data-attack="invalid-proof" ${ready?'':'disabled'}>Invalid Proof</button>
- <button class="actBtn" data-attack="forked-header" ${ready?'':'disabled'}>Forked Header</button>
- <button class="actBtn" id="drillBtn" ${ready?'':'disabled'}>Tunnel Failure</button></div>
- <div id="attackPanel" style="margin-top:16px">${lastVerdict&&lastVerdict.simulatedManipulation?verdictHtml(lastVerdict):'<p class="note">NOT RUN — no simulation run yet this session.</p>'}</div>
- <pre id="attackOut" hidden></pre>
+ <button class="actBtn" data-attack="fake-balance" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Fake Balance</button>
+ <button class="actBtn" data-attack="invalid-proof" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Invalid Proof</button>
+ <button class="actBtn" data-attack="forked-header" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Forked Header</button>
+ <button class="actBtn" id="drillBtn" ${actionDisabled()?'disabled':''} aria-busy="${inFlight}">Tunnel Failure</button></div>
+ <div id="attackPanel" aria-live="polite" style="margin-top:16px">${lastAttackKind==='drill'&&drillOutput?drillOutput.html:attackVerdict?verdictHtml(attackVerdict):'<p class="note">NOT RUN — no simulation run yet this session.</p>'}</div>
+ ${preOut('attackOut')}
  <p class="note">Falsify us: feed your own manipulated provider, flip a proof byte, or present a fork header. If the verifier still accepts, our claim fails. Tamper cases ship in the repo test suite with real proof fixtures.</p></div>`;
 }
 async function drill(outId){
- if(!confirm('Kill the tunnel? Flows must fail closed, then the process recycles (~30-120s to warm again).'))return;
+ if(inFlight){toast('Another action is already running — drill is single-flight.');return}
+ if(staleStatus){toast('Status is stale — drill disabled until the local server responds again.');return}
+ if(!confirm(confirmMessage('/api/drill-kill')))return;
+ setInFlight(true);lastAttackKind='drill';
  const panel=document.getElementById('attackPanel');
- if(panel)panel.innerHTML='<p>Drill running: killing tunnel, probing flow during outage…</p>';
+ drillOutput={html:'<p aria-live="polite">Drill running: killing tunnel, probing flow during outage…</p>'};
+ if(panel)panel.innerHTML=drillOutput.html;
  try{
-  const j=await (await fetch('/api/drill-kill',{method:'POST',headers:{'Content-Type':'application/json','X-VeilVerify-Token':SESSION_TOKEN},body:JSON.stringify({confirm:true})})).json();
-  const out=document.getElementById(outId||'attackOut');
-  if(out){out.hidden=false;out.textContent=JSON.stringify(j,null,2)}
+  const j=await fetchJson('/api/drill-kill',{confirm:true},120000);
+  setPanelOutput(outId||'attackOut',JSON.stringify(j,null,2));
   const html=j.duringOutage&&!j.duringOutage.ok
-   ?`<div class="val green" style="font-size:33px;font-weight:750">FAIL-CLOSED ✓</div><p style="color:#c7d6e8;margin-top:6px">Flow during outage failed (${esc(j.duringOutage.code||j.duringOutage.error)}). Supervisor is recycling; tunnel re-warms automatically.</p>`
-   :`<div class="val red" style="font-size:33px;font-weight:750">UNEXPECTED</div><p style="color:#c7d6e8;margin-top:6px">Flow succeeded with a dead tunnel — investigate before trusting routing.</p>`;
-  if(panel)panel.innerHTML=html;
-  const d=document.getElementById('dashOut');if(d){d.style.display='block';d.innerHTML=html}
- }catch(e){if(panel)panel.innerHTML='<p class="amber">Drill response lost (process recycling): '+esc(e.message)+'</p>'}
+   ?`<div class="val green" style="font-size:33px;font-weight:750">FAIL-CLOSED ✓</div><p style="color:#c7d6e8;margin-top:6px">● Simulated tunnel failure · ran ${timeLabel(new Date().toISOString())} · flow during outage failed (${esc(j.duringOutage.code||j.duringOutage.error)}). Supervisor is recycling; tunnel re-warms automatically.</p>`
+   :`<div class="val red" style="font-size:33px;font-weight:750">UNEXPECTED</div><p style="color:#c7d6e8;margin-top:6px">● Simulated tunnel failure · ran ${timeLabel(new Date().toISOString())} · flow succeeded with a dead tunnel — investigate before trusting routing.</p>`;
+  drillOutput={html};dashOutput={html,className:'atkout '+(j.duringOutage&&!j.duringOutage.ok?'verified':'rejected')};
+  const panel2=document.getElementById('attackPanel');if(panel2)panel2.innerHTML=html;
+  const d=document.getElementById('dashOut');if(d){d.className=dashOutput.className;d.style.display='block';d.innerHTML=html}
+  const out=document.getElementById(outId||'attackOut');if(out){out.hidden=false;out.textContent=panelOutputs[outId||'attackOut'].text}
+ }catch(e){
+  const structured={error:e.message,code:e.code||null,httpStatus:e.status||null,path:'/api/drill-kill'};
+  setPanelOutput(outId||'attackOut',JSON.stringify(structured,null,2));
+  const html='<p class="amber">Drill failed or response lost (process may be recycling): '+esc(e.message)+'</p>';
+  drillOutput={html};dashOutput={html,className:'atkout unverified'};
+  const panel2=document.getElementById('attackPanel');if(panel2)panel2.innerHTML=html;
+  const d=document.getElementById('dashOut');if(d){d.className=dashOutput.className;d.style.display='block';d.innerHTML=html}
+  const out=document.getElementById(outId||'attackOut');if(out){out.hidden=false;out.textContent=panelOutputs[outId||'attackOut'].text}
+ }finally{setInFlight(false)}
 }
 function bindActions(){
  const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=fn};
- const wi=document.getElementById('walletInput');if(wi)wi.oninput=()=>walletAddr=wi.value.trim();
- const ti=document.getElementById('tokenInput');if(ti)ti.oninput=()=>tokenAddr=ti.value.trim();
- const wa=document.getElementById('walletInputAtk');if(wa)wa.oninput=()=>walletAddr=wa.value.trim();
+ const wi=document.getElementById('walletInput');if(wi)wi.oninput=()=>syncWalletInputs('walletInput',wi.value);
+ const ti=document.getElementById('tokenInput');if(ti)ti.oninput=()=>{tokenAddr=ti.value.trim();markVerdictsStale()};
+ const wa=document.getElementById('walletInputAtk');if(wa)wa.oninput=()=>syncWalletInputs('walletInputAtk',wa.value);
  on('integrityBtn',()=>post('/api/integrity','integrityOut','verdictPanel',addrBody()));
  on('tokenBtn',()=>post('/api/token-integrity','integrityOut','verdictPanel',addrBody()));
  on('flowsBtn',()=>post('/api/flows','flowsOut'));
  on('transferBtn',()=>post('/api/transfer','flowsOut'));
  on('ipsBtn',()=>post('/api/ips','flowsOut'));
- on('anchorBtn',()=>post('/api/anchor','anchorOut'));on('anchorResetBtn',()=>{if(confirm('Reset anchor state? Corrupt file stays quarantined; old anchor list is NOT restored.'))post('/api/anchor/reset','anchorOut',null,{confirm:'RESET_ANCHOR_STATE'})});
+ on('anchorBtn',()=>post('/api/anchor','anchorOut'));
+ on('anchorResetBtn',()=>{if(inFlight||staleStatus){toast('Action unavailable while another action runs or status is stale.');return}
+  if(confirm('Reset corrupt anchor state? The quarantined corrupt file is preserved, the old anchor list is NOT restored, and anchoring starts from an empty local list.'))post('/api/anchor/reset','anchorOut',null,{confirm:'RESET_ANCHOR_STATE'})});
  on('drillBtn',()=>drill('attackOut'));
  on('dashDrillBtn',()=>drill('attackOut'));
  document.querySelectorAll('[data-attack]').forEach(b=>b.onclick=async()=>{
   const inDash=!!b.closest('#view-dashboard');
   const j=await post('/api/attack/'+b.dataset.attack,'attackOut','attackPanel',addrBody());
-  if(inDash&&j){const d=document.getElementById('dashOut');d.style.display='block';
-   d.innerHTML=`<b>${esc(j.status)}</b> — ${esc(j.simulatedManipulation||'declared manipulation')} · tier ${esc(j.tier)} · block ${esc(j.blockHeight??'—')}<br>${(j.reasons||[]).map(esc).join('<br>')}`;}
+  if(inDash&&attackVerdict){const v=attackVerdict;
+   dashOutput={className:'atkout '+(v.status==='VERIFIED'?'verified':v.status==='REJECTED'?'rejected':'unverified'),
+    html:`${verdictStaleHtml(v)}<b>${esc(v.status)}</b> — ● Simulated: ${esc(v.simulatedManipulation||'declared manipulation')} · tier ${esc(v.tier)} · block ${esc(v.blockHeight??'—')} · <span class="mono">${esc(v._address||'recorded address')}</span> · ${timeLabel(v._at)}<br>${(v.reasons||[]).map(esc).join('<br>')}`};
+   const d=document.getElementById('dashOut');if(d){d.className=dashOutput.className;d.style.display='block';d.innerHTML=dashOutput.html}}
  });
 }
 async function loadData(){
- try{report=await (await fetch('/api/report')).json()}catch{}
- try{evidence=await (await fetch('/api/evidence')).json()}catch{}
+ let ok=true;
+ try{const r=await fetch('/api/report',{signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error('HTTP '+r.status);report=await r.json()}catch{ok=false}
+ try{const r=await fetch('/api/evidence',{signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error('HTTP '+r.status);evidence=await r.json();if(Number.isFinite(Number(evidence?.count)))lastEvidenceCount=Number(evidence.count)}catch{ok=false}
+ return ok;
 }
 let lastRenderKey='';
 async function poll(){
  try{
-  status=await (await fetch('/api/status')).json();
-  if(!report||!evidence)await loadData();
-  const key=JSON.stringify([status.transport.state,status.transport.guard.blockedCount,status.evidence.count,lastVerdict?.evidenceSeq||'']);
-  if(key!==lastRenderKey){lastRenderKey=key;renderAll()}
- }catch{ const b=document.getElementById('staleBanner'); if(b){b.hidden=false;b.textContent='⚠ STALE — local server unreachable/recycling; status below may be outdated.';} }
+  const r=await fetch('/api/status',{signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  status=await r.json();
+  const wasStale=staleStatus;staleStatus=false;
+  const b=document.getElementById('staleBanner');if(b){b.hidden=true;b.textContent=''}
+  const count=Number(status.evidence?.count);
+  if(!report||!evidence||(Number.isFinite(count)&&lastEvidenceCount!==null&&count!==lastEvidenceCount))await loadData();
+  if(Number.isFinite(count))lastEvidenceCount=count;
+  ready=status.transport?.state==='ready';
+  const t=status.transport||{};
+  const key=JSON.stringify([t.state,t.coverTraffic,t.setupMs,t.elapsedMs,t.guard?.armed,t.guard?.blockedCount,t.guard?.allowHosts,t.requests,
+   status.evidence?.count,status.evidence?.root,status.evidence?.recoveredFromCorrupt,status.anchor,status.policy,status.ips,
+   report?.generatedAt,evidence?.count,integrityVerdict?.evidenceSeq,integrityVerdict?._stale,attackVerdict?.evidenceSeq,attackVerdict?._stale,lastAttackKind]);
+  if(key!==lastRenderKey||wasStale){lastRenderKey=key;renderAll()}
+  syncActionButtons();
+ }catch(e){
+  staleStatus=true;ready=false;
+  const b=document.getElementById('staleBanner');if(b){b.hidden=false;b.textContent='⚠ STALE — local server unreachable/recycling ('+e.message+'); status below may be outdated and actions are disabled.'}
+  syncActionButtons();
+ }
  setTimeout(poll,2000);
 }
 loadData().then(poll);

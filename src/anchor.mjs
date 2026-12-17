@@ -26,7 +26,7 @@ function validState(st) {
   if (!st || typeof st !== 'object' || Array.isArray(st) || !Array.isArray(st.anchors)) return false;
   if (st.deployed !== null && st.deployed !== undefined && (!st.deployed || typeof st.deployed !== 'object' || !ADDR.test(st.deployed.address ?? ''))) return false;
   for (const a of st.anchors) {
-    if (!a || !HASH.test(a.root ?? '') || !Number.isInteger(a.count) || a.count < 0 || !ADDR.test(a.anchorer ?? '')
+    if (!a || !HASH.test(a.root ?? '') || !Number.isInteger(a.count) || a.count < 0 || !(a.anchorer === undefined || a.anchorer === null || ADDR.test(a.anchorer)) // legacy anchors predate anchorer field
       || !HASH.test(a.txHash ?? '') || !(a.blockNumber === null || Number.isInteger(a.blockNumber))) return false;
   }
   return true;

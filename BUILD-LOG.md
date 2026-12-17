@@ -492,3 +492,23 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   claim counting includes non-quorum providers (disclosed in verdict),
   extra unconsumed proof nodes ignored, single free proof provider.
 - Tests: 131/131, browser XSS 10/10.
+
+## Browser-audit fix round (91f2741 defects, 2026-12-17)
+- CRITICAL Public BEP-20 storage proof INVALID 8/8: storage trie key is
+  keccak(slot); site passed raw slot bytes to verifyProofKey (expects
+  pre-hashed key; local verifier useKeyHashing:true). Fix keccak(slotKeyBytes).
+  Regression: real captured USDT proof through real site code VERIFIED,
+  tampered node REJECTED. Live run: USDT + WBNB VERIFIED tier 3.
+- Minor: Escape closes modal/menu, clear session, invalid-hash notice,
+  dashboard copy, sticky sidebar, toast, npm wrap, Enter submits,
+  BscScan tx/contract labels, evidence show-all.
+- Deep interactive audit High/Medium fixed same round: double-submit lock
+  + specific confirms, stale/cross verdict separation, polling refresh,
+  preserved outputs, wallet sync, structured errors, site escaping +
+  href validation, modal a11y, mobile layout, snapshot cards derived,
+  export checks. Chromium harness 23/23.
+- Local console E2E defects: legacy anchor-state (no anchorer field)
+  loaded as corrupt -> anchorer optional-if-present; tunnel setup had
+  no timeout (gateway hang = starting forever) -> TUNNEL_SETUP_TIMEOUT_MS
+  default 180s, supervisor recycle on timeout.
+- Tests: 134/134, browser XSS 10/10.

@@ -70,7 +70,12 @@ class Transport extends EventEmitter {
     this._setState('starting');
     try {
       const { setupMixTunnel, mixFetch, disconnectMixTunnel } = await import('@nymproject/mix-fetch');
-      await setupMixTunnel({ disableCoverTraffic: !this.coverTraffic });
+      const setupTimeoutMs = Number(process.env.TUNNEL_SETUP_TIMEOUT_MS ?? 180000);
+      await Promise.race([
+        setupMixTunnel({ disableCoverTraffic: !this.coverTraffic }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error(
+          `tunnel setup timeout after ${setupTimeoutMs}ms (gateway hang; supervisor will recycle)`)), setupTimeoutMs).unref?.()),
+      ]);
       this._mixFetch = mixFetch;
       this._disconnect = disconnectMixTunnel;
       const exclude = [...PROVIDERS.map((p) => new URL(p.url).hostname),
