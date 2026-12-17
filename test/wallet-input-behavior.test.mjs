@@ -17,7 +17,7 @@ const HEADER = { number: '0x10', hash: '0x' + 'ab'.repeat(32), stateRoot: '0x' +
 function publicHarness({ proofAvailable = true } = {}) {
   const site = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   const start = site.indexOf('const PUB_PROVIDERS=');
-  const end = site.indexOf("\nshow(viewOf[");
+  const end = site.search(/\r?\nshow\(viewOf\[/);
   assert.ok(start > 0 && end > start, 'public demo segment found');
   const code = site.slice(start, end);
   const elements = {};

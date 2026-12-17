@@ -11,7 +11,7 @@ const FORK = { number: '0x10', hash: '0x' + 'ef'.repeat(32), stateRoot: '0x' + '
 
 function harness({ forkNames = [], absent = false, absentSlot = false, claim = '0x0' } = {}) {
   const site = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-  const code = site.slice(site.indexOf('const PUB_PROVIDERS='), site.indexOf('\nshow(viewOf['));
+  const code = site.slice(site.indexOf('const PUB_PROVIDERS='), site.search(/\r?\nshow\(viewOf\[/));
   const elements = {};
   const el = (id) => (elements[id] ??= { value: '', style: {}, className: '', innerHTML: '' });
   const fetchMock = async (url, opts) => {

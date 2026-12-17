@@ -71,11 +71,12 @@ async function handle(req, res) {
     }
     return send(res, 404, { error: 'not found' });
   } catch (e) {
-    return send(res, e?.status ?? (/^invalid (wallet|token)/.test(String(e?.message??'')) ? 400 : 500), { error: String(e?.message ?? e).replace(/\/(?:home|Users|tmp)\/[^\s:'"]+/g, '<path>').slice(0, 300), code: e?.code ?? null });
+    return send(res, e?.status ?? (/^invalid (wallet|token)/.test(String(e?.message??'')) ? 400 : 500), { error: String(e?.message ?? e).replace(/\/(?:home|Users|tmp)\/[^\s:'"]+/g, '<path>').replace(/[A-Za-z]:\\[^\s:'\"]+/g, '<path>').slice(0, 300), code: e?.code ?? null });
   }
 }
 
 const server = http.createServer(handle);
+server.on('error', (e) => { console.error('server error:', e.code === 'EADDRINUSE' ? `port ${PORT} already in use` : e.message); process.exit(2); });
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`demo UI http://127.0.0.1:${PORT} (loopback only)`);
   console.log('starting Nym tunnel (warm) — setup can take 30-120s…');

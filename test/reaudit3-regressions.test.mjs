@@ -14,13 +14,18 @@ import { buildReport, reportMarkdown, redactIp } from '../src/report.mjs';
 test('guard: resolveTlsa + lookupService blocked after arm (callback, promises, Resolver)', async () => {
   installGuard(); armGuard([]);
   const blocked = (p) => assert.rejects(p, /GUARD_BLOCKED/);
-  await blocked(dns.promises.resolveTlsa('_443._tcp.example.com'));
+  // resolveTlsa absent on some Node/platform builds (Node 22 Windows): absent API
+  // cannot egress; where present it must be guarded. Feature-detect, never assume.
+  if (typeof dns.promises.resolveTlsa === 'function') await blocked(dns.promises.resolveTlsa('_443._tcp.example.com'));
   await blocked(dns.promises.lookupService('8.8.8.8', 53));
-  await blocked(new dns.promises.Resolver().resolveTlsa('_443._tcp.example.com'));
+  const pr = new dns.promises.Resolver();
+  if (typeof pr.resolveTlsa === 'function') await blocked(pr.resolveTlsa('_443._tcp.example.com'));
   const cbErr = await new Promise((res) => dns.lookupService('8.8.8.8', 53, (e) => res(e)));
   assert.match(String(cbErr?.message ?? cbErr), /GUARD_BLOCKED/);
-  const cbErr2 = await new Promise((res) => dns.resolveTlsa('_443._tcp.example.com', (e) => res(e)));
-  assert.match(String(cbErr2?.message ?? cbErr2), /GUARD_BLOCKED/);
+  if (typeof dns.resolveTlsa === 'function') {
+    const cbErr2 = await new Promise((res) => dns.resolveTlsa('_443._tcp.example.com', (e) => res(e)));
+    assert.match(String(cbErr2?.message ?? cbErr2), /GUARD_BLOCKED/);
+  }
 });
 
 test('receipt pair: disagreement / missing second provider never verifies', () => {
@@ -63,6 +68,9 @@ test('report: different from pre-redaction boolean only; invalid IP never echoed
 });
 
 test('wording: submission honest limits + export truncation label', () => {
+  // Windows regressions: fsync must use write handle (read fd = EPERM), child cwd fileURLToPath
+  for (const f of ['../src/evidence.mjs','../src/anchor.mjs']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url),'utf8'), /openSync\([^)]*'r'\)/);
+  assert.match(readFileSync(new URL('./reaudit2-regressions.test.mjs', import.meta.url),'utf8'), /fileURLToPath\(new URL\('\.\.'/);
   const sub = readFileSync(new URL('../SUBMISSION-PACKAGE.md', import.meta.url), 'utf8');
   assert.match(sub, /two distinct testnet/);
   assert.doesNotMatch(sub, /every flow, verdict, and policy decision/);

@@ -47,7 +47,7 @@ test('guard state records blocks', () => {
 test('DECLARED escape: child process is outside in-process guard', async () => {
   const beforeHits = hits;
   await new Promise((resolve) => {
-    execFile('curl', ['-s', '-m', '5', `http://127.0.0.1:${port}/`], () => resolve());
+    execFile(process.platform==='win32'?'curl.exe':'curl', ['--noproxy','*','-s','-m','5', `http://127.0.0.1:${port}/`], () => resolve());
   });
   // Documented boundary: this DOES escape. Product never spawns network
   // children on the product path; benchmark child is declared in registry.

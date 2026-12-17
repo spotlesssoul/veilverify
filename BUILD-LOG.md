@@ -527,3 +527,12 @@ Proven critical bug under feature freeze; pushed with operator's approval.
   modal/menu/Escape, clear+reload both interfaces. Extra defect found and
   fixed same round: guest menu off-screen at mobile width -> fixed sheet.
 - Tests: 142/142, browser XSS 10/10, visual regression 84/84.
+
+## Windows laptop test fix round (138/142 on Node 22 Windows, 2026-12-17)
+- fsync EPERM: evidence append + anchor save fsynced a read-only fd, which
+  Windows rejects. Fix: write+fsync on the same append/write handle.
+- dns.promises.resolveTlsa absent on Node 22 Windows: guard already
+  feature-detects; test now feature-detects too (absent API cannot egress).
+- Pre-arm Resolver child test cwd used URL .pathname (`/C:/...` invalid on
+  Windows): fileURLToPath. Same fix in scripts/recovery-drill.mjs spawn path.
+- Tests: 142/142.

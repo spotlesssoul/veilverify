@@ -2,6 +2,7 @@
 // incomplete-vs-invalid proof, custom-DNS guard, IP redaction, corrupt state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { keccak256 } from 'viem';
@@ -14,7 +15,7 @@ const CHOSEN = '0x52908400098527886E0F7030069857D2E4169EE7';
 
 function harness(handler) {
   const site = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-  const code = site.slice(site.indexOf('const PUB_PROVIDERS='), site.indexOf('\nshow(viewOf['));
+  const code = site.slice(site.indexOf('const PUB_PROVIDERS='), site.search(/\r?\nshow\(viewOf\[/));
   const elements = {};
   const el = (id) => (elements[id] ??= { value: '', style: {}, className: '', innerHTML: '' });
   const calls = [];
@@ -123,7 +124,7 @@ test('guard: pre-arm Resolver with custom DNS servers blocked after arm even for
   `;
   const out = await new Promise((resolve, reject) => {
     execFile(process.execPath, ['--input-type=module', '-e', code],
-      { cwd: new URL('..', import.meta.url).pathname }, (e, stdout, stderr) => e ? reject(new Error(stderr)) : resolve(stdout));
+      { cwd: fileURLToPath(new URL('..', import.meta.url)) }, (e, stdout, stderr) => e ? reject(new Error(stderr)) : resolve(stdout));
   });
   assert.match(out, /BLOCKED=[23]/, out);
 });

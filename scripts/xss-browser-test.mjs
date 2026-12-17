@@ -13,7 +13,7 @@
 import http from 'node:http';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeSessionToken, makeCspNonce, cspHeader } from '../src/server-security.mjs';
 
@@ -32,6 +32,10 @@ function findChrome() {
   for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) {
     if (existsSync(p)) return p;
   }
+  if (process.platform === 'win32') for (const p of [
+    join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Google/Chrome/Application/chrome.exe'),
+    join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Microsoft/Edge/Application/msedge.exe'),
+    join(process.env.LOCALAPPDATA ?? homedir(), 'Microsoft/Edge/Application/msedge.exe')]) if (existsSync(p)) return p;
   return null;
 }
 const chrome = findChrome();
@@ -124,7 +128,7 @@ check('CSP blocks inline handlers (no unsafe-inline in script-src)', !/script-sr
 // Launch headless Chromium with CDP.
 const dbgPort = 19000 + Math.floor(Math.random() * 2000);
 const proc = spawn(chrome, ['--headless', '--disable-gpu', '--no-sandbox',
-  `--remote-debugging-port=${dbgPort}`, '--remote-debugging-address=127.0.0.1', 'about:blank'],
+  `--remote-debugging-port=${dbgPort}`, '--remote-debugging-address=127.0.0.1', '--no-first-run', `--user-data-dir=${join(tmpdir(), 'vv-chrome-' + process.pid)}`, 'about:blank'],
   { stdio: 'ignore' });
 async function cdpWs() {
   for (let i = 0; i < 50; i++) {

@@ -47,9 +47,9 @@ await attempt('WebSocket direct', () => new WebSocket('wss://bsc-dataseed.bnbcha
 // Declared escape surface, measured not hidden:
 {
   const before = hits;
-  await new Promise((res) => execFile('curl', ['-s', '-m', '5', `http://127.0.0.1:${port}/`], () => res()));
+  const curlErr = await new Promise((res) => execFile(process.platform==='win32'?'curl.exe':'curl', ['--noproxy','*','-s','-m','5', `http://127.0.0.1:${port}/`], (e) => res(e)));
   results.push({ attempt: 'child process curl (DECLARED escape: outside in-process guard)',
-    result: hits > before ? 'ESCAPES (declared boundary)' : 'blocked', serverHits: hits - before });
+    result: hits > before ? 'ESCAPES (declared boundary)' : (curlErr ? 'curl unavailable (not measured)' : 'blocked'), serverHits: hits - before });
 }
 server.close();
 mkdirSync(DATA_DIR, { recursive: true });

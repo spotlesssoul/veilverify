@@ -7,7 +7,8 @@
 // Only the root (bytes32) + record count ever go onchain: never wallet
 // addresses, RPC payloads, or other sensitive data.
 import { createHash } from 'node:crypto';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, fsyncSync, closeSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, openSync, fsyncSync, closeSync, readFileSync, constants } from 'node:fs';
+import { atomicWriteSync, writeAllSync, stripBom } from './atomic.mjs';
 import { join } from 'node:path';
 import { DATA_DIR } from './config.mjs';
 
@@ -36,19 +37,17 @@ export class EvidenceChain {
     mkdirSync(DATA_DIR, { recursive: true });
     this.records = [];
     if (existsSync(file)) {
-      const lines = readFileSync(file, 'utf8').split('\n').filter(Boolean);
+      const lines = stripBom(readFileSync(file, 'utf8')).split('\n').filter(Boolean);
       const parsed = [];
       for (const l of lines) { try { parsed.push(JSON.parse(l)); } catch { break; } }
       const check = verifyChain(parsed);
       const prefix = check.ok ? parsed : parsed.slice(0, check.index);
       if (prefix.length !== lines.length) {
         // Preserve the valid prefix; quarantine a copy of the corrupt file.
-        const q = file + '.corrupt-' + Date.now();
-        try { copyFileSync(file, q); } catch { this.corruptUnresolved = true; }
+        const q = file + '.corrupt-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+        try { copyFileSync(file, q, constants.COPYFILE_EXCL); } catch { this.corruptUnresolved = true; }
         if (!this.corruptUnresolved) {
-          const tmp = file + '.tmp-' + process.pid;
-          writeFileSync(tmp, prefix.map((r) => JSON.stringify(r)).join('\n') + (prefix.length ? '\n' : ''));
-          renameSync(tmp, file);
+          atomicWriteSync(file, prefix.map((r) => JSON.stringify(r)).join('\n') + (prefix.length ? '\n' : ''));
           this.recoveredFromCorrupt = q;
         }
         this.records = prefix;
@@ -71,8 +70,9 @@ export class EvidenceChain {
     };
     if (this.corruptUnresolved) throw new Error('evidence file corrupt and quarantine failed; refusing to append');
     rec.hash = hashRecord(rec);
-    appendFileSync(this.file, JSON.stringify(rec) + '\n');
-    const fd = openSync(this.file, 'r'); try { fsyncSync(fd); } finally { closeSync(fd); }
+    // Write+fsync on same append handle: fsync on read-only fd is EPERM on Windows.
+    const fd = openSync(this.file, 'a');
+    try { writeAllSync(fd, JSON.stringify(rec) + '\n'); fsyncSync(fd); } finally { closeSync(fd); }
     this.records.push(rec);
     return rec;
   }
@@ -93,5 +93,5 @@ export function verifyChain(records) {
 }
 
 export function loadChainFile(file) {
-  return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  return stripBom(readFileSync(file, 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l));
 }

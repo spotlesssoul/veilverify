@@ -10,7 +10,7 @@
     "bench": "node src/cli.mjs bench",
     "report": "node src/cli.mjs report",
     "verify-evidence": "node src/cli.mjs verify-evidence",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
     "compile": "node scripts/compile.mjs",
     "drill": "node scripts/recovery-drill.mjs",
     "find-token-slot": "node scripts/find-token-slot.mjs",
@@ -32,7 +32,7 @@
     "solc": "^0.8.28"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "license": "MIT"
 }

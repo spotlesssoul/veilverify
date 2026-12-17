@@ -15,7 +15,7 @@ const claim = BigInt(fx.proof.storageProof[0].value);
 function harness(proof) {
   const site = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   const start = site.indexOf('const RC=');
-  const end = site.indexOf('\nshow(viewOf[');
+  const end = site.search(/\r?\nshow\(viewOf\[/);
   assert.ok(start > 0 && end > start);
   const elements = {};
   const el = (id) => (elements[id] ??= { value: '', style: {}, className: '', innerHTML: '' });

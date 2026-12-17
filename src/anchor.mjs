@@ -1,7 +1,8 @@
 // BSC testnet anchoring of evidence roots. Deploy/anchor only when the
 // testnet wallet is funded; otherwise reports BLOCKED_FUNDING honestly.
 // All RPC via mixnet, signing local, root+count only onchain.
-import { readFileSync, existsSync, writeFileSync, renameSync, openSync, fsyncSync, closeSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { atomicWriteSync, renameWithRetry, stripBom } from './atomic.mjs';
 import { join } from 'node:path';
 import { encodeFunctionData, decodeFunctionResult, keccak256, getContractAddress } from 'viem';
 import { validateReceiptPair } from './receipt.mjs';
@@ -32,17 +33,12 @@ function validState(st) {
   return true;
 }
 export function anchorState() {
-  try { const st = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : { deployed: null, anchors: [] };
+  try { const st = existsSync(stateFile) ? JSON.parse(stripBom(readFileSync(stateFile, 'utf8'))) : { deployed: null, anchors: [] };
     if (!validState(st)) throw new Error('anchor-state shape invalid');
     return st; }
   catch { return { deployed: null, anchors: [], corrupt: true }; }
 }
-function saveState(state) { // atomic temp+fsync+rename
-  const tmp = stateFile + '.tmp-' + process.pid;
-  writeFileSync(tmp, JSON.stringify(state, null, 2));
-  const fd = openSync(tmp, 'r'); try { fsyncSync(fd); } finally { closeSync(fd); }
-  renameSync(tmp, stateFile);
-}
+function saveState(state) { atomicWriteSync(stateFile, JSON.stringify(state, null, 2)); }
 export function resetCorruptAnchorState() {
   const st = anchorState();
   if (!st.corrupt) return { status: 'NOT_CORRUPT' };
@@ -52,8 +48,8 @@ export function resetCorruptAnchorState() {
   return { status: 'RESET', quarantined: q.split(/[\\/]/).pop() };
 }
 function quarantineCorruptState() {
-  const q = stateFile + '.corrupt-' + Date.now();
-  try { renameSync(stateFile, q); } catch { return null; }
+  const q = stateFile + '.corrupt-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+  try { renameWithRetry(stateFile, q); } catch { return null; }
   return q;
 }
 async function sendTx(account, tx) {

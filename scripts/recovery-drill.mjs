@@ -7,7 +7,8 @@
 // tunnel. Writes data/recovery-drill.json with measured timings.
 //
 // Usage: node scripts/recovery-drill.mjs   (takes ~2-4 min: two tunnel setups)
-import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { spawn, execFile } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR } from '../src/config.mjs';
@@ -37,7 +38,7 @@ async function waitReady(label, deadlineMs = 300000) {
   throw new Error(`${label}: tunnel not ready within ${deadlineMs}ms`);
 }
 
-const child = spawn(process.execPath, [new URL('../src/supervisor.mjs', import.meta.url).pathname],
+const child = spawn(process.execPath, [fileURLToPath(new URL('../src/supervisor.mjs', import.meta.url))],
   { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: String(PORT) } });
 child.stdout.on('data', (d) => process.stdout.write(`[server] ${d}`));
 child.stderr.on('data', (d) => process.stderr.write(`[server-err] ${d}`));
@@ -80,6 +81,8 @@ try {
   result.totalMs = Date.now() - t0;
   writeFileSync(join(DATA_DIR, 'recovery-drill.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
-  child.kill('SIGTERM');
-  setTimeout(() => process.exit(result.verdict.startsWith('PASS') ? 0 : 1), 500);
+  if (process.platform === 'win32') await new Promise((r) => execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => r()));
+  else child.kill('SIGTERM');
+  await Promise.race([new Promise((r) => child.once('exit', r)), new Promise((r) => setTimeout(r, 3000))]);
+  process.exit(result.verdict.startsWith('PASS') ? 0 : 1);
 }

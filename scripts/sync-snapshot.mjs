@@ -24,7 +24,7 @@ const evidence = readFileSync(join(ROOT, 'data/evidence.jsonl'), 'utf8')
 // Preserve the browser proof fixture embedded in the current site.
 const sitePath = join(ROOT, 'site/index.html');
 let site = readFileSync(sitePath, 'utf8');
-const m = site.match(/^const D=(\{.*\});$/m);
+const m = site.match(/^const D=(\{.*\});\r?$/m);
 if (!m) throw new Error('site snapshot object not found');
 const prevD = JSON.parse(m[1]);
 

@@ -9,7 +9,7 @@ function run() {
   child = spawn(process.execPath, [fileURLToPath(new URL('./server.mjs', import.meta.url))],
     { stdio: 'inherit', env: process.env });
   child.on('exit', (code) => {
-    if (code === 0) process.exit(0);
+    if (code === 0 || code === 2) process.exit(code);
     const now = Date.now(); restartTimes.push(now);
     while (restartTimes.length && now - restartTimes[0] > 10 * 60 * 1000) restartTimes.shift();
     if (restartTimes.length > 20) { console.error('[supervisor] circuit breaker: >20 recycles/10min, stopping'); process.exit(1); }
@@ -21,4 +21,4 @@ function run() {
 }
 run();
 
-for (const sig of ['SIGTERM','SIGINT']) process.on(sig, () => { try { child?.kill(sig); } catch {} setTimeout(() => process.exit(0), 500); });
+for (const sig of process.platform === 'win32' ? ['SIGINT','SIGBREAK'] : ['SIGTERM','SIGINT']) process.on(sig, () => { try { child?.kill(sig); } catch {} setTimeout(() => process.exit(0), 500); });

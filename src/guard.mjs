@@ -237,7 +237,7 @@ export function installGuard({ allowLoopback = true } = {}) {
     if (!state.armed && isPlausibleHost(host)) state.observedHosts.add(host);
     return orig.dnsLookup(host, ...rest);
   };
-  const defaultDnsServers = (() => { try { const ns=[...readFileSync('/etc/resolv.conf','utf8').matchAll(/^nameserver\s+(\S+)/gm)].map(m=>m[1]); if(ns.length) return ns; } catch {} try { return dns.getServers(); } catch { return []; } })();
+  const defaultDnsServers = (() => { try { const ns=process.platform==='win32'?[]:[...readFileSync('/etc/resolv.conf','utf8').matchAll(/^nameserver\s+(\S+)/gm)].map(m=>m[1]); if(ns.length) return ns; } catch {} try { return dns.getServers(); } catch { return []; } })();
   const initialCustomDns = (() => { try { const cur=dns.getServers(); return !!(cur.length && defaultDnsServers.length && JSON.stringify(cur)!==JSON.stringify(defaultDnsServers)); } catch { return false; } })();
   let globalCustomDns = initialCustomDns;
   const dnsBlocked = (host, customServers = false) => state.armed && (customServers || globalCustomDns
