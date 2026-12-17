@@ -7,14 +7,17 @@ import { fileURLToPath } from 'node:url';
 let restarts = 0; let child = null; const restartTimes = [];
 function run() {
   child = spawn(process.execPath, [fileURLToPath(new URL('./server.mjs', import.meta.url))],
-    { stdio: 'inherit', env: process.env });
+    { stdio: 'inherit', env: { ...process.env, VV_RECYCLE_COUNT: String(restarts) } });
   child.on('exit', (code) => {
     if (code === 0 || code === 2) process.exit(code);
     const now = Date.now(); restartTimes.push(now);
     while (restartTimes.length && now - restartTimes[0] > 10 * 60 * 1000) restartTimes.shift();
     if (restartTimes.length > 20) { console.error('[supervisor] circuit breaker: >20 recycles/10min, stopping'); process.exit(1); }
     restarts++;
-    const delay = code === 75 ? 500 : Math.min(30000, 1000 * 2 ** Math.min(restarts, 5));
+    // Tunnel recycle: brief pause growing with consecutive recycles so a
+    // dead gateway/IPR selection is not hammered in a tight loop, while
+    // the first recovery (drill) stays fast.
+    const delay = code === 75 ? Math.min(15000, 500 * 2 ** Math.min(restarts - 1, 5)) : Math.min(30000, 1000 * 2 ** Math.min(restarts, 5));
     console.log(`[supervisor] server exited code=${code}, recycle #${restarts} in ${delay}ms`);
     setTimeout(run, delay);
   });

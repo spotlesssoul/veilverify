@@ -536,3 +536,20 @@ Proven critical bug under feature freeze; pushed with operator's approval.
 - Pre-arm Resolver child test cwd used URL .pathname (`/C:/...` invalid on
   Windows): fileURLToPath. Same fix in scripts/recovery-drill.mjs spawn path.
 - Tests: 142/142.
+
+## Tunnel reliability + npm audit fix round (2026-12-17)
+- Repeated 180s tunnel setup timeouts (Windows x3, VM gateway hang):
+  gateway registration succeeded, failure was IPR handshake — first
+  candidate timed out ~12s, rotation then stalled for the remaining
+  budget because no per-attempt bound was set. Fix: explicit
+  iprAttemptTimeoutMs=15s, iprMaxAttempts=12, connectTimeoutMs=20s,
+  overall budget 240s, optional NYM_PREFERRED_IPR/GATEWAY pinning
+  (opt-in only), setup diagnostics in status/UI, supervisor recycle
+  backoff + recycle count. Cover traffic stays ON, fail-closed unchanged.
+- Local verification: tunnel READY 34.4s + mixnet fetch OK; product
+  transport READY 36.0s cover ON guard armed, RPC block via mixnet OK.
+- npm 2 high severity: tmp@0.2.6 (CVE-2026-49982 path traversal,
+  via solc devDependency) pinned to 0.2.7 via overrides; solc compile
+  verified. Registry audit endpoint is 403 in build env, so post-fix
+  audit count must be confirmed on operator machine.
+- Tests: 146/146, browser XSS 10/10.

@@ -32,6 +32,26 @@ export const IP_ECHO = 'https://api.ipify.org?format=json';
 // recorded in the routing report and evidence.
 export const COVER_TRAFFIC = (process.env.COVER_TRAFFIC ?? 'on') !== 'off';
 
+// Tunnel setup reliability (2026-12-17: repeated 180s setup timeouts on
+// Windows + VM). Gateway registration succeeded; failure was IPR handshake:
+// first candidate timed out ~12s, rotation then stalled for the remaining
+// overall budget. Bound each IPR attempt so rotation actually rotates, and
+// give the overall budget room for several attempts. Fail-closed unchanged:
+// no clearnet fallback, cover traffic stays ON by default.
+const boundedEnv = (k, d, lo, hi) => {
+  const v = Number(process.env[k] ?? d);
+  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d;
+};
+export const TUNNEL_SETUP_TIMEOUT_MS = boundedEnv('TUNNEL_SETUP_TIMEOUT_MS', 240000, 30000, 900000);
+export const NYM_IPR_ATTEMPT_TIMEOUT_MS = boundedEnv('NYM_IPR_ATTEMPT_TIMEOUT_MS', 15000, 3000, 120000);
+export const NYM_IPR_MAX_ATTEMPTS = boundedEnv('NYM_IPR_MAX_ATTEMPTS', 12, 1, 50);
+export const NYM_CONNECT_TIMEOUT_MS = boundedEnv('NYM_CONNECT_TIMEOUT_MS', 20000, 3000, 180000);
+// Optional operator pinning (empty = auto-discovery, the default). Pinning
+// can help when auto-discovery keeps landing on dead IPRs/gateways, but a
+// pinned node is a trust/availability choice, so it is never set silently.
+export const NYM_PREFERRED_IPR = (process.env.NYM_PREFERRED_IPR ?? '').trim() || undefined;
+export const NYM_PREFERRED_GATEWAY = (process.env.NYM_PREFERRED_GATEWAY ?? '').trim() || undefined;
+
 import { fileURLToPath } from 'node:url';
 export const DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
 const numEnv=(k,d)=>{const v=Number(process.env[k]??d);return Number.isFinite(v)&&v>0?v:d};

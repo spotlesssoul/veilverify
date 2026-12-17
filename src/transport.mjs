@@ -10,7 +10,21 @@
 //   clearnet fallback anywhere in this module.
 import { EventEmitter } from 'node:events';
 import { installGuard, armGuard, guardState } from './guard.mjs';
-import { PROVIDERS, TESTNET_RPC, IP_ECHO, COVER_TRAFFIC, RPC_TIMEOUT_MS } from './config.mjs';
+import { PROVIDERS, TESTNET_RPC, IP_ECHO, COVER_TRAFFIC, RPC_TIMEOUT_MS,
+  TUNNEL_SETUP_TIMEOUT_MS, NYM_IPR_ATTEMPT_TIMEOUT_MS, NYM_IPR_MAX_ATTEMPTS,
+  NYM_CONNECT_TIMEOUT_MS, NYM_PREFERRED_IPR, NYM_PREFERRED_GATEWAY } from './config.mjs';
+
+/** smolmix setup options. Exported for regression tests. */
+export function buildTunnelOpts(coverTraffic = COVER_TRAFFIC) {
+  return {
+    disableCoverTraffic: !coverTraffic,
+    iprAttemptTimeoutMs: NYM_IPR_ATTEMPT_TIMEOUT_MS,
+    iprMaxAttempts: NYM_IPR_MAX_ATTEMPTS,
+    connectTimeoutMs: NYM_CONNECT_TIMEOUT_MS,
+    ...(NYM_PREFERRED_IPR ? { preferredIpr: NYM_PREFERRED_IPR } : {}),
+    ...(NYM_PREFERRED_GATEWAY ? { preferredGateway: NYM_PREFERRED_GATEWAY } : {}),
+  };
+}
 import { DEFAULT_POLICY, checkRpc, checkTransfer } from './policy.mjs';
 import { parseTransaction } from 'viem';
 
@@ -46,6 +60,15 @@ class Transport extends EventEmitter {
       coverTraffic: this.coverTraffic,
       setupMs: this.setupMs,
       elapsedMs: this.state === 'starting' ? Date.now() - this.startedAt : null,
+      setup: {
+        overallTimeoutMs: TUNNEL_SETUP_TIMEOUT_MS,
+        iprAttemptTimeoutMs: NYM_IPR_ATTEMPT_TIMEOUT_MS,
+        iprMaxAttempts: NYM_IPR_MAX_ATTEMPTS,
+        connectTimeoutMs: NYM_CONNECT_TIMEOUT_MS,
+        preferredIprConfigured: Boolean(NYM_PREFERRED_IPR),
+        preferredGatewayConfigured: Boolean(NYM_PREFERRED_GATEWAY),
+        recycleCount: Number(process.env.VV_RECYCLE_COUNT ?? 0) || 0,
+      },
       error: this.error,
       requests: { ok: this.requestStats.ok, failed: this.requestStats.failed },
       guard: { armed: guardState().armed, allowHosts: guardState().allowHosts, blockedCount: guardState().blockedCount },
@@ -70,11 +93,12 @@ class Transport extends EventEmitter {
     this._setState('starting');
     try {
       const { setupMixTunnel, mixFetch, disconnectMixTunnel } = await import('@nymproject/mix-fetch');
-      const setupTimeoutMs = Number(process.env.TUNNEL_SETUP_TIMEOUT_MS ?? 180000);
+      const setupTimeoutMs = TUNNEL_SETUP_TIMEOUT_MS;
+      console.log(`[tunnel] setup: cover=${this.coverTraffic ? 'on' : 'off'} iprAttemptTimeout=${NYM_IPR_ATTEMPT_TIMEOUT_MS}ms iprMaxAttempts=${NYM_IPR_MAX_ATTEMPTS} connectTimeout=${NYM_CONNECT_TIMEOUT_MS}ms overall=${setupTimeoutMs}ms preferredIpr=${NYM_PREFERRED_IPR ? 'pinned' : 'auto'} preferredGateway=${NYM_PREFERRED_GATEWAY ? 'pinned' : 'auto'} recycle=${process.env.VV_RECYCLE_COUNT ?? 0}`);
       await Promise.race([
-        setupMixTunnel({ disableCoverTraffic: !this.coverTraffic }),
+        setupMixTunnel(buildTunnelOpts(this.coverTraffic)),
         new Promise((_, reject) => setTimeout(() => reject(new Error(
-          `tunnel setup timeout after ${setupTimeoutMs}ms (gateway hang; supervisor will recycle)`)), setupTimeoutMs).unref?.()),
+          `tunnel setup timeout after ${setupTimeoutMs}ms (IPR/gateway handshake did not complete; supervisor will recycle with a fresh gateway/IPR selection)`)), setupTimeoutMs).unref?.()),
       ]);
       this._mixFetch = mixFetch;
       this._disconnect = disconnectMixTunnel;

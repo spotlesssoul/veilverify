@@ -37,7 +37,7 @@ agents and wallets:
 
 ```bash
 npm ci   # Node >=20 required
-npm test            # 142 tests: guard bypass + signature regression, local-server
+npm test            # 146 tests: guard bypass + signature regression, local-server
                     # CSRF/token regression, verifier tamper cases,
                     # parallel/quorum fetch, token storage proof, evidence
                     # chain, policy, anchor contract (local EVM)
@@ -50,9 +50,19 @@ npm run drill       # tunnel-death recovery drill: fail-closed during
 npm start           # local demo UI at http://127.0.0.1:8787 (loopback only)
 ```
 
-Tunnel setup takes ~30–120s (measured 59–88s with cover traffic ON, the
-default). The UI shows progress; the supervisor recycles the process for
-tunnel recovery (`setupMixTunnel` is once-per-process).
+Tunnel setup typically takes 30–240s (measured 31–88s with cover traffic
+ON, the default; IPR handshake availability varies and setup can time out
+and recycle). Each IPR candidate is bounded
+(`NYM_IPR_ATTEMPT_TIMEOUT_MS`, default 15s, up to `NYM_IPR_MAX_ATTEMPTS`
+12) inside the overall `TUNNEL_SETUP_TIMEOUT_MS` budget (default 240s), so
+a stalled candidate rotates instead of eating the whole budget. The UI
+shows elapsed time, attempt bounds, and recycle count; the supervisor
+recycles the process with growing backoff for tunnel recovery
+(`setupMixTunnel` is once-per-process). There is no clearnet fallback.
+Optional operator pinning: `NYM_PREFERRED_IPR` / `NYM_PREFERRED_GATEWAY`
+(empty = auto-discovery; pinning is a trust/availability choice, never set
+silently). `COVER_TRAFFIC=off` is a diagnostic comparison mode only and is
+recorded in evidence/report; it weakens timing protection.
 
 Testnet transfer/anchoring need a funded BSC testnet key in `data/.env.local`
 (`PK=0x…`, mode 600). Without it those steps report `BLOCKED_*` honestly.
